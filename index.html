@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tomás Díaz</title>
+<meta name="description" content="Arquitecto de IA, datos y nube en la Ciudad de México. Recorre mis proyectos, pregúntame lo que quieras o abre una demo.">
+<meta name="theme-color" content="#191d27">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://tdm1010.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tdm1010.github.io/">
+<meta property="og:title" content="Tomás Díaz | Arquitecto de IA, datos y nube">
+<meta property="og:description" content="Recorre mis proyectos dentro de un cerebro de notas, pregúntame lo que quieras o abre una demo.">
+<meta property="og:image" content="https://tdm1010.github.io/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23191d27'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f3dcb6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/pagina.css">
+<link rel="stylesheet" href="css/apps.css">
+<script src="js/lengua.js"></script>
+</head>
+<body>
+<a class="salto" href="#ask" data-en="Skip to the chat">Ir al chat</a>
+<div class="velo" aria-hidden="true"></div>
+<header id="barra" data-tono="alto">
+  <a class="nombre" href="#top">Tomás Díaz</a>
+  <nav aria-label="Principal" data-en-de="aria-label:Main"><a href="#demos" data-ic="rejilla"><span>Demos</span></a><a href="#ask" data-ic="chat"><span data-en="Ask me">Pregúntame</span></a><a class="in" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="noopener noreferrer" data-ic="in"><span>LinkedIn</span></a></nav>
+  <button id="idioma" type="button" aria-label="Switch to English"><span aria-hidden="true">ES</span><span aria-hidden="true">EN</span></button>
+</header>
+<main>
+<section id="top" class="noche portada">
+  <div class="frente">
+    <img class="cara" src="img/cara.webp" width="104" height="104" alt="Tomás Díaz" draggable="false">
+    <h1 data-en="I’m Tomás Díaz, an&nbsp;AI, data and cloud architect">Soy Tomás Díaz, arquitecto de&nbsp;IA, datos y&nbsp;nube</h1>
+    <p class="guia" data-en="I love turning ideas into something real: AI agents and data platforms with an impact you can measure.">Me apasiona volver reales las ideas: agentes de IA y plataformas de datos con un impacto que se puede medir.</p>
+  </div>
+  <div id="cerebro" data-nivel="0" role="region" aria-label="Mi cerebro, un mapa de mis proyectos" data-en-de="aria-label:My brain, a map of my projects">
+    <canvas id="globo" aria-hidden="true"></canvas>
+    <div id="rotulos"></div>
+    <div class="c-sube"><button id="c-atras" type="button"></button><span id="c-pasa"></span></div>
+    <div id="fichas"></div>
+  </div>
+</section>
+
+<section id="demos" class="noche">
+  <div class="titulo"><h2 data-en="Demos you can use">Demos para usar</h2></div>
+  <div id="vitrina"></div>
+  <p class="nota" data-en="Companies, products and data are made up.">Empresas, productos y datos inventados.</p>
+</section>
+
+<section id="ask" class="noche">
+  <div class="titulo"><h2 data-en="Ask me anything">Pregúntame lo que quieras</h2></div>
+  <div class="platica">
+    <div class="retrato"><img src="img/tomas.webp" width="1152" height="1440" alt="Tomás de pie bajo unos árboles llenos de luces" data-en-de="alt:Tomás standing under trees full of lights" draggable="false"></div>
+    <div id="platica" class="vidrio"></div>
+  </div>
+</section>
+
+<div class="amanecer" aria-hidden="true"></div>
+
+<section id="life" class="dia">
+  <div class="titulo"><h2 data-en="God, family, work and personal">Dios, familia, trabajo y personal</h2>
+  <p class="guia" data-en="A life in balance.">Una vida en equilibrio.</p></div>
+  <div class="album">
+    <figure class="q1"><img src="img/aws.webp" width="768" height="1024" loading="lazy" alt="Tomás sonriendo frente al logo de AWS" data-en-de="alt:Tomás smiling in front of the AWS logo" draggable="false"></figure>
+    <figure class="q1"><img src="img/concierto.webp" width="1170" height="1560" loading="lazy" alt="Tomás con una trompeta y su esposa con un violonchelo en un concierto navideño" data-en-de="alt:Tomás with a trumpet and his wife with a cello at a Christmas concert" draggable="false"></figure>
+    <figure class="q2"><img src="img/lago.webp" width="1024" height="768" loading="lazy" alt="Tomás y su esposa con casco antes de volar, con un lago al fondo" data-en-de="alt:Tomás and his wife in helmets before flying, with a lake behind" draggable="false"></figure>
+    <figure class="q3"><img src="img/escritorio.webp" width="1600" height="808" loading="lazy" alt="Tomás de espaldas, trabajando en su escritorio con tres pantallas" data-en-de="alt:Tomás from behind, working at a desk with three screens" draggable="false"></figure>
+    <figure class="q4"><img src="img/juntos.webp" width="768" height="1024" loading="lazy" alt="Tomás y su esposa sonriendo" data-en-de="alt:Tomás and his wife smiling" draggable="false"></figure>
+    <figure class="q5"><img src="img/cuatris.webp" width="655" height="873" loading="lazy" alt="Tomás y su esposa saludan desde dos cuatrimotos en el bosque" data-en-de="alt:Tomás and his wife waving from two ATVs in the woods" draggable="false"></figure>
+    <figure class="q6"><img src="img/parapente.webp" width="1050" height="1200" loading="lazy" alt="Tomás vuela en parapente con un instructor sobre casas y árboles" data-en-de="alt:Tomás flying tandem in a paraglider over houses and trees" draggable="false"></figure>
+    <figure class="q7"><img src="img/reinvent.webp" width="768" height="576" loading="lazy" alt="El letrero de AWS re:Invent dentro del recinto" data-en-de="alt:The AWS re:Invent sign inside the venue" draggable="false"></figure>
+  </div>
+</section>
+<div class="ocaso" aria-hidden="true"></div>
+
+<section id="contact" class="noche centro fin">
+  <h2 data-en="Let’s talk">Platiquemos</h2>
+  <p class="guia" data-en="If you have a real problem that AI could solve, write to me.">Si tienes un problema real que la IA pueda resolver, escríbeme.</p>
+  <p class="acciones"><a class="boton" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="noopener noreferrer" data-en="Message me on LinkedIn">Escríbeme por LinkedIn</a></p>
+  <footer><span>Tomás Díaz Mancilla</span><span data-en="This page doesn’t store what you type.">Esta página no guarda lo que escribes.</span></footer>
+</section>
+</main>
+<dialog id="ventana" aria-labelledby="v-titulo" tabindex="-1"><div class="marco"><button id="cerrar" type="button" aria-label="Volver" data-en-de="aria-label:Back"></button><p id="v-titulo"></p><span></span></div><div id="escena"></div></dialog>
+<script src="js/datos-cerebro.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/arquitecturas.js"></script>
+<script src="js/casos.js"></script>
+<script src="js/base.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/charla.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/alba.js"></script>
+<script src="js/lago.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/ficha.js"></script>
+<script src="js/figuras.js"></script>
+<script src="js/pagina.js"></script>
+</body>
+</html>
