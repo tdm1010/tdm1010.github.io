@@ -8,7 +8,9 @@ const M = process.env.MORE_VISITA || path.join(R, '../more-visitante/armado'), c
 // La app de Moré AI vive en su propio repo. Si no está, la página se arma con las otras dos demos.
 const h = conMore ? lee('index.html') : lee('index.html').replace('<script src="js/more.js"></script>\n', '');
 fs.cpSync(S, O + '/sitio', {recursive:true, filter:f => !f.endsWith('.DS_Store') && (conMore || !f.endsWith('/js/more.js'))});
-fs.writeFileSync(O + '/sitio/index.html', h.replace('<!--CSP-->', csp("'self'", "'self'", "'self' data:", "'self'"))); if (prueba) fs.writeFileSync(O + '/sitio/js/ia.js', lee('js/ia.js').replace("url:''", `url:'${prueba}'`));
+// Cada archivo lleva la marca de su contenido: al cambiar algo, el navegador lo pide de nuevo y nunca mezcla lo viejo con lo nuevo
+const marca = t => t.replace(/(href|src)="(\/?)((?:css|js)\/[\w-]+\.(?:css|js))"/g, (_, a, b, f) => `${a}="${b}${f}?v=${require('crypto').createHash('sha256').update(prueba && f === 'js/ia.js' ? prueba : lee(f)).digest('hex').slice(0, 8)}"`), limpia = csp("'self'", "'self'", "'self' data:", "'self'");
+fs.writeFileSync(O + '/sitio/index.html', marca(h).replace('<!--CSP-->', limpia)); fs.writeFileSync(O + '/sitio/404.html', marca(lee('404.html')).replace('<!--CSP-->', limpia)); if (prueba) fs.writeFileSync(O + '/sitio/js/ia.js', lee('js/ia.js').replace("url:''", `url:'${prueba}'`));
 // Moré AI: la app ya compilada, en su carpeta. Lleva su propia política de seguridad.
 const politica = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">`;
 const mi = conMore && fs.readFileSync(M + '/index.html', 'utf8'); if (conMore) { fs.cpSync(M, O + '/sitio/more', {recursive:true}); fs.writeFileSync(O + '/sitio/more/index.html', mi.replace('<!--CSP-->', politica)); }
