@@ -38,18 +38,39 @@ function sql(q, rol) {
   if(m[6])out=out.slice(0,+m[6]);
   return{filas:out,sel,leidas:perm.length,total:FILAS.length};
 }
-function aSQL(txt){
-  const n=' '+txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ', h=r=>r.test(n);
-  const met=h(/margin|profit|margen|ganancia|utilidad/)?'margin':h(/units|unidades|volume|how many|cuantas|cuantos/)?'units':h(/sale|sell|sold|revenue|venta|vend|ingreso|money|best|top|worst|grow|trend|month|region|product|channel/)?'revenue':null;
-  const w=[], val=(c,L,ex)=>{const v=L.filter((x,i)=>n.includes(' '+x.toLowerCase()+' ')||(ex[i]&&ex[i].test(n)));if(v.length)w.push(v.length>1?`${c} IN (${v.map(x=>`'${x}'`).join(', ')})`:`${c} = '${v[0]}'`);return v.length;};
+// «info.foco» dice por cuál valor preguntaron cuando piden un porcentaje
+function aSQL(txt,info={}){
+  const n=' '+txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').replace(/^ ?may (i|we) /,' ')+' ', h=r=>r.test(n);
+  const met=h(/margin|profit|margen|ganancia|utilidad/)?'margin':h(/units|unidades|volume|how many|cuantas|cuantos/)?'units':h(/sale|sell|sold|revenue|venta|vend|ingreso|money|best|top|worst|grow|trend|month|region|product|channel|\bmes\b|producto|canal|\bpeor|\bmejor|ganamos|dinero/)?'revenue':null;
+  // «sin el norte» excluye; «qué porcentaje es en línea» compara ese valor contra los demás
+  const SIN=/ (sin|sin contar|excepto|todos? menos|excluding|except|without|not|no sean?( en)?) (el |la |los |las |the )?$/, parte=h(/porcent|percent|proporcion| share /); let contra=null; const w=[];
+  const val=(c,L,ex)=>{
+    const v=L.filter((x,i)=>n.includes(' '+x.toLowerCase()+' ')||(ex[i]&&ex[i].test(n))); if(!v.length)return 0;
+    if(v.length>1){w.push(`${c} IN (${v.map(x=>`'${x}'`).join(', ')})`);return v.length;}
+    if(parte&&!contra){contra=c;info.foco=v[0];return 0;}
+    const m=ex[L.indexOf(v[0])]?.exec(n), donde=(m?m.index:n.indexOf(' '+v[0].toLowerCase()+' '))+1;
+    if(SIN.test(n.slice(0,donde))){w.push(`${c} != '${v[0]}'`);return 0;}
+    w.push(`${c} = '${v[0]}'`);return 1;
+  };
   const nr=val('region',REG,[/ norte /,/ centro /,/ oeste | occidente /,/ sur /]), np=val('product',PRO,[/ espresso /,/ filter /,/ cold ?brew /,/ capsul\w* /,/ decaf\w* | descafeinado /]), nc=val('channel',CAN,[/ stores? (sales|channel) | tiendas? /,/ online | en linea /,/ wholesale | mayoreo /]);
-  const LE='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), LM=['january','february','march','april','may','june','july','august','september','october','november','december'], ms=MES.filter((x,i)=>n.includes(' '+LM[i]+' ')||n.includes(' '+LE[i]+' ')||(i!==4&&n.includes(' '+x.toLowerCase()+' '))), qt=n.match(/ (?:q([1-4])|(first|second|third|fourth|last) quarter|(primer|segundo|tercer|cuarto|ultimo) trimestre) /);
-  const mq=qt?MES.slice((qt[1]?+qt[1]-1:{first:0,second:1,third:2,fourth:3,last:3,primer:0,segundo:1,tercer:2,cuarto:3,ultimo:3}[qt[2]||qt[3]])*3).slice(0,3):ms; if(mq.length)w.push(mq.length>1?`month IN (${mq.map(x=>`'${x}'`).join(', ')})`:`month = '${mq[0]}'`);
-  if(!met&&!w.length)return null;
-  const M=met||'revenue'; let dim=h(/month|trend|over time|mes |mensual|evoluc|season|when/)?'month':h(/product|producto|item|coffee sells|cafe/)?'product':h(/region|regiones|where|donde|area|zona/)?'region':h(/channel|canal/)?'channel':null;
+  // Meses: sueltos, de uno a otro, por trimestre, por semestre, verano o los últimos tres
+  const ES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), EN='january february march april may june july august september october november december'.split(' ');
+  const trim=i=>MES.slice(i*3,i*3+3), ORD={first:0,primer:0,second:1,segundo:1,third:2,tercer:2,fourth:3,cuarto:3,last:3,ultimo:3};
+  const meses=()=>{ let m;
+    if((m=[...n.matchAll(/ q([1-4])(?= )/g)]).length)return m.flatMap(x=>trim(x[1]-1));
+    if(m=/ (first|second|third|fourth|last|primer|segundo|tercer|cuarto|ultimo) (?:quarter|trimestre) /.exec(n))return trim(ORD[m[1]]);
+    if(m=/ (?:quarter|trimestre) ([1-4]) /.exec(n))return trim(m[1]-1);
+    if(m=/ (first|second|primer|segundo) (?:half|semestre) /.exec(n))return ORD[m[1]]?MES.slice(6):MES.slice(0,6);
+    if(h(/ (summer|verano) /))return MES.slice(5,8);
+    if(h(/ (last|past|ultimos) (3|three|tres) (months|meses) /))return trim(3);
+    const dichos=MES.filter((x,i)=>n.includes(` ${EN[i]} `)||n.includes(` ${ES[i]} `)||(i!==4&&n.includes(` ${x.toLowerCase()} `))), k=dichos.map(x=>MES.indexOf(x));
+    return k.length===2&&h(/ (from|desde|de) \w+ (a|al|to|through|hasta) | (entre|between) \w+ (y|and) /)?MES.slice(k[0],k[1]+1):dichos; };
+  const mq=meses(); if(mq.length)w.push(mq.length>1?`month IN (${mq.map(x=>`'${x}'`).join(', ')})`:`month = '${mq[0]}'`);
+  if(!met&&!w.length&&!contra)return null;
+  const M=met||'revenue'; const n2=n.replace(/ (last|past|ultimos) (3|three|tres) (months|meses) /,' ').replace(/ todos? menos /,' '), h2=r=>r.test(n2); let dim=contra||(h2(/month|trend|over time|mes |meses |mensual|evoluc|season|when/)?'month':h(/product|producto|item|coffee sells|cafe/)?'product':h2(/region|regiones|where|donde|area|zona/)?'region':h(/channel|canal|by store|por tienda/)?'channel':null);
   if(!dim)dim=nc>1?'channel':np>1?'product':nr>1?'region':h(/total|how much|how many|cuant[oa]/)?null:np?'month':'product';
-  const as=h(/worst|lowest|least|fewest|peor|menos|menor/), top=(n.match(/ (?:top|best|worst|lowest) (\d+) /)||[])[1]||(h(/ (which|what|cual|que) (\w+ )?(region|product|channel|month|producto|canal|mes) /)&&0);
-  return`SELECT ${dim?dim+', ':''}SUM(${M}) AS ${M}\nFROM sales${w.length?'\nWHERE '+w.join(' AND '):''}${dim?`\nGROUP BY ${dim}\nORDER BY ${dim==='month'&&!top&&!h(/best month|worst month|which month/)?'month':M+(as?' ASC':' DESC')}`:''}${top?'\nLIMIT '+top:''}`;
+  const as=h2(/bottom|worst|lowest|least|fewest|peor|menos|menor/), top=(n.match(/ (?:top|best|worst|lowest|bottom) (\d+) /)||n.match(/ (?:los|las) (\d+) (?:\w+ )?(?:producto|region|canal|mes)\w* /)||[])[1]||(h(/ (which|what|cual|que) (\w+ )?(region|product|channel|month|producto|canal|mes) /)&&0);
+  return`SELECT ${dim?dim+', ':''}SUM(${M}) AS ${M}\nFROM sales${w.length?'\nWHERE '+w.join(' AND '):''}${dim?`\nGROUP BY ${dim}\nORDER BY ${dim==='month'&&!top&&!h(/best month|worst month|(which|what) month (?!by)| (mejor|peor|mayor|menor) mes | mes (con|que) (mas|menos|mejor|peor) | que mes (\w+ ){1,4}(mas|menos|mejor|peor) /)?'month':M+(as?' ASC':' DESC')}`:''}${top?'\nLIMIT '+top:''}`;
 }
 g.LAGO={sql,aSQL,ROLES,MES,REG,PRO,CAN,Err,EJ:['Which product sells the most?','Cold brew sales by month','Compare online and stores in Q4','Margin by region','Which region has the lowest sales?']};
 })(globalThis);
