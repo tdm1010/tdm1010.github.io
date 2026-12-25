@@ -1,4 +1,4 @@
-// El chat sobre mí. Contesta la IA, siempre: el código busca los hechos ya públicos que le tocan a cada pregunta y revisa cada frase antes de enseñarla.
+// El chat sobre mí. Si hay IA conectada, contesta ella; si no, los textos escritos de cada proyecto. El código busca los hechos ya públicos que le tocan a cada pregunta y revisa cada frase antes de enseñarla.
 globalThis.CHAT = (() => {
 const {P, JOBS, APT, R, ARQ, CASO} = DATOS, uno = (x, l) => Array.isArray(x) ? x[l] : x;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9+#.\/ ]+/g, ' ').replace(/\.(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();

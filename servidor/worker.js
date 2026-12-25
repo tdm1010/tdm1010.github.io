@@ -66,7 +66,7 @@ export const arma = b => { if (!b || !Object.hasOwn(PIDE, b.modo) || !Array.isAr
 
 // Pasa el flujo del proveedor a uno propio y corto: data: {"t":"pedacito"} … data: {"fin":1}
 export const flujo = (origen, pedazo) => { const e = new TextEncoder(), d = new TextDecoder(); let resto = '', piensa = false; const manda = (c, x) => c.enqueue(e.encode(`data: ${JSON.stringify(x)}\n\n`));
-  return origen.pipeThrough(new TransformStream({ transform(x, c) { resto += typeof x === 'string' ? x : d.decode(x, {stream:true}); let i; while ((i = resto.indexOf('\n')) >= 0) { const r = resto.slice(0, i).trim(); resto = resto.slice(i + 1); if (!r.startsWith('data:')) continue; const q = r.slice(5).trim(); if (!q || q === '[DONE]') continue; let j; try { j = JSON.parse(q); } catch { continue; } let t = pedazo(j); if (!t) continue; if (t.includes('<think>')) piensa = true; if (piensa) { if (!t.includes('</think>')) continue; t = t.split('</think>')[1]; piensa = false; } if (t) manda(c, {t}); } }, flush(c) { manda(c, {fin:1}); } })); };
+  return origen.pipeThrough(new TransformStream({ transform(x, c) { resto += typeof x === 'string' ? x : d.decode(x, {stream:true}); let i; while ((i = resto.indexOf('\n')) >= 0) { const r = resto.slice(0, i).trim(); resto = resto.slice(i + 1); if (!r.startsWith('data:')) continue; const q = r.slice(5).trim(); if (!q || q === '[DONE]') continue; let j; try { j = JSON.parse(q); } catch { continue; } let t = String(pedazo(j) ?? ''); if (!t) continue; if (t.includes('<think>')) piensa = true; if (piensa) { if (!t.includes('</think>')) continue; t = t.split('</think>')[1]; piensa = false; } if (t) manda(c, {t}); } }, flush(c) { manda(c, {fin:1}); } })); };
 
 const json = (x, s, o) => new Response(JSON.stringify(x), {status:s, headers:{'content-type':'application/json', 'cache-control':'no-store', 'access-control-allow-origin':o, vary:'origin'}});
 export default { async fetch(req, env) {
@@ -74,8 +74,10 @@ export default { async fetch(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, {status:204, headers:{'access-control-allow-origin':de, 'access-control-allow-methods':'POST', 'access-control-allow-headers':'content-type', 'access-control-max-age':'86400', vary:'origin'}});
   if (req.method !== 'POST') return json({error:'metodo'}, 405, de);
   if (env.LIMITE) { const {success} = await env.LIMITE.limit({key:req.headers.get('cf-connecting-ip') || 'x'}); if (!success) return json({error:'espera'}, 429, de); }
+  if (env.TOTAL && !(await env.TOTAL.limit({key:'todos'})).success) return json({error:'espera'}, 429, de);
+  if (+req.headers.get('content-length') > 48000) return json({error:'largo'}, 413, de);
   const crudo = await req.text(); if (crudo.length > 12000) return json({error:'largo'}, 413, de); let b; try { b = JSON.parse(crudo); } catch { return json({error:'formato'}, 400, de); }
-  const p = arma(b); if (!p) return json({error:'pregunta'}, 400, de);
+  let p = null; try { p = arma(b); } catch {} if (!p) return json({error:'pregunta'}, 400, de);
   try { const r = await env.AI.run(MODELO, {messages:[{role:'system', content:p.system}, ...p.mensajes], max_tokens:p.tope, temperature:p.vivo ? .5 : .2, stream:p.vivo});
     if (p.vivo) return new Response(flujo(r, j => j.response ?? j.choices?.[0]?.delta?.content ?? ''), {headers:{'content-type':'text/event-stream', 'cache-control':'no-store', 'access-control-allow-origin':de, vary:'origin'}});
     const x = limpia(b.modo, r?.response ?? r?.choices?.[0]?.message?.content); return x ? json(x, 200, de) : json({error:'vacio'}, 502, de); }

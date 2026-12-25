@@ -18,3 +18,9 @@ ORIGENES = "https://tdm1010.github.io"
 name = "LIMITE"
 namespace_id = "1001"
 simple = { limit = 12, period = 60 }
+
+# Entre todas las personas: frena a quien quiera usarla para otra cosa
+[[ratelimits]]
+name = "TOTAL"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }

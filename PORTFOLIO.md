@@ -49,11 +49,11 @@ Built with: Amazon Bedrock · Kubernetes
 flowchart LR
   p0["A person asks for the work"]
   p1["The main agent talks and hands out tasks<br/>Amazon Bedrock"]
-  p2["Queues, so no work is lost<br/>Kubernetes"]
+  p2["Queues, so no work is lost"]
   subgraph p3["Specialists"]
     direction TB
     p3n0["AI interprets"]
-    p3n1["Code does the math"]
+    p3n1["Code does the math<br/>Kubernetes"]
   end
   p4["A person approves"]
   p0 --> p1 --> p2 --> p3 --> p4
@@ -84,7 +84,7 @@ flowchart LR
 - **Amazon Bedrock AgentCore:** Runs the agent, which turns the question into SQL and explains the result.
 - **Microsoft Entra ID + Amazon Cognito:** Confirm who is asking and what role they have.
 - **AWS Lake Formation:** Decides which tables and columns each role can see.
-- **Amazon Athena + Apache Iceberg:** Store the data and run the query, with no server to look after.
+- **Amazon S3 + Apache Iceberg + Athena:** S3 stores the data in Iceberg tables and Athena runs the query, with no server to look after.
 - **Amazon DynamoDB:** Remembers the conversation and the last table.
 - **Terraform:** Installs everything again in another company’s account, on AWS and Azure.
 
@@ -120,18 +120,18 @@ flowchart LR
 
 *From about 2 hours to minutes · EY*
 
-**The challenge.** When a data process failed, someone had to read through its records to find out why. It took about 2 hours.
+**The challenge.** When a data process failed, someone had to read through its logs to find out why. It took about 2 hours.
 
 **What I did**
 
 - I led the proof of concept.
-- We gave the agent the records each process leaves when it runs.
+- We gave the agent the logs each process leaves when it runs.
 - We asked it for two things: the cause, explained, and the recommended fix.
 
 **Components**
 
-- **Process records:** What each run did, and where it stopped.
-- **Amazon Bedrock:** The AI model that reads the records and reasons about the cause.
+- **Process logs:** What each run did, and where it stopped.
+- **Amazon Bedrock:** The AI model that reads the logs and reasons about the cause.
 - **Diagnosis:** The cause and the recommended fix, in plain words.
 - **A person:** Reads the recommendation and decides.
 
@@ -153,7 +153,7 @@ flowchart LR
   p0 --> p1 --> p2
 ```
 
-**Why this way.** It was a proof of concept: the agent explains and recommends, and does it in minutes instead of about 2 hours.
+**Why this way.** The agent explains and recommends, but a person decides.
 
 </details>
 
@@ -234,7 +234,7 @@ flowchart LR
 
 **The result.** It was tested in an internal pilot, with no real patients.
 
-**What I learned.** When the critical rules were only in the prompt, the model skipped them twice.
+**What I learned.** Critical rules belong in code. When they were only in the prompt, the model skipped them twice.
 
 Built with: Amazon Bedrock · WhatsApp
 
@@ -268,7 +268,7 @@ flowchart LR
 **What I did**
 
 - I built the way to read each format, because a slide isn’t read like a spreadsheet.
-- I split the content into passages and turned them into vectors, a list of numbers that represents their meaning.
+- I split the content into passages and turned them into vectors: lists of numbers that represent their meaning.
 - I joined the search with an AI model that writes the answer from what was found.
 
 **Components**
@@ -361,7 +361,7 @@ flowchart LR
 
 **What I did**
 
-- I reviewed 14 areas in 2 weeks, as lead architect: how data comes in, how it is processed, who can see it, how it is watched and what it costs.
+- I reviewed 14 areas in 2 weeks, as lead architect: how data comes in, how it is processed, who can see it, how it is monitored and what it costs.
 - I recommended keeping the full history in the clean layer, because auditors use it.
 - I recommended one tool to transform the data instead of three.
 - I worked out the cost of 3 scenarios, according to how much the data grows.
@@ -404,7 +404,7 @@ flowchart LR
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
-**Why this way.** Auditors go back in time, so the full history stays in the clean data. And one tool is easier to maintain than three.
+**Why this way.** Audits look at the past, so the full history stays in the clean data. And one tool is easier to maintain than three.
 
 </details>
 
@@ -471,7 +471,7 @@ Bring data together, clean it and make it reliable.
 
 - **Apache Airflow:** Runs each step in order, on its own.
 - **CDISC USDM:** The industry standard that describes a clinical study as data.
-- **Conversion rules:** Turn each part of the document into its place in the standard.
+- **Conversion rules:** Put each part of the document in its place in the standard.
 - **AWS:** The cloud where the process runs.
 
 **The result.** Each study takes 3 to 6 minutes and is ready to share.
@@ -483,14 +483,14 @@ Built with: CDISC USDM · Apache Airflow · AWS
 ```mermaid
 flowchart LR
   p0["Clinical study documents"]
-  p1["A process reads them by itself<br/>Apache Airflow"]
+  p1["A process runs by itself, step by step<br/>Apache Airflow"]
   p2["If something is missing, it says so"]
   p3["They become a standard<br/>CDISC USDM"]
   p4["Data ready to share<br/>3 to 6 minutes"]
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
-**Why this way.** It follows the industry standard, so a new study needs no new code.
+**Why this way.** Every document is taken to the same standard, so a new study needs no new code.
 
 </details>
 
@@ -553,7 +553,7 @@ flowchart LR
 
 - I was responsible for the reconciliation from silver to gold, from clean data to data ready for finance.
 - I moved processes from Hive Metastore to Unity Catalog, the catalog that controls who uses each table.
-- I validated with an A/B test: the old and the new process run on the same data until the results are identical.
+- I validated with an A/B comparison: the old and the new process run on the same data until the results are identical.
 - I worked with a framework that reads the settings of each market, so one process does the job of many custom ones.
 - I covered sales, cost of goods sold and operating expenses.
 
@@ -581,7 +581,7 @@ flowchart LR
     p2n1["Ready for finance<br/>Gold"]
   end
   p3["Old and new results, compared<br/>A/B validation"]
-  p4["Identical numbers<br/>Unity Catalog"]
+  p4["Identical numbers"]
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
@@ -660,7 +660,7 @@ flowchart LR
 - **Test conversations:** The same ones for every model, so the comparison is fair.
 - **Results table:** Cost, speed and quality, side by side.
 
-**The result.** The winner cost 54% less and took 7.8 seconds instead of 13.9. It also caught fewer mistakes.
+**The result.** The winner cost 54% less and took 7.8 seconds instead of 13.9. The trade-off: it caught fewer mistakes, and we told the client.
 
 **What I learned.** Small tests hide big differences.
 
@@ -782,7 +782,7 @@ flowchart LR
 
 *Goal: 2 months instead of 6 to 9 · DataKnow*
 
-**The challenge.** Putting a new credit score to work took 6 to 9 months, because each one had to be built and certified from zero.
+**The challenge.** Putting a new credit model into production took 6 to 9 months, because each one had to be built and certified from scratch.
 
 **What I did**
 
@@ -795,11 +795,11 @@ flowchart LR
 
 - **Orchestrator:** Decides what runs, and in what order.
 - **MLflow:** Keeps each version of each model.
-- **Delta Lake:** Its layers say when there is new data.
+- **Delta Lake:** Stores the data in layers. When they are updated, the predictions run.
 - **Separate environments:** Let you test without touching what is in use.
 - **Databricks:** Where the models and the data live.
 
-**The result.** The goal: a new score at work in 2 months instead of 6 to 9.
+**The result.** The goal: a new model in production in 2 months instead of 6 to 9.
 
 Built with: Databricks · MLOps · MLflow · Delta Lake
 
@@ -814,11 +814,11 @@ flowchart LR
     p2n0["Exports models between environments<br/>MLflow"]
     p2n1["Runs the predictions"]
   end
-  p3["A new score at work sooner"]
+  p3["A new model in production sooner"]
   p0 --> p1 --> p2 --> p3
 ```
 
-**Why this way.** The app is certified once and reused, so each new model doesn’t start from zero.
+**Why this way.** The app is certified once and reused, so a new model doesn’t start from scratch.
 
 </details>
 
@@ -883,11 +883,11 @@ Today’s numbers, in one place, to decide with.
 
 - **AWS Cost and Usage Report:** The detail of what each service spends, resource by resource.
 - **Amazon S3:** Gathers the reports from every account.
-- **AWS Glue:** Orders the reports into tables.
+- **AWS Glue:** Organizes the reports into tables.
 - **Amazon Athena:** Lets you ask about the spending with SQL.
 - **Amazon QuickSight:** Shows it with the Cloud Intelligence Dashboards.
 
-**The result.** The goal was to see the spending in less than 24 hours. It was proven in a test environment.
+**The result.** The solution worked in a test environment. The goal: see the spending in less than 24 hours.
 
 **What I learned.** Rehearse at home before asking the client for access.
 
@@ -911,7 +911,7 @@ flowchart LR
 
 ### E-commerce Data Lake
 
-*From spreadsheets to one source of truth · 2025 – 2026*
+*From handmade reports to one source of truth · 2025 – 2026*
 
 **The challenge.** A B2B e-commerce company had its data in three systems. Reports were put together by hand, and each one told a different story.
 
@@ -969,17 +969,17 @@ flowchart LR
 
 - I keep every original file untouched, with a record of where it came from.
 - I built three layers with dbt: raw, clean and ready to use. Every row says which file and which run it came from.
-- I matched the products with the official health registry to get the substance, the brand and whether they need a prescription. When in doubt, it says prescription.
+- I matched the products with the official drug registry to get the substance, the brand and whether they need a prescription. When in doubt, it says prescription.
 - I wrote a test that fails if a single row is missing between the original file and the first layer.
 - I publish the catalog by versions: the agent only moves to a new one when it is complete.
 - I added the branch directory, with the location of each one on the map.
 
-**21,000+** medicines ready to search · **~15,000** official health records cross-checked
+**21,000+** products ready to search · **~15,000** official drug registrations matched
 
 **Components**
 
 - **Amazon S3:** Keeps the original files and every layer.
-- **Official health registry:** Public source to know what each medicine is.
+- **Official drug registry:** Public source to know what each medicine is.
 - **dbt:** Transforms the data layer by layer and runs the tests.
 - **Amazon Athena:** Runs the queries without a server that is always on.
 - **Apache Iceberg:** Table format that keeps the previous versions.
@@ -997,7 +997,7 @@ flowchart LR
   subgraph p0["Two sources"]
     direction TB
     p0n0["The pharmacy’s products"]
-    p0n1["The official health registry"]
+    p0n1["The official drug registry"]
   end
   p1["The original, untouched<br/>Amazon S3"]
   subgraph p2["Three layers"]
@@ -1021,7 +1021,7 @@ Each person sees only what they should, and there is a record.
 
 ### Encrypted Credit Scoring API
 
-*Credit data, protected from start to finish · DataKnow*
+*Credit data, encrypted from the moment it arrives · DataKnow*
 
 **The challenge.** Credit data is sensitive: it has to be used to calculate a score without leaving it exposed.
 
@@ -1041,7 +1041,7 @@ Each person sees only what they should, and there is a record.
 - **Amazon DynamoDB:** Stores what has to be read fast.
 - **Amazon API Gateway:** The door each customer uses to receive theirs.
 
-**The result.** Each customer receives the score, and the data stays encrypted while it is processed and stored.
+**The result.** Each customer receives their score, and the data arrives and is stored encrypted.
 
 Built with: AWS KMS · AWS Lambda · Amazon API Gateway · REST APIs
 
@@ -1057,7 +1057,7 @@ flowchart LR
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
-**Why this way.** Credit data is sensitive, so it stays encrypted while it is processed and stored.
+**Why this way.** Credit data is sensitive, so it arrives and is stored encrypted.
 
 </details>
 
@@ -1070,7 +1070,7 @@ flowchart LR
 **What I did**
 
 - I helped build an AWS organization with separate accounts, where every setting is code.
-- We removed the master user from new accounts: they are born without its password or keys.
+- We removed the root user’s credentials: new accounts are created without its password or keys.
 - Each person enters an account with a temporary role, and only if they are on the list.
 - I built the base for test accounts, where new resources of the main services get a label with who created them, within seconds.
 - I protected the accounts from deletion, because a change that looked harmless could have replaced a whole one.
@@ -1097,7 +1097,7 @@ flowchart LR
   p1["One organization, separate accounts<br/>AWS Organizations"]
   subgraph p2["How each account is born"]
     direction TB
-    p2n0["No master user"]
+    p2n0["Root user with no credentials"]
     p2n1["Access that expires"]
     p2n2["Protected from deletion"]
   end

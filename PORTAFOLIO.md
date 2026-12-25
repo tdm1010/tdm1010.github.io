@@ -49,11 +49,11 @@ Hecho con: Amazon Bedrock · Kubernetes
 flowchart LR
   p0["Una persona pide el trabajo"]
   p1["El agente principal conversa y reparte<br/>Amazon Bedrock"]
-  p2["Filas, para que nada se pierda<br/>Kubernetes"]
+  p2["Filas, para que nada se pierda"]
   subgraph p3["Especialistas"]
     direction TB
     p3n0["La IA interpreta"]
-    p3n1["El código hace las cuentas"]
+    p3n1["El código hace las cuentas<br/>Kubernetes"]
   end
   p4["Una persona aprueba"]
   p0 --> p1 --> p2 --> p3 --> p4
@@ -84,7 +84,7 @@ flowchart LR
 - **Amazon Bedrock AgentCore:** Corre al agente, que convierte la pregunta en SQL y explica el resultado.
 - **Microsoft Entra ID + Amazon Cognito:** Confirman quién pregunta y qué puesto tiene.
 - **AWS Lake Formation:** Decide qué tablas y columnas puede ver cada puesto.
-- **Amazon Athena + Apache Iceberg:** Guardan los datos y corren la consulta, sin un servidor que cuidar.
+- **Amazon S3 + Apache Iceberg + Athena:** S3 guarda los datos en tablas Iceberg y Athena corre la consulta, sin un servidor que cuidar.
 - **Amazon DynamoDB:** Recuerda la conversación y la última tabla.
 - **Terraform:** Vuelve a instalar todo en la cuenta de otra empresa, en AWS y Azure.
 
@@ -153,7 +153,7 @@ flowchart LR
   p0 --> p1 --> p2
 ```
 
-**Por qué así.** Fue una prueba de concepto: el agente explica y recomienda, en minutos en lugar de unas 2 horas.
+**Por qué así.** El agente explica y recomienda, pero una persona decide.
 
 </details>
 
@@ -169,7 +169,7 @@ IA que busca en las fuentes correctas antes de contestar.
 
 **Qué hice**
 
-- La diseñé y la construí, desde el primer boceto hasta la app.
+- Lo diseñé y lo construí, desde el primer boceto hasta la app.
 - Separé la búsqueda en la Biblia de la búsqueda en la biblioteca.
 - Hice un revisor que compara cada cita con el texto original.
 - Reviso la calidad de cada libro antes de sumarlo a la biblioteca.
@@ -234,7 +234,7 @@ flowchart LR
 
 **El resultado.** Se probó en un piloto interno, sin pacientes reales.
 
-**Lo que aprendí.** Cuando las reglas críticas estaban solo en el prompt, el modelo se las saltó dos veces.
+**Lo que aprendí.** Las reglas críticas van en código. Cuando estaban solo en el prompt, el modelo se las saltó dos veces.
 
 Hecho con: Amazon Bedrock · WhatsApp
 
@@ -268,7 +268,7 @@ flowchart LR
 **Qué hice**
 
 - Construí la forma de leer cada formato, porque una lámina no se lee como una hoja de cálculo.
-- Partí el contenido en párrafos y los convertí en vectores, una lista de números que representa su significado.
+- Partí el contenido en párrafos y convertí cada uno en un vector: una lista de números que representa su significado.
 - Uní la búsqueda con un modelo de IA que escribe la respuesta con lo que se encontró.
 
 **Componentes**
@@ -483,14 +483,14 @@ Hecho con: CDISC USDM · Apache Airflow · AWS
 ```mermaid
 flowchart LR
   p0["Documentos del estudio clínico"]
-  p1["Un proceso los lee solo<br/>Apache Airflow"]
+  p1["Un proceso corre solo, paso por paso<br/>Apache Airflow"]
   p2["Si falta algo, lo dice"]
   p3["Se convierten a un estándar<br/>CDISC USDM"]
   p4["Datos listos para compartir<br/>3 a 6 minutos"]
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
-**Por qué así.** Sigue el estándar de la industria, por eso un estudio nuevo no necesita código nuevo.
+**Por qué así.** Todos los documentos se llevan al mismo estándar, por eso un estudio nuevo no necesita código nuevo.
 
 </details>
 
@@ -553,7 +553,7 @@ flowchart LR
 
 - Fui responsable de la conciliación de silver a gold, de los datos limpios a los listos para finanzas.
 - Pasé procesos de Hive Metastore a Unity Catalog, el catálogo que controla quién usa cada tabla.
-- Validé con una prueba A/B: el proceso de antes y el nuevo corren con los mismos datos hasta que los resultados son idénticos.
+- Validé con una comparación A/B: el proceso de antes y el nuevo corren con los mismos datos hasta que los resultados son idénticos.
 - Trabajé con un framework que lee los ajustes de cada mercado, así un proceso hace el trabajo de muchos hechos a la medida.
 - Cubrí ventas, costo de ventas y gastos operativos.
 
@@ -581,7 +581,7 @@ flowchart LR
     p2n1["Listos para finanzas<br/>Gold"]
   end
   p3["Resultados de antes y de ahora, comparados<br/>Validación A/B"]
-  p4["Números idénticos<br/>Unity Catalog"]
+  p4["Números idénticos"]
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
@@ -660,7 +660,7 @@ flowchart LR
 - **Conversaciones de prueba:** Las mismas para cada modelo, así la comparación es justa.
 - **Tabla de resultados:** Costo, velocidad y calidad, lado a lado.
 
-**El resultado.** El ganador costó 54 % menos y tardó 7.8 segundos en lugar de 13.9. También detectó menos errores.
+**El resultado.** El ganador costó 54 % menos y tardó 7.8 segundos en lugar de 13.9. A cambio, detectó menos errores, y se lo dijimos al cliente.
 
 **Lo que aprendí.** Las pruebas chicas esconden diferencias grandes.
 
@@ -795,7 +795,7 @@ flowchart LR
 
 - **Orquestador:** Decide qué corre y en qué orden.
 - **MLflow:** Guarda cada versión de cada modelo.
-- **Delta Lake:** Sus capas avisan cuando hay datos nuevos.
+- **Delta Lake:** Guarda los datos en capas. Cuando se actualizan, corren las predicciones.
 - **Ambientes separados:** Permiten probar sin tocar lo que está en uso.
 - **Databricks:** Donde viven los modelos y los datos.
 
@@ -887,7 +887,7 @@ Los números de hoy, en un solo lugar, para decidir.
 - **Amazon Athena:** Permite preguntar por el gasto con SQL.
 - **Amazon QuickSight:** Lo muestra con los Cloud Intelligence Dashboards.
 
-**El resultado.** La meta era ver el gasto en menos de 24 horas. Quedó probado en un ambiente de prueba.
+**El resultado.** La solución funcionó en un ambiente de prueba. La meta: ver el gasto en menos de 24 horas.
 
 **Lo que aprendí.** Hay que ensayar en casa antes de pedirle accesos al cliente.
 
@@ -911,7 +911,7 @@ flowchart LR
 
 ### Data lake de e-commerce
 
-*De hojas sueltas a una sola verdad · 2025 – 2026*
+*De reportes a mano a una sola verdad · 2025 – 2026*
 
 **El reto.** Una empresa de e-commerce B2B tenía sus datos en tres sistemas. Los reportes se armaban a mano y cada uno contaba algo distinto.
 
@@ -920,7 +920,7 @@ flowchart LR
 - Lideré el proyecto.
 - Conectamos la app, su base de datos y el CRM, el sistema donde se atiende a los clientes.
 - Ordenamos los datos en tres capas: crudos, limpios y listos para analizar.
-- Dejamos los tableros que el equipo ya usaba.
+- Conservamos los tableros que el equipo ya usaba.
 
 **Componentes**
 
@@ -974,7 +974,7 @@ flowchart LR
 - Publico el catálogo por versiones: el agente solo pasa a uno nuevo cuando está completo.
 - Sumé el directorio de sucursales, con la ubicación de cada una en el mapa.
 
-**21,000+** medicamentos listos para consultar · **~15,000** registros sanitarios oficiales cruzados
+**21,000+** productos listos para consultar · **~15,000** registros sanitarios oficiales cruzados
 
 **Componentes**
 
@@ -1021,7 +1021,7 @@ Que cada quien vea solo lo que le toca, y que quede registro.
 
 ### API de scoring con datos cifrados
 
-*Datos de crédito protegidos de principio a fin · DataKnow*
+*Datos de crédito cifrados desde que llegan · DataKnow*
 
 **El reto.** Los datos de crédito son delicados: hay que usarlos para calcular una calificación sin dejarlos expuestos.
 
@@ -1041,7 +1041,7 @@ Que cada quien vea solo lo que le toca, y que quede registro.
 - **Amazon DynamoDB:** Guarda lo que se tiene que consultar rápido.
 - **Amazon API Gateway:** La puerta por la que cada cliente recibe la suya.
 
-**El resultado.** Cada cliente recibe la calificación y los datos siguen cifrados mientras se procesan y se guardan.
+**El resultado.** Cada cliente recibe su calificación, y los datos llegan y se guardan cifrados.
 
 Hecho con: AWS KMS · AWS Lambda · Amazon API Gateway · REST APIs
 
@@ -1057,7 +1057,7 @@ flowchart LR
   p0 --> p1 --> p2 --> p3 --> p4
 ```
 
-**Por qué así.** Los datos de crédito son delicados, por eso siguen cifrados mientras se procesan y se guardan.
+**Por qué así.** Los datos de crédito son delicados, por eso llegan y se guardan cifrados.
 
 </details>
 
@@ -1070,7 +1070,7 @@ flowchart LR
 **Qué hice**
 
 - Ayudé a construir una organización de AWS con cuentas separadas, donde cada ajuste es código.
-- Quitamos el usuario maestro de las cuentas nuevas: nacen sin su contraseña ni sus llaves.
+- Quitamos las credenciales del usuario raíz: las cuentas nuevas nacen sin su contraseña ni sus llaves.
 - Cada persona entra a una cuenta con un rol temporal, y solo si está en la lista.
 - Construí la base de las cuentas de prueba, donde los recursos nuevos de los servicios principales reciben en segundos una etiqueta con quién los creó.
 - Protegí las cuentas contra el borrado, porque un cambio que parecía inofensivo pudo reemplazar una completa.
@@ -1097,7 +1097,7 @@ flowchart LR
   p1["Una organización, cuentas separadas<br/>AWS Organizations"]
   subgraph p2["Cómo nace cada cuenta"]
     direction TB
-    p2n0["Sin usuario maestro"]
+    p2n0["Usuario raíz sin credenciales"]
     p2n1["Accesos que se vencen"]
     p2n2["Protegida contra el borrado"]
   end
