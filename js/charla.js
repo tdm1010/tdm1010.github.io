@@ -15,7 +15,7 @@ const rio = (caja, o = {}) => { let meta = '', visto = 0, cruda = '', cerrado = 
     if (visto < meta.length || !cerrado) anda(); else { pinta(); filas.forEach(cierraFila); listo?.(); } };
   const anda = () => { if (!cuadro) { if (document.hidden) cuadro = setTimeout(() => paso(performance.now()), 60); else cuadro = requestAnimationFrame(paso); } };
   return { get extra() { return cruda.split('|').map(s => s.replace(/^[\s\-•\d.)]+/, '').replace(/\n.*/s, '').trim()).filter(s => s.length > 5 && s.length < 90).slice(0, 2); }, get texto() { return meta; },
-    llega(t) { meta = parte(t); if (quieto.matches) visto = meta.length; anda(); }, acaba(t) { if (t !== undefined) meta = parte(t); cerrado = true; if (quieto.matches) visto = meta.length; anda(); return new Promise(r => { listo = r; }); },
+    llega(t) { const a = meta.slice(0, Math.min(visto, 24)).trimEnd(); meta = parte(t); if (visto && !meta.startsWith(a)) { /* la IA empezó otra vez, después de buscar algo */ filas.forEach(f => f.e?.remove()); filas.length = 0; visto = 0; } if (quieto.matches) visto = meta.length; anda(); }, acaba(t) { if (t !== undefined) meta = parte(t); cerrado = true; if (quieto.matches) visto = meta.length; anda(); return new Promise(r => { listo = r; }); },
     corta() { meta = meta.slice(0, visto).replace(/\s+\S*$/, ''); visto = meta.length; cerrado = true; anda(); } }; };
 
 // La pregunta nueva sube arriba y la respuesta crece debajo; nadie persigue el final. Si falta por ver, sale el botón de bajar.
