@@ -1,4 +1,4 @@
-// IA de verdad. Sin dirección queda apagada y la página usa sus respuestas preparadas. Si falla o se acaba lo gratis del día, igual.
+// IA de verdad. Sin dirección queda apagada y la página usa sus respuestas preparadas.
 globalThis.IA = { url:'', falla:0,
  lista:null, get puede() { return !!this.url; },
  get viva() { return !!this.url && Date.now() > this.falla; },

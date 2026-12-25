@@ -9,7 +9,7 @@ const el = (t, c, x, a) => { const e = document.createElement(t); if (c) e.class
 const atr = (e, k, v) => { if (Array.isArray(v)) { (e._a ||= {})[k] = v; e.dataset.xa = ''; v = v[L]; } e.setAttribute(k, v); };
 const pon = (e, x) => { x = par(x); e._t = x; e.dataset.x = ''; e.textContent = x[L]; };
 const idioma = l => { L = l; document.documentElement.lang = l ? 'es' : 'en'; 
-  $$('[data-x]').forEach(e => e.textContent = e._t[L]); $$('[data-xa]').forEach(e => { for (const k in e._a) e.setAttribute(k, e._a[k][L]); }); oyen.forEach(f => f(L)); };
+  $$('[data-x]').forEach(e => { if (e._t) e.textContent = e._t[L]; }); $$('[data-xa]').forEach(e => { for (const k in e._a) e.setAttribute(k, e._a[k][L]); }); oyen.forEach(f => f(L)); };
 const inicia = () => { $$('[data-en]').forEach(e => { e._t = [e.dataset.en, e.textContent]; e.dataset.x = ''; }); $$('[data-en-de]').forEach(e => { const [k, ...v] = e.dataset.enDe.split(':'); atr(e, k, [v.join(':'), e.getAttribute(k)]); }); idioma(L); document.documentElement.classList.remove('aun'); };
 
 const T = { // trazos de 24 × 24
@@ -30,7 +30,7 @@ const IMG = globalThis.IMAGENES || {};
 const cuadro = (f, enviar, tope = 160, sigue = false) => { const a = $('textarea', f), b = $('[type=submit]', f); let ocupado = null;
   const mide = () => { a.style.height = 'auto'; const h = a.scrollHeight; a.style.height = a.offsetWidth ? Math.min(h, tope) + 'px' : ''; a.style.overflowY = h > tope ? 'auto' : 'hidden'; b.disabled = !ocupado && !a.value.trim(); f.classList.toggle('con', !!a.value.trim()); };
   a.addEventListener('input', mide);
-  a.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !dedo.matches) { e.preventDefault(); if (!ocupado) f.requestSubmit(); } });
+  a.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && !dedo.matches) { e.preventDefault(); if (!ocupado) b.click(); } });
   b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('mousedown', e => e.preventDefault());
   f.addEventListener('submit', e => { e.preventDefault(); if (ocupado) return ocupado(); const t = a.value.trim(); if (!t) return; a.value = ''; mide(); if (dedo.matches && !sigue) a.blur(); enviar(t); });
   new ResizeObserver(() => { if (a.offsetWidth !== a._w) { a._w = a.offsetWidth; mide(); } }).observe(a); oyen.push(mide); mide();
