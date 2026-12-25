@@ -150,6 +150,7 @@ APPS.ask = {t:['Ask me','Pregúntame'], color:'#191d27', crea() {
     const D = (r.d || []).filter(i => APPS[i]); if (D.length) { const d = el('div', 'a-demos'); D.forEach(i => d.append(demo(i))); z.push(d); }
     if (r.b) z.push(boton('a-liga', ['See it','Verlo'], () => PAGINA.cierra('#top'), 'red'));
     if (r.gh) z.push(enlace('a-liga', ['See it on GitHub','Verlo en GitHub'], 'https://github.com/tdm1010/tdm1010.github.io', ic('codigo', 18)));
+    if (r.yo) z.push(enlace('a-liga', ['My GitHub','Mi GitHub'], 'https://github.com/tdm1010', X.gato(18)));
     if (r.li) z.push(enlace('a-liga', ['Message me on LinkedIn','Escríbeme por LinkedIn'], LI, X.marca(18))); return z; };
   // Por dónde empezar: por tipo de proyecto, una arquitectura o yo
   const TIPOS = [['red','agentes',['AI agents','Agentes de IA']], ['tabla','data',['Data platforms','Plataformas de datos']], ['nube','nube',['Infrastructure','Infraestructura']], ['matraz','pharma',['Health and pharma','Salud y farma']], ['pulso','energy',['Energy','Energía']], ['moneda','credito',['Credit and finance','Crédito y finanzas']], ['capas','arqs',['Architectures','Arquitecturas']], ['persona','strengths',['My strengths','Mis cualidades']]];

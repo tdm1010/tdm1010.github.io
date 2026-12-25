@@ -86,7 +86,7 @@ DEMOS.forEach(id => { const a = APPS[id], c = el('canvas', 'fig', null, {'aria-h
   const aleja = () => nivel > 1 ? ir(1, area) : nivel && ir(0), sigue = s => { if (nivel === 1) return ir(1, (area + s + TEMAS.length) % TEMAS.length); const N = TEMAS.length * 3, i = (area * 3 + pro + s + N) % N; ir(2, i / 3 | 0, i % 3); };
   sube.onclick = aleja; pasa.append(boton('', null, () => sigue(-1), 'atras', {'aria-label':['Previous','Anterior']}), boton('', null, () => sigue(1), 'sig', {'aria-label':['Next','Siguiente']})); cer.addEventListener('keydown', e => { if (e.key === 'Escape' && nivel) { e.preventDefault(); aleja(); } });
   cer.dataset.nivel = 0; cambia(ficha0()); mundo.mide(); const remide = () => { [...AR, ...NO.flat(), ...chips.map(c => c.b)].forEach(b => { b._w = b._h = 0; }); mundo.mide(); }; X.oyen.push(remide); document.fonts?.ready.then(remide); new ResizeObserver(() => { if (nivel > 1) { const A = abanico(chips.length); chips.forEach((c, i) => { [c.x, c.y, c.c] = A[i]; }); } remide(); }).observe(cer); }
-$$('[data-ic]').forEach(e => e.prepend(e.dataset.ic === 'in' ? X.marca(20) : ic(e.dataset.ic, 20)));
+$$('[data-ic]').forEach(e => e.prepend(e.dataset.ic === 'in' ? X.marca(20) : e.dataset.ic === 'gh' ? X.gato(20) : ic(e.dataset.ic, 20)));
 
 $('#barra a[href="#ask"]').addEventListener('click', e => { if (X.hoja()) { e.preventDefault(); abre('ask'); } });
 $('#idioma').onclick = () => { X.idioma(X.L ? 0 : 1); try { localStorage.setItem('lengua', X.L ? 'es' : 'en'); } catch {} }; X.oyen.push(l => { $('#idioma').setAttribute('aria-label', l ? 'Switch to English' : 'Cambiar a español'); document.title = l ? 'Tomás Díaz | Arquitecto de IA, datos y nube' : 'Tomás Díaz | AI, data and cloud architect'; }); X.inicia();
