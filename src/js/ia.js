@@ -1,11 +1,11 @@
-// IA de verdad. Sin dirección queda apagada y la página usa sus respuestas preparadas.
+// IA de verdad, por el servidor de cerebro-publico. Sin dirección queda apagada y la página usa sus respuestas guardadas.
 globalThis.IA = { url:'', falla:0,
  lista:null, get puede() { return !!this.url; },
  get viva() { return !!this.url && Date.now() > this.falla; },
- async llama(cuerpo, corta) { const r = await fetch(this.url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(cuerpo), signal:corta, credentials:'omit', referrerPolicy:'origin'}); if (!r.ok) { if (r.status === 503) this.falla = Date.now() + 60000; throw new Error(r.status); } return r; },
- // Una respuesta completa en datos
- async pide(modo, datos, corta) { if (!this.viva) return null; const c = new AbortController(), t = setTimeout(() => c.abort(), 15000), s = () => c.abort(); corta?.addEventListener('abort', s); try { return await (await this.llama({modo, ...datos}, c.signal)).json(); } catch { return null; } finally { clearTimeout(t); corta?.removeEventListener('abort', s); } },
- // Una respuesta que va llegando. alLlegar recibe todo el texto hasta ese momento. Devuelve el texto o null si no llegó nada.
- async flujo(modo, datos, alLlegar, corta) { if (!this.viva) return null; const c = new AbortController(), s = () => c.abort(); let t = setTimeout(s, 20000), todo = ''; corta?.addEventListener('abort', s);
-  try { const l = (await this.llama({modo, ...datos}, c.signal)).body.getReader(), d = new TextDecoder(); let resto = ''; for (;;) { const {done, value} = await l.read(); if (done) break; clearTimeout(t); t = setTimeout(s, 12000); resto += d.decode(value, {stream:true}); let i; while ((i = resto.indexOf('\n')) >= 0) { const q = resto.slice(0, i); resto = resto.slice(i + 1); if (q.startsWith('data:')) { const x = JSON.parse(q.slice(5)); if (x.t) { todo += x.t; alLlegar(todo); } } } } return todo || null; }
-  catch { return corta?.aborted || todo.length > 40 ? todo : null; } finally { clearTimeout(t); corta?.removeEventListener('abort', s); } } };
+ // Una respuesta que va llegando. «on» recibe texto(todo), paso(p). Devuelve {texto, tabla, estado, alarma} o null si no se pudo.
+ async corre(modo, datos, on = {}, corta) { if (!this.viva) return null; const c = new AbortController(), s = () => c.abort(), r = {texto:''}; let t = setTimeout(s, 20000), fin = false; corta?.addEventListener('abort', s);
+  try { const w = await fetch(this.url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({modo, ...datos}), signal:c.signal, credentials:'omit', referrerPolicy:'origin'}); if (!w.ok) { if (w.status === 503) this.falla = Date.now() + 60000; return null; }
+   const l = w.body.getReader(), d = new TextDecoder(); let resto = ''; for (;;) { const {done, value} = await l.read(); if (done) break; clearTimeout(t); t = setTimeout(s, 15000); resto += d.decode(value, {stream:true}); let i; while ((i = resto.indexOf('\n')) >= 0) { const q = resto.slice(0, i); resto = resto.slice(i + 1); if (!q.startsWith('data:')) continue; const x = JSON.parse(q.slice(5)); if (x.borra) r.texto = ''; if (x.t) { r.texto += x.t; on.texto?.(r.texto); } if (x.paso) on.paso?.(x.paso); if (x.tabla) r.tabla = x.tabla; if (x.estado) r.estado = x.estado; if (x.alarma) r.alarma = true; if (x.fin) fin = true; if (x.error) { if (x.error === 'ia') this.falla = Date.now() + 60000; return null; } } } }
+  catch {} finally { clearTimeout(t); corta?.removeEventListener('abort', s); }
+  return fin || corta?.aborted || (r.texto.length > 40 && !on.entera) ? r : null; },
+ async flujo(modo, datos, alLlegar, corta) { return (await this.corre(modo, datos, {texto:alLlegar}, corta))?.texto || null; } };

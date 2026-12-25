@@ -24,10 +24,10 @@ HTML, CSS and JavaScript, with no dependencies, no cookies and no trackers.
 - `src/js/datos.js` and `src/js/arquitecturas.js` hold everything the chat knows, and nothing else.
 - `src/js/mundo.js` draws the brain and its camera; `src/js/pagina.js` moves through it.
 - `src/js/chat.js` is the chat. AI writes and code decides what is shown: figures and names that are not in the data do not get through.
-- `servidor/` is the small service that connects the page to an AI model. `servidor/prueba/` runs it on a Mac, with no internet. It is not switched on yet on the published page: the chat answers with prepared answers.
+- The AI behind the demos and the chat runs in `cerebro-publico`, another repo: the notes it answers from, the invented data and the function that talks to Claude. `src/js/ia.js` holds the address; without one, the page uses saved answers.
 
 | Command | What for |
 |---|---|
 | `node herramientas/armar.js folder` | Builds the finished page in that folder |
-| `node herramientas/sabe.js` | Passes the data to the service |
+| `node herramientas/muestra.js` | Brings the saved questions, health notes, catalog and branches from cerebro-publico |
 | `node herramientas/portafolio.js` | Writes the portfolio again |

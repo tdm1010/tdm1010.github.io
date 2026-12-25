@@ -1,8 +1,8 @@
 // Arma sitio/ (para publicar) y artefacto/ (para verla en Claude) en la carpeta que se le diga. Solo escribe, nunca borra: node herramientas/armar.js [carpeta]
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), S = R + '/src', O = path.resolve(process.argv[2] || R + '/armado');
 const lee = f => fs.readFileSync(S + '/' + f, 'utf8');
-// IA_URL=/ia arma la versión de prueba para servidor/prueba/local.mjs
-const prueba = process.env.IA_URL, ia = (lee('js/ia.js').match(/url:'(https:[^']+)'/) || [])[1], red = prueba ? "'self'" : ia ? new URL(ia).origin : "'none'";
+// IA_URL=http://localhost:8790/api/chat arma la versión de prueba con el servidor local de cerebro-publico
+const prueba = process.env.IA_URL, ia = (lee('js/ia.js').match(/url:'(https:[^']+)'/) || [])[1], red = prueba ? new URL(prueba).origin : ia ? new URL(ia).origin : "'none'";
 const csp = (s, c, i, f) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${s}; style-src ${c}; img-src ${i}; font-src ${f}; connect-src ${red}; frame-src 'self'; form-action 'none'; base-uri 'none'">`;
 const M = process.env.MORE_VISITA || path.join(R, '../more-visitante/armado'), conMore = process.env.SIN_MORE !== '1' && fs.existsSync(M + '/index.html');
 // La app de Moré AI vive en su propio repo. Si no está, la página se arma con las otras dos demos.
@@ -17,7 +17,7 @@ fs.writeFileSync(O + '/sitio/index.html', marca(h).replace('<title>Tomás Díaz<
 const politica = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">`;
 const mi = conMore && fs.readFileSync(M + '/index.html', 'utf8'); if (conMore) { fs.cpSync(M, O + '/sitio/more', {recursive:true}); fs.writeFileSync(O + '/sitio/more/index.html', mi.replace('<!--CSP-->', politica)); }
 // Versión para verla como artefacto de Claude: los mismos archivos, con la IA de Claude en lugar del servidor. La política de seguridad la pone la plataforma.
-const A = O + '/artefacto'; fs.cpSync(O + '/sitio', A, {recursive:true}); if (conMore) fs.writeFileSync(A + '/more/index.html', mi.replace('<!--CSP-->', '')); fs.writeFileSync(O + '/sitio/.nojekyll', ''); const srv = f => fs.readFileSync(R + '/servidor/' + f, 'utf8').replace(/^import .*$/gm, '').replace(/^export (?=const)/gm, '');
-fs.writeFileSync(A + '/js/servidor.js', `globalThis.SERVIDOR = (() => {\n${srv('hechos.js')}\n${srv('worker.js').split('// Pasa el flujo')[0]}\nreturn {arma, limpia}; })();\n`); fs.copyFileSync(R + '/herramientas/ia-artefacto.js', A + '/js/ia.js');
+const A = O + '/artefacto'; fs.cpSync(O + '/sitio', A, {recursive:true}); if (conMore) fs.writeFileSync(A + '/more/index.html', mi.replace('<!--CSP-->', '')); fs.writeFileSync(O + '/sitio/.nojekyll', '');
+require('./cerebro-artefacto.js')(A); fs.copyFileSync(R + '/herramientas/ia-artefacto.js', A + '/js/ia.js');
 fs.writeFileSync(A + '/index.html', h.replace('<!--CSP-->\n', '').replace(/(<title>.*<\/title>)/, '$1\n<meta name="claude:search" content="Personal portfolio page of an AI, data and cloud architect, in Spanish and English. Visitors travel through a brain of connected notes, zooming into areas and projects, ask in a chat that answers and draws each architecture, and open working app demos (a messaging health assistant, a data analyst in a work chat and a Bible study app). Dark greys, warm cream and sunrise gradients.">').replace('<script src="js/ia.js">', '<script src="js/servidor.js"></script>\n<script src="js/ia.js">'));
 console.log('listo');

@@ -1,9 +1,14 @@
-// La misma IA de la página, pero dentro de un artefacto de Claude: contesta Claude con la cuenta de quien lo abre. Sin permiso o sin IA, todo sigue con las respuestas preparadas.
-globalThis.IA = { url:'', falla:0, claude:null,
+// La misma IA de la página, pero dentro de un artefacto de Claude: contesta Claude con la cuenta de quien lo abre y las herramientas corren en su navegador. Sin permiso o sin IA, todo sigue con las respuestas guardadas.
+globalThis.IA = { url:'', falla:0, claude:null, usa:false,
  lista:null, get puede() { return !!this.claude; },
  get viva() { return !!this.claude && Date.now() > this.falla; },
  fallo(e) { if (e?.code === 'cancelled') return; if (['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e?.code)) this.claude = null; else this.falla = Date.now() + 60000; },
- turnos(modo, datos) { const p = SERVIDOR.arma({modo, ...datos}); return p && [{role:'user', content:p.system + '\n\n---\nThe conversation starts now. Answer only the last message.'}, ...p.mensajes]; },
- async pide(modo, datos, corta) { const h = this.viva && this.turnos(modo, datos); if (!h) return null; try { return SERVIDOR.limpia(modo, (await this.claude(h, {cache:false, signal:corta})).text); } catch (e) { this.fallo(e); return null; } },
- async flujo(modo, datos, alLlegar, corta) { const h = this.viva && this.turnos(modo, datos); if (!h) return null; try { return (await this.claude(h, {cache:false, signal:corta, modelTier:modo === 'explica' ? 'quick' : 'default', onText:({text}) => alLlegar(text)})).text; } catch (e) { this.fallo(e); return corta?.aborted ? e?.text || '' : e?.code !== 'refused' && (e?.text || '').length > 40 ? e.text : null; } } };
-IA.lista = globalThis.claude?.use?.('sample').then(s => { IA.claude = s; }, () => {});
+ async corre(modo, datos, on = {}, corta) { const p = this.viva && SERVIDOR.arma({modo, ...datos}); if (!p) return null; if (p.tools.length && !this.usa && modo !== 'about') return null;
+  const c = new AbortController(), para = () => c.abort(), r = {texto:''}, H = [{role:'user', content:p.system + '\n\n---\nThe conversation starts now. Answer only the last message.'}, ...p.mensajes]; corta?.addEventListener('abort', para); let alarma = false, desde = 0, largo = 0;
+  const tools = this.usa ? p.tools.map(t => ({name:t.name, description:t.description, inputSchema:t.input_schema, execute:async x => { if (desde !== largo) { desde = largo; r.texto = ''; on.texto?.(''); } if (!SERVIDOR.valida(t, x)) throw new Error('Los datos de la herramienta no son válidos.'); const h = await p.corre(t.name, x); if (h.paso) on.paso?.(h.paso); if (h.para) { alarma = true; para(); } if (h.mal) throw new Error(h.r); return h.r; }})) : [];
+  const una = async h => { desde = largo = 0; const s = await this.claude(h, {signal:c.signal, ...(tools.length ? {tools} : {cache:false}), ...(p.vivo || !p.revisa ? {onText:({text}) => { largo = text.length; r.texto = text.slice(desde).trimStart(); if (r.texto) on.texto?.(r.texto); }} : {onText:({text}) => { largo = text.length; }})}); return s.text.slice(desde).trim(); };
+  try { r.texto = await una(H); const mal = p.revisa?.(r.texto); if (mal) { const otra = await una([...H, {role:'assistant', content:r.texto}, {role:'user', content:`<revision>Your message was not sent. ${mal} Write the message again, only the message.</revision>`}]); r.texto = p.revisa(otra) ? SERVIDOR.FRASE.fallo[p.idioma] : otra; } }
+  catch (e) { if (!alarma) { if (e?.code === 'refused') r.texto = SERVIDOR.FRASE.rechazo[p.idioma]; else { this.fallo(e); if (!corta?.aborted) return null; } } } finally { corta?.removeEventListener('abort', para); }
+  return {...r, ...(p.alFin?.(r.texto) || {}), ...(alarma ? {alarma:true} : {})}; },
+ async flujo(modo, datos, alLlegar, corta) { return (await this.corre(modo, datos, {texto:alLlegar}, corta))?.texto || null; } };
+IA.lista = globalThis.claude?.use?.('sample').then(async s => { IA.claude = s; try { IA.usa = !!(await s.limits?.())?.tools; } catch {} }, () => {});

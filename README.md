@@ -24,10 +24,10 @@ HTML, CSS y JavaScript, sin dependencias, sin cookies y sin rastreadores.
 - `src/js/datos.js` y `src/js/arquitecturas.js` tienen todo lo que el chat sabe, y nada más.
 - `src/js/mundo.js` dibuja el cerebro y su cámara; `src/js/pagina.js` lo navega.
 - `src/js/chat.js` es el chat. La IA escribe y el código decide qué se muestra: las cifras y los nombres que no están en los datos no pasan.
-- `servidor/` es el servicio pequeño que conecta la página con un modelo de IA. `servidor/prueba/` lo corre en una Mac, sin internet. En la página publicada todavía no está encendido: el chat contesta con respuestas preparadas.
+- La IA de las demos y del chat corre en `cerebro-publico`, otro repo: las notas de donde contesta, los datos inventados y la función que habla con Claude. `src/js/ia.js` dice a qué dirección se conecta; sin dirección, la página usa respuestas guardadas.
 
 | Comando | Para qué |
 |---|---|
 | `node herramientas/armar.js carpeta` | Arma la página lista en esa carpeta |
-| `node herramientas/sabe.js` | Pasa los datos al servidor |
+| `node herramientas/muestra.js` | Trae de cerebro-publico las preguntas guardadas, las fichas de salud, el catálogo y las sucursales |
 | `node herramientas/portafolio.js` | Vuelve a escribir el portafolio |
