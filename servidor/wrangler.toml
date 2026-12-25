@@ -1,4 +1,4 @@
-# Apagado: no se publica nada hasta que Tomás cree su cuenta gratis y dé su OK.
+# Todavía sin encender: la página contesta con respuestas preparadas.
 name = "pagina-personal-ia"
 main = "worker.js"
 compatibility_date = "2026-12-01"

@@ -88,7 +88,7 @@ flowchart LR
 - **Amazon DynamoDB:** Recuerda la conversación y la última tabla.
 - **Terraform:** Vuelve a instalar todo en la cuenta de otra empresa, en AWS y Azure.
 
-**El resultado.** Funciona de punta a punta en Teams y WhatsApp, con datos de ejemplo de tres tipos de empresa: comercio, farmacia y clínica. Está hecho para instalarse en la cuenta de cada empresa.
+**El resultado.** Ya contesta en Teams y en WhatsApp, con datos de ejemplo de tres tipos de empresa: comercio, farmacia y clínica. Está hecho para instalarse en la cuenta de cada empresa.
 
 **Lo que aprendí.** Los permisos van en los datos, no en las instrucciones que le das a la IA.
 
@@ -1083,7 +1083,7 @@ flowchart LR
 - **Amazon EventBridge + AWS Lambda:** Detectan cada recurso nuevo y lo etiquetan.
 - **Cola y alarmas:** Si falla la etiqueta, el caso se guarda y sale un aviso.
 
-**El resultado.** Cada cambio se revisa antes de aplicarse y en las cuentas de prueba se sabe quién creó cada recurso. El sistema de etiquetas cuesta menos de un dólar al mes.
+**El resultado.** Ningún cambio se aplica sin revisión, y en las cuentas de prueba se sabe quién creó cada recurso. El sistema de etiquetas cuesta menos de un dólar al mes.
 
 **Lo que aprendí.** Hay que proteger contra el borrado lo que duele perder.
 
