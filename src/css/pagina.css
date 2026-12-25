@@ -60,7 +60,7 @@ html[lang=es] #idioma span:first-child,html[lang=en] #idioma span:last-child{col
 #platica{position:relative;display:flex;height:480px;overflow:hidden;transition:height .75s cubic-bezier(.3,.8,.2,1)}#platica>.ask{flex:1}
 @media(min-width:1001px){.platica.viva{grid-template-columns:0 minmax(0,1fr);column-gap:0}.viva .retrato{opacity:0;transform:translateX(-40px)}}.viva #platica{height:clamp(480px,100svh - 128px,900px)}
 /* Todas las fotos juntas: cada una ocupa según su forma, las filas quedan parejas y ninguna se recorta */
-.album{display:flex;flex-wrap:wrap;gap:14px;max-width:1120px;margin:0 auto}.album figure{position:relative;margin:0;border-radius:14px;overflow:hidden}.album img{display:block;width:100%;height:auto}
+.album{display:flex;flex-wrap:wrap;gap:14px;max-width:1120px;margin:0 auto}.album figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#eceef3}.album img{display:block;width:100%;height:auto}
 .q1{width:calc((100% - 28px)*.26470)}.q2{width:calc((100% - 28px)*.47058)}.q3{width:calc((100% - 14px)*.72528)}.q4{width:calc((100% - 14px)*.27471)}.q5{width:calc((100% - 28px)*.25352)}.q6{width:calc((100% - 28px)*.29577)}.q7{width:calc((100% - 28px)*.45070)}
 .cuadro{display:flex;align-items:flex-end;gap:8px;background:var(--h);border:1px solid var(--r);border-radius:16px;padding:5px 5px 5px 18px}.cuadro:focus-within{border-color:var(--a)}
 .cuadro textarea{flex:1;resize:none;border:0;background:none;outline:0;padding:10px 0;font-size:17px;line-height:25px;height:45px}.cuadro textarea::placeholder{color:#9a9da6;opacity:1}

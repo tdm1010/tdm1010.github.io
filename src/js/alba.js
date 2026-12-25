@@ -18,7 +18,7 @@ const MSJ = {
   sinal:['Without knowing about your allergies, I’d rather not name a product. The pharmacist at the branch can help you choose a safe one.', 'Sin saber si tienes alergias, prefiero no nombrarte un producto. El farmacéutico de la sucursal te ayuda a elegir uno seguro.'],
   cual:['Which medicine or ingredient are you allergic to?', '¿A qué medicamento o ingrediente eres alérgico?'],
   seguro:['I’d rather not answer that, so I don’t give you incomplete information. The pharmacist at the branch can guide you.', 'De eso no tengo información segura, así que mejor no te contesto a medias. Pregúntale al farmacéutico de tu sucursal.'],
-  nose:['I want to understand you well. What’s bothering you, and since when?', 'Quiero entenderte bien. ¿Qué molestia tienes y desde cuándo?'], nada:['You’re welcome! Take care, and I’m here if you need anything else.', '¡De nada! Cuídate mucho, y aquí sigo si necesitas algo más.'],
+  nose:['I can only help with health and with your pharmacy. What’s bothering you, and since when?', 'Solo te puedo ayudar con temas de salud y de tu farmacia. ¿Qué molestia tienes y desde cuándo?'], nada:['You’re welcome! Take care, and I’m here if you need anything else.', '¡De nada! Cuídate mucho, y aquí sigo si necesitas algo más.'],
   aviso:['_This guidance doesn’t replace a doctor’s visit._', '_Es una orientación; no reemplaza a tu médico._'] };
 // [cómo se reconoce, por qué es serio, qué hacer mientras llega la ayuda]
 const ALARMA = [
