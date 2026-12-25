@@ -1,6 +1,6 @@
 # Tomás Díaz: arquitecto de IA, datos y nube
 
-**[Abrir la página](https://tdm1010.github.io)** · [English](README.en.md) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/)
+**[Abrir la página](https://tdm1010.github.io)** · [English](README.en.md) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [Mi perfil de GitHub](https://github.com/tdm1010)
 
 Me apasiona volver reales las ideas: agentes de IA y plataformas de datos con un impacto que se puede medir.
 

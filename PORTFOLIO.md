@@ -1,5 +1,7 @@
 # Portfolio
 
+[My page](https://tdm1010.github.io) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [My GitHub profile](https://github.com/tdm1010)
+
 Twenty-four projects in eight areas, three per area. The drawings are general: they show how each solution works, with no client data.
 
 - [AI agents](#ai-agents): Multi-Agent Platform on AWS · Lakehouse Analyst Agent · Pipeline Observability Agent

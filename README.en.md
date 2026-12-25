@@ -1,6 +1,6 @@
 # Tomás Díaz: AI, data and cloud architect
 
-**[Open the page](https://tdm1010.github.io)** · [Español](README.md) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/)
+**[Open the page](https://tdm1010.github.io)** · [Español](README.md) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [My GitHub profile](https://github.com/tdm1010)
 
 I love turning ideas into something real: AI agents and data platforms with an impact you can measure.
 
