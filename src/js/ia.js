@@ -1,6 +1,7 @@
-// IA de verdad, por el servidor de cerebro-publico. Sin dirección queda apagada y la página usa sus respuestas guardadas.
+// IA de verdad, por el servidor de cerebro-publico. Al abrir pregunta si está encendida; si no, o si se acabó el presupuesto, la página usa sus respuestas guardadas.
+const SERVICIO = 'https://cerebro-publico-cyan.vercel.app/api';
 globalThis.IA = { url:'', falla:0,
- lista:null, get puede() { return !!this.url; },
+ lista:null, get puede() { return this.viva; },
  get viva() { return !!this.url && Date.now() > this.falla; },
  // Una respuesta que va llegando. «on» recibe texto(todo), paso(p). Devuelve {texto, tabla, estado, alarma} o null si no se pudo.
  async corre(modo, datos, on = {}, corta) { if (!this.viva) return null; const c = new AbortController(), s = () => c.abort(), r = {texto:''}; let t = setTimeout(s, 20000), fin = false; corta?.addEventListener('abort', s);
@@ -9,3 +10,4 @@ globalThis.IA = { url:'', falla:0,
   catch {} finally { clearTimeout(t); corta?.removeEventListener('abort', s); }
   return fin || corta?.aborted || (r.texto.length > 40 && !on.entera) ? r : null; },
  async flujo(modo, datos, alLlegar, corta) { return (await this.corre(modo, datos, {texto:alLlegar}, corta))?.texto || null; } };
+IA.lista = fetch(SERVICIO + '/estado', {credentials:'omit', referrerPolicy:'origin', signal:AbortSignal.timeout?.(6000)}).then(r => r.json()).then(x => { if (x.ia) IA.url = SERVICIO + '/chat'; }).catch(() => {});
