@@ -986,7 +986,7 @@ flowchart LR
 - **AWS Glue Data Catalog:** Says which tables exist and what they contain.
 - **Terraform:** The infrastructure, written as code.
 
-**The result.** More than 21,000 medicines were ready to search, and the WhatsApp agent used them in its internal pilot.
+**The result.** More than 21,000 products were ready to search, and the WhatsApp agent used them in its internal pilot.
 
 Built with: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 

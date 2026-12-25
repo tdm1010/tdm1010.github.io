@@ -986,7 +986,7 @@ flowchart LR
 - **AWS Glue Data Catalog:** Dice qué tablas hay y qué contiene cada una.
 - **Terraform:** La infraestructura, escrita en código.
 
-**El resultado.** Quedaron más de 21,000 medicamentos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
+**El resultado.** Quedaron más de 21,000 productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
 
 Hecho con: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
