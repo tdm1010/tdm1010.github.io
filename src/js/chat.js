@@ -82,7 +82,7 @@ const DIRECTO = [
  [/\b(equivoc\w*|error|errores|mistakes?|failed|failures?|fallaste|fallo|fracas\w*)\b/, 'learned'], [/\b(making things up|make things up|made up|hallucinat\w*|alucin\w*|invent[ae]\w*)\b/, 'evaluate'], [/\b(trabajar contigo|working with you|work with you)\b/, 'how'], [/\b(certifi\w*|credly)\b/, 'certs'], [/\bbrain\b|\bcerebro\b/, 'how'], [/\b(donde|where)\b.*\b(trabajas?|work|works|working)\b/, 'ey'], [/\b(store|save|track|guardas?|rastrea)\b.*\b(my|data|datos|what i|lo que)\b|\bcookies?\b/, 'page'], [/\b(energy|energia)\b/, 'energy'], [/\b(pharma\w*|farma|farmaceutica|clinical)\b/, 'pharma'], [/^(que|what) (hiciste|hacias|did you do|were you doing) (en|at|in) (?!(esta|este|this|the|la|el|tu|your|ey|aws|azure|gcp|databricks|snowflake|sql|python)$)\w+$/, 'experience'], [/^(demos?|proyectos|projects)$/, null]];
 const lista = (a, l) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (l ? ' y ' : ' and ') + a[a.length - 1];
 const NOSE = () => ({id:'nose', r:['I don’t have an answer for that here, and I’d rather say so than guess. Ask me on LinkedIn, or try one of these.','Aquí no tengo respuesta para eso, y prefiero decirlo que inventar. Pregúntame por LinkedIn o prueba una de estas.'], f:['who','projects','demos'], li:1});
-function responder(txt, previa) {
+function responder(txt, previa) { txt = DEDO.chat(txt);
   const n = norm(txt.replace(/\bmor(é|e\s+(ai|ia)\b)/gi, ' moreai ')).slice(0, 300); if (!n) return null; const mia = TODO.find(x => x.q?.some(q => norm(q) === n)); if (mia) return mia;
   const suya = Object.keys(P).find(id => ARQ[id] && deArq(id).some(q => norm(q) === n)); if (suya) return POR[suya];
   for (const [tema, re, r, f, li] of LIM) if (re.test(n)) return {id:'limite', tema, r, f, li};
