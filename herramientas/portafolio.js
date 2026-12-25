@@ -1,0 +1,13 @@
+// Escribe el portafolio en GitHub (PORTAFOLIO.md y PORTFOLIO.md) con los mismos datos de la página: node herramientas/portafolio.js
+const fs = require('fs'), path = require('path'); require('../src/js/datos.js'); require('../src/js/arquitecturas.js'); require('../src/js/casos.js');
+const {P, ARQ, TEMAS, CASO} = DATOS, u = (x, l) => Array.isArray(x) ? x[l] : x, R = path.join(__dirname, '..');
+const limpio = s => s.replace(/"/g, '#quot;'), ancla = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
+const caja = (id, [, t, c], l) => `${id}["${limpio(t[l])}${c ? `<br/>${limpio(u(c, l))}` : ''}"]`;
+const dibujo = (a, l) => { const o = ['flowchart LR'], ids = []; a.p.forEach((s, i) => { const id = 'p' + i; ids.push(id); if (s.g) { o.push(`  subgraph ${id}["${limpio(s.g[l])}"]`, '    direction TB', ...s.n.map((n, j) => `    ${caja(id + 'n' + j, n, l)}`), '  end'); } else o.push('  ' + caja(id, s, l)); }); return '```mermaid\n' + o.join('\n') + '\n  ' + ids.join(' --> ') + '\n```'; };
+const T = [
+ {f:'PORTFOLIO.md', h:'Portfolio', i:'Twenty-four projects in eight areas, three per area. The drawings are general: they show how each solution works, with no client data.', w:'Why this way.', a:'What I learned.', c:'How it’s built', x:'Built with', re:'The challenge.', hi:'What I did', co:'Components', fi:'The result.'},
+ {f:'PORTAFOLIO.md', h:'Portafolio', i:'Veinticuatro proyectos en ocho áreas, tres por área. Los dibujos son generales: muestran cómo funciona cada solución, sin datos de ningún cliente.', w:'Por qué así.', a:'Lo que aprendí.', c:'Cómo está construido', x:'Hecho con', re:'El reto.', hi:'Qué hice', co:'Componentes', fi:'El resultado.'}];
+T.forEach((t, l) => { const o = [`# ${t.h}`, t.i, TEMAS.map(k => `- [${k.t[l]}](#${ancla(k.t[l])}): ${k.p.map(id => u(P[id].t, l)).join(' · ')}`).join('\n')];
+  for (const k of TEMAS) { o.push(`## ${k.t[l]}`, k.d[l]); for (const id of k.p) { const p = P[id], a = ARQ[id], c = CASO[id]; o.push(`### ${u(p.t, l)}`, `*${u(p.s, l)} · ${u(p.a, l)}*`, `**${t.re}** ${c.reto[l]}`, `**${t.hi}**`, c.hice[l].map(x => '- ' + x).join('\n'));
+    if (p.n) o.push(p.n.map(n => `**${u(n[0], l)}** ${u(n[1], l)}`).join(' · ')); o.push(`**${t.co}**`, c.comp.map(([n, d]) => `- **${u(n, l)}:** ${d[l]}`).join('\n'), `**${t.fi}** ${c.res[l]}`); if (p.l) o.push(`**${t.a}** ${p.l[l]}`); if (p.st) o.push(`${t.x}: ${p.st}`); if (a) o.push(`<details><summary>${t.c}</summary>`, dibujo(a, l), `**${t.w}** ${a.w[l]}`, '</details>'); } }
+  fs.writeFileSync(path.join(R, t.f), o.join('\n\n') + '\n'); console.log(t.f, o.length); });

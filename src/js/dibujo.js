@@ -1,0 +1,6 @@
+// Dibuja la arquitectura de un proyecto: cajas en orden, unidas por una línea con luz que avanza. A lo ancho si cabe; si no, hacia abajo.
+globalThis.DIBUJO = id => { const {el, ic} = X, {ARQ, P} = DATOS, a = ARQ[id]; if (!a) return null;
+  const pieza = ([i, t, c]) => { const d = el('div', 'dj-n'), s = el('span', 'dj-t'); s.append(el('span', '', t)); if (c) s.append(el('small', '', c)); d.append(ic(i, 22), s); return d; };
+  const f = el('figure', 'dj'), o = el('ol', 'dj-p'), w = el('p', 'dj-w'), n = a.p.length; f.append(el('figcaption', '', ['How it’s built','Cómo está construido']));
+  a.p.forEach((s, i) => { const l = el('li', s.g ? 'dj-g' : ''); l.style.setProperty('--i', i); if (s.g) { l.append(el('p', 'dj-h', s.g)); const u = el('div', 'dj-u'); u.append(...s.n.map(pieza)); l.append(u); } else l.append(pieza(s)); o.append(l); if (i < n - 1) { const v = el('li', 'dj-l', null, {'aria-hidden':'true'}); v.style.setProperty('--i', i); o.append(v); } });
+  w.append(el('b', '', ['Why this way. ','Por qué así. ']), el('span', '', a.w)); f.append(o, w); if (id !== 'how' && id !== 'more') f.append(el('p', 'dj-e', id === 'arch' ? ['This is how I lead the work. It’s not the client’s diagram.','Así llevo el trabajo. No es el diagrama del cliente.'] : ['A general drawing, with no client data.','Dibujo general, sin datos de ningún cliente.'])); return f; };
