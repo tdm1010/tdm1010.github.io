@@ -100,3 +100,4 @@ footer{padding-bottom:env(safe-area-inset-bottom);display:flex;flex-wrap:wrap;ga
 @media(max-width:340px){#cerebro{height:max(600px,100svh - 96px)}}
 @media(max-height:480px) and (max-width:760px){.f-2 .f-t{display:none}.f-2 h2{font-size:23px}.f-2 .f-r{font-size:14.5px;line-height:1.4}.f-1 h2{font-size:32px}.f-1 .f-d{font-size:16px}}
 @media(max-width:948px) and (min-width:701px){#cerebro{width:100vw}.c-sube{padding:0 16px 0 20px}#fichas{left:24px;right:24px}}
+.nada main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:40px 24px;background:radial-gradient(90% 340px at 50% 100%,rgba(46,78,156,.42),transparent),var(--n)}.nada .guia span{display:block}.nada .boton{margin-top:32px}
