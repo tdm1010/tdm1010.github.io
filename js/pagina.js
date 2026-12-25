@@ -93,6 +93,6 @@ $('#idioma').onclick = () => { X.idioma(X.L ? 0 : 1); try { localStorage.setItem
 // Las fotos de abajo se piden al terminar la portada, para que ya estén cuando alguien llegue. Con ahorro de datos esperan su turno
 addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.saveData) $$('.album img').forEach(i => { i.loading = 'eager'; }); }, 1200));
 globalThis.PAGINA = {abre, caso, vuelve, cierra, icono, platica};
-if (deLugar() === 'ask' && !X.hoja()) baja('#ask'); else if (deLugar()) muestra(deLugar());
+if (deLugar() === 'ask' && !X.hoja()) baja('#ask'); else if (deLugar()) { muestra(deLugar()); [anima, velo].forEach(a => a?.finish?.()); } // con enlace directo no hay de dónde crecer: aparece de una vez
 return PAGINA;
 })();
