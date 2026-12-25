@@ -1,6 +1,6 @@
 // Escribe el portafolio en GitHub (PORTAFOLIO.md y PORTFOLIO.md) con los mismos datos de la página: node herramientas/portafolio.js
 const fs = require('fs'), path = require('path'); require('../src/js/datos.js'); require('../src/js/arquitecturas.js'); require('../src/js/casos.js');
-const {P, ARQ, TEMAS, CASO} = DATOS, u = (x, l) => Array.isArray(x) ? x[l] : x, R = path.join(__dirname, '..');
+const {P, ARQ, TEMAS, CASO} = DATOS, u = (x, l) => Array.isArray(x) ? x[l] : x, B = path.join(__dirname, '..'), R = fs.existsSync(B + '/publico') ? B + '/publico' : B;
 const limpio = s => s.replace(/"/g, '#quot;'), ancla = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
 const caja = (id, [, t, c], l) => `${id}["${limpio(t[l])}${c ? `<br/>${limpio(u(c, l))}` : ''}"]`;
 const dibujo = (a, l) => { const o = ['flowchart LR'], ids = []; a.p.forEach((s, i) => { const id = 'p' + i; ids.push(id); if (s.g) { o.push(`  subgraph ${id}["${limpio(s.g[l])}"]`, '    direction TB', ...s.n.map((n, j) => `    ${caja(id + 'n' + j, n, l)}`), '  end'); } else o.push('  ' + caja(id, s, l)); }); return '```mermaid\n' + o.join('\n') + '\n  ' + ids.join(' --> ') + '\n```'; };

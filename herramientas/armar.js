@@ -2,9 +2,9 @@
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), S = R + '/src', O = path.resolve(process.argv[2] || R + '/armado');
 const lee = f => fs.readFileSync(S + '/' + f, 'utf8');
 // IA_URL=http://localhost:8790/api arma la versión de prueba con el servidor local de cerebro-publico
-const prueba = process.env.IA_URL, ia = (lee('js/ia.js').match(/SERVICIO = '(https:[^']+)'/) || [])[1], red = prueba ? new URL(prueba).origin : ia ? new URL(ia).origin : "'none'";
+const prueba = process.env.IA_URL, ia = (lee('js/ia.js').match(/SERVICIO = '(https:[^']+)'/) || [])[1], red = "'self'" + (prueba || ia ? ' ' + new URL(prueba || ia).origin : '');
 const csp = (s, c, i, f) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${s}; style-src ${c}; img-src ${i}; font-src ${f}; connect-src ${red}; frame-src 'self'; form-action 'none'; base-uri 'none'">`;
-const M = process.env.MORE_VISITA || path.join(R, '../more-visitante/armado'), conMore = process.env.SIN_MORE !== '1' && fs.existsSync(M + '/index.html');
+const M = process.env.MORE_VISITA || path.join(R, 'more/armado'), conMore = process.env.SIN_MORE !== '1' && fs.existsSync(M + '/index.html');
 // La app de Moré AI vive en su propio repo. Si no está, la página se arma con las otras dos demos.
 const h = conMore ? lee('index.html') : lee('index.html').replace('<script src="js/more.js"></script>\n', '');
 fs.cpSync(S, O + '/sitio', {recursive:true, filter:f => !f.endsWith('.DS_Store') && (conMore || !f.endsWith('/js/more.js'))});
