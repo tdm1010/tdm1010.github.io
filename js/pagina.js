@@ -88,6 +88,8 @@ $$('[data-ic]').forEach(e => e.prepend(e.dataset.ic === 'in' ? X.marca(20) : ic(
 
 $('#barra a[href="#ask"]').addEventListener('click', e => { if (X.hoja()) { e.preventDefault(); abre('ask'); } });
 $('#idioma').onclick = () => { X.idioma(X.L ? 0 : 1); try { localStorage.setItem('lengua', X.L ? 'es' : 'en'); } catch {} }; X.oyen.push(l => { $('#idioma').setAttribute('aria-label', l ? 'Switch to English' : 'Cambiar a español'); document.title = l ? 'Tomás Díaz | Arquitecto de IA, datos y nube' : 'Tomás Díaz | AI, data and cloud architect'; }); X.inicia();
+// Las fotos de abajo se piden al terminar la portada, para que ya estén cuando alguien llegue. Con ahorro de datos esperan su turno
+addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.saveData) $$('.album img').forEach(i => { i.loading = 'eager'; }); }, 1200));
 globalThis.PAGINA = {abre, caso, vuelve, cierra, icono, platica};
 if (deLugar() === 'ask' && !X.hoja()) baja('#ask'); else if (deLugar()) muestra(deLugar());
 return PAGINA;
