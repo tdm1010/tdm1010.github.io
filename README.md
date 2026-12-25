@@ -13,7 +13,7 @@ Me apasiona volver reales las ideas: agentes de IA y plataformas de datos con un
 |---|---|
 | Agente de salud en WhatsApp | Orienta sobre un malestar. Las reglas de seguridad están en código, no en las instrucciones de la IA. |
 | Lakehouse Analyst en Teams | Contesta preguntas sobre los datos de una empresa. Cada persona ve solo lo que su puesto permite. |
-| Moré AI | Asistente de estudio bíblico que cita el texto real. Su código vive en otro repo. |
+| Moré AI | Asistente de estudio bíblico que cita el texto real. Su código vive en otro repo y todavía no está en la página publicada. |
 
 Las empresas, los productos y los datos de las demos son inventados. El texto bíblico es la Reina-Valera 1909, de dominio público.
 

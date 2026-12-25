@@ -13,7 +13,7 @@ I love turning ideas into something real: AI agents and data platforms with an i
 |---|---|
 | WhatsApp Health Agent | Gives guidance on a symptom. The safety rules are in code, not in the instructions for the AI. |
 | Lakehouse Analyst in Teams | Answers questions about a company’s data. Each person sees only what their role allows. |
-| Moré AI | A Bible study assistant that quotes the real text. Its code lives in another repo. |
+| Moré AI | A Bible study assistant that quotes the real text. Its code lives in another repo and it isn’t on the live page yet. |
 
 Companies, products and data in the demos are made up. The Bible text is the public domain Reina-Valera 1909.
 
