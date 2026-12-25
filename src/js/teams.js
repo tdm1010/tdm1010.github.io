@@ -38,7 +38,7 @@ const ideasDe = r => { const v = f => f[r.m.n], O = [...r.F].sort((a, b) => v(b)
   L.push([`**${A[0]}** leads with **${din(r.k, v(a))}**, ${pct(v(a), tot)} of the total shown`, `**${A[1]}** va primero con **${din(r.k, v(a))}**, ${pct(v(a), tot)} del total mostrado`]);
   if (O.length > 1) L[/ asc\b/i.test(r.sql || '') ? 'unshift' : 'push']([`**${Z[0]}** is the lowest${pocos ? ' of these' : ''} with ${din(r.k, v(z))}: ${din(r.k, v(a) - v(z))} behind`, `**${Z[1]}** es el menor${pocos ? ' de estos' : ''} con ${din(r.k, v(z))}: ${din(r.k, v(a) - v(z))} de diferencia`]);
   if (r.d === 'month' && O.length > 3) { const M = [...r.F].sort((x, y) => LAGO.MES.indexOf(x.month) - LAGO.MES.indexOf(y.month)), i = v(M[0]), f = v(M.at(-1)), c = Math.round((f - i) / i * 100); L.push([`From ${par(M[0].month)[0]} to ${par(M.at(-1).month)[0]} it ${c < 0 ? 'fell' : 'grew'} ${Math.abs(c)}%`, `De ${par(M[0].month)[1]} a ${par(M.at(-1).month)[1]} ${c < 0 ? 'bajó' : 'subió'} ${Math.abs(c)}%`]); }
-  else if (O.length > 3 && !r.foco) L.push([`The first two add up to ${pct(v(O[0]) + v(O[1]), tot)}`, `Los dos primeros suman ${pct(v(O[0]) + v(O[1]), tot)}`]); if (r.foco) L.unshift(elFoco(r)); return L; };
+  else if (O.length > 3 && !r.foco) L.push([`The two highest add up to ${pct(v(O[0]) + v(O[1]), tot)}`, `Los dos mayores suman ${pct(v(O[0]) + v(O[1]), tot)}`]); if (r.foco) L.unshift(elFoco(r)); return L; };
 const deIA = (t, r) => { const L = String(t || '').split('\n').map(x => x.replace(/^\s*[-•*]\s+/, '').trim()).filter(x => x && !/^#/.test(x)).filter(x => revisa(x, r)).slice(0, 4).map(x => ajusta(x, r)); return L.length > 1 ? L : null; };
 globalThis.TEAMS = {contesta, revisa, ajusta, filasTexto, tabla, ideasDe, deIA, titulo, ROL};
 
