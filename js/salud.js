@@ -10,78 +10,114 @@ function buscador(docs, campos) { // campos: {campo: peso}
   const D = docs.map(d => { const f = new Map(); let n = 0; for (const [c, p] of Object.entries(campos)) for (const w of fichas([].concat(d[c] || '').join(' '))) { f.set(w, (f.get(w) || 0) + p); n += p; } return {d, f, n}; }), prom = D.reduce((a, x) => a + x.n, 0) / D.length, df = new Map(); for (const x of D) for (const w of x.f.keys()) df.set(w, (df.get(w) || 0) + 1);
   return (q, k = 4) => { const Q = [...new Set(fichas(q))]; return D.map(x => { let p = 0; for (const w of Q) { let t = x.f.get(w) || 0; if (!t && w.length > 4) for (const [z, v] of x.f) if (z.length > 4 && (z.startsWith(w) || w.startsWith(z))) { t = v * .6; break; } if (t) p += Math.log(1 + (D.length - (df.get(w) || 1) + .5) / ((df.get(w) || 1) + .5)) * t * 2.2 / (t + 1.2 * (.4 + .6 * x.n / prom)); } return {doc:x.d, p}; }).filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, k); }; }
 
-// Las tres búsquedas de la Dra. Alba: fichas, catálogo y sucursales. El catálogo y las sucursales son inventados.
+// Las tres búsquedas de la Dra. Alba: fichas, catálogo y sucursales. El catálogo tiene productos reales con su nombre genérico; la farmacia y las sucursales son inventadas.
 
 const CAMPOS = {que:'que_es', casa:'en_casa', producto:'tipo_de_producto', urgencias:'urgencias_si', medico:'medico_si', cuidado:'mas_cuidado', fuente:'fuentes'};
 const FICHAS = FUENTE.split(/^== /m).slice(1).map(b => { const [cab, ...R] = b.trim().split('\n'), [id, titulo, claves] = cab.split(' | '), f = {id, titulo, claves}; for (const r of R) { const m = /^(\w+): (.*)$/.exec(r); if (m) f[CAMPOS[m[1]]] = ['casa', 'urgencias', 'medico', 'cuidado'].includes(m[1]) ? m[2].split('; ') : m[1] === 'fuente' ? m[2].split(' ') : m[1] === 'producto' ? m[2].split(', ') : m[2]; } return f; });
 
-// Producto: nombre inventado | qué es | tipo | para qué | presentación | con qué alergias choca | embarazo (n = no nombrar) | edad mínima | cuidados
-const Q = `Calmadol|paracetamol|analgesico|dolor y fiebre|tabletas|paracetamol|n|12|higado
-Calmadol Efervescente|paracetamol|analgesico|dolor y fiebre|tabletas efervescentes|paracetamol|n|12|higado sodio
-Dolvex|ibuprofeno|analgesico|dolor, inflamación y cólicos|tabletas|aines|n|12|estomago rinon presion anticoagulante asma
-Dolvex Gel Cápsulas|ibuprofeno|analgesico|dolor, inflamación y cólicos|cápsulas|aines|n|12|estomago rinon presion anticoagulante asma
-Naprosol|naproxeno|analgesico|dolor muscular y cólicos|tabletas|aines|n|16|estomago rinon presion anticoagulante asma
-Colimed|butilhioscina|analgesico|cólicos y espasmos del vientre|grageas||n|12|prostata glaucoma
-Mar Azul|solución salina|nasal|nariz tapada o seca|spray||s|0|
-Mar Azul Infantil|solución salina|nasal|nariz tapada o seca|gotas||s|0|
-Nariz Clara Enjuague|solución salina|nasal|lavar la nariz|botella con sobres||s|6|
-Balsamenta|mentol y eucalipto|nasal|sensación de nariz destapada|ungüento|mentol|n|6|asma
-Alivia Garganta Miel|miel y limón|garganta|irritación de garganta|pastillas|miel|s|6|azucar
-Alivia Garganta Menta|mentol|garganta|irritación de garganta|pastillas|mentol|n|6|
-Alivia Garganta Sin Azúcar|pectina|garganta|irritación de garganta|pastillas||s|6|
-Gargasal|agua de mar|garganta|irritación de garganta|spray||s|6|
-Miel de Abril|miel y propóleo|tos|calmar la tos|jarabe|miel|n|2|azucar
-Hiedra Verde|extracto de hiedra|tos|tos con flema|jarabe||n|6|
-Tosalma|dextrometorfano|tos|tos seca|jarabe||n|12|antidepresivo
-Floema|ambroxol|tos|aflojar la flema|jarabe||n|12|
-Alerfin|loratadina|antialergico|estornudos, ojos llorosos y ronchas|tabletas|loratadina|n|12|higado
-Alerfin Jarabe|loratadina|antialergico|estornudos, ojos llorosos y ronchas|jarabe|loratadina|n|6|higado azucar
-Cetrix|cetirizina|antialergico|estornudos, ojos llorosos y ronchas|tabletas|cetirizina|n|12|sueno rinon
-Calcífresh|carbonato de calcio|acidez|agruras y acidez|tabletas masticables||s|12|rinon
-Lechada del Parque|hidróxido de aluminio y magnesio|acidez|agruras y acidez|suspensión||n|12|rinon
-Omegard|omeprazol|acidez|acidez frecuente|cápsulas|omeprazol|n|18|
-Desinfla|simeticona|gases|gases e inflamación|tabletas masticables||n|12|
-Desinfla Gotas|simeticona|gases|gases e inflamación|gotas||n|2|
-Vidasuero Natural|sales de rehidratación oral|hidratacion|reponer líquidos|sobres||s|0|rinon corazon diabetes
-Vidasuero Coco|sales de rehidratación oral|hidratacion|reponer líquidos|botella||s|1|rinon corazon diabetes
-Vidasuero Uva|sales de rehidratación oral|hidratacion|reponer líquidos|botella||s|1|rinon corazon diabetes
-Fibra Campo|psyllium|digestion|estreñimiento leve|polvo|psyllium|n|12|agua
-Fibra Campo Sin Azúcar|psyllium|digestion|estreñimiento leve|polvo|psyllium|n|12|agua
-Suavelax|polietilenglicol|digestion|estreñimiento|polvo||n|18|rinon
-Hemocalma|hamamelis|digestion|molestias de hemorroides|toallitas||n|12|
-Viaja Bien Jengibre|jengibre|digestion|mareo en viajes|cápsulas||n|12|anticoagulante
-Frigel|mentol|muscular|dolor muscular|gel frío|mentol|n|12|
-Termiflex|parche de calor|muscular|dolor de espalda y cuello|parche||n|12|diabetes
-Árnica del Valle|árnica|muscular|golpes y moretones|gel|arnica|n|6|
-Dicloflex Gel|diclofenaco|muscular|dolor e inflamación|gel|aines|n|16|estomago rinon anticoagulante asma
-Calamina Rosa|calamina|piel|comezón y picaduras|loción||s|2|
-Sábila Pura|sábila|piel|piel irritada o quemada por el sol|gel|sabila|s|2|
-Avena Calma|avena coloidal|piel|piel seca o con comezón|crema|avena|s|0|
-Dermacort Suave|hidrocortisona|piel|comezón e inflamación|crema||n|12|
-Ureal 10|urea|piel|resequedad de pies y codos|crema||n|12|
-Piel Clara Gel|peróxido de benzoilo|piel|acné leve|gel||n|12|
-Piel Clara Jabón|ácido salicílico|piel|acné leve|jabón|aines|n|12|
-Hongofin|clotrimazol|hongos|hongos en los pies|crema||n|12|diabetes
-Hongofin Polvo|miconazol|hongos|hongos en los pies|polvo||n|12|diabetes anticoagulante
-Solara FPS 50|filtros minerales|solar|proteger del sol|crema||s|1|
-Solara Niños FPS 50|filtros minerales|solar|proteger del sol|crema||s|1|
-Solara Después del Sol|sábila y pantenol|solar|calmar la piel tras el sol|loción|sabila|s|2|
-Gasas Lino|gasa estéril|curacion|cubrir heridas|sobres||s|0|
-Venda Firme|venda elástica|curacion|torceduras|rollo||s|0|
-Curitas Trébol|apósito adhesivo|curacion|cortadas pequeñas|caja|latex|s|0|
-Limpiaherida|clorhexidina|curacion|limpiar la piel alrededor de una herida|solución|clorhexidina|n|2|
-Gel Quemaduras Lago|hidrogel|curacion|quemaduras leves|gel||s|2|
-Lágrima Fina|lágrimas artificiales|ojos|ojos secos o irritados|gotas||s|2|
-Lágrima Fina Sin Conservador|lágrimas artificiales|ojos|ojos secos, con lentes de contacto|gotas||s|2|
-Pulso Hogar|baumanómetro digital|medidor|medir la presión|equipo||s|0|
-Glucolínea|glucómetro|medidor|medir el azúcar|equipo||s|0|
-Glucolínea Tiras|tiras reactivas|medidor|medir el azúcar|caja||s|0|
-Termo Rápido|termómetro digital|medidor|medir la temperatura|pieza||s|0|`;
-const CATALOGO = Q.split('\n').map((r, i) => { const [nombre, es, tipo, para, forma, alergia, emb, edad, cuidados] = r.split('|'); return {id:i + 1, nombre, es, tipo, para, forma, alergia, emb:emb === 's', edad:+edad, cuidados:cuidados ? cuidados.split(' ') : []}; });
-const CUI = {higado:'problemas de hígado o alcohol', rinon:'problemas de riñón', estomago:'gastritis o úlcera', presion:'presión alta', anticoagulante:'anticoagulantes', asma:'asma', diabetes:'diabetes', corazon:'enfermedad del corazón', sueno:'puede dar sueño', azucar:'trae azúcar', sodio:'trae sodio', antidepresivo:'antidepresivos', prostata:'problemas de próstata', glaucoma:'glaucoma', agua:'tomarlo con bastante agua'};
+// Medicinas reales de venta libre, con su nombre genérico. Los cuidados y la edad salen de su etiqueta oficial (salud/medicinas.json, lo arma herramientas/medicinas.js).
+// Producto: nombre | qué es | tipo | para qué | presentación | con qué alergias choca | embarazo (n = no nombrar) | edad mínima | cuidados | marcas conocidas con lo mismo
+const Q = `Paracetamol en tabletas|paracetamol|analgesico|dolor y fiebre|tabletas|paracetamol|n|12|higado anticoagulante|Tylenol, Tempra
+Paracetamol efervescente|paracetamol|analgesico|dolor y fiebre|tabletas efervescentes|paracetamol|n|12|higado anticoagulante sodio|Efferalgan
+Ibuprofeno en tabletas|ibuprofeno|analgesico|dolor, inflamación, fiebre y cólicos|tabletas|aines|n|12|estomago rinon higado presion corazon anticoagulante asma|Advil, Motrin
+Ibuprofeno en cápsulas de gel|ibuprofeno|analgesico|dolor, inflamación, fiebre y cólicos|cápsulas|aines|n|12|estomago rinon higado presion corazon anticoagulante asma|Advil
+Naproxeno en tabletas|naproxeno|analgesico|dolor muscular, inflamación y cólicos|tabletas|aines|n|16|estomago rinon higado presion corazon anticoagulante asma|Aleve, Flanax
+Ácido acetilsalicílico en tabletas|ácido acetilsalicílico|analgesico|dolor y fiebre en adultos|tabletas|aines|n|18|estomago rinon higado presion corazon anticoagulante asma diabetes|Aspirina
+Butilhioscina en grageas|butilhioscina|digestion|cólicos y espasmos del vientre|grageas||n|12|prostata glaucoma corazon higado rinon asma antidepresivo|Buscapina
+Solución salina nasal en spray|solución salina|nasal|nariz tapada o seca|spray||s|0||Sterimar
+Solución salina nasal en gotas|solución salina|nasal|nariz tapada o seca|gotas||s|0||
+Enjuague nasal con sales|solución salina|nasal|lavar la nariz|botella con sobres||s|6||NeilMed
+Oximetazolina en spray nasal|oximetazolina|nasal|nariz muy tapada, por pocos días|spray||n|12|presion corazon diabetes prostata tiroides pocosdias|Afrin
+Ungüento de mentol, alcanfor y eucalipto|mentol, alcanfor y eucalipto|nasal|sensación de nariz destapada|ungüento|mentol|n|12|asma|Vick VapoRub
+Fluticasona en spray nasal|fluticasona|nasal|nariz tapada y estornudos por alergia|spray||n|18|glaucoma asma|Flonase
+Pastillas de miel y limón|miel y limón|garganta|irritación de garganta|pastillas|miel|s|6|azucar|
+Pastillas de mentol|mentol|garganta|irritación de garganta y tos|pastillas|mentol|n|6|asma tosflema|Halls
+Pastillas de pectina sin azúcar|pectina|garganta|irritación de garganta|pastillas||s|6||
+Bencidamina en spray|bencidamina|garganta|dolor e inflamación de garganta|spray|aines|n|12|asma|Tantum Verde
+Benzocaína en pastillas|benzocaína|garganta|dolor de garganta|pastillas|benzocaina|n|12||Cepacol
+Jarabe de miel|miel|tos|calmar la tos|jarabe|miel|n|2|azucar|
+Jarabe de extracto de hiedra|extracto de hiedra|tos|tos con flema|jarabe||n|12|estomago|
+Dextrometorfano en jarabe|dextrometorfano|tos|tos seca|jarabe||n|12|antidepresivo asma tosflema|
+Guaifenesina en tabletas|guaifenesina|tos|aflojar la flema|tabletas||n|12|asma tosflema|Mucinex
+Ambroxol en jarabe|ambroxol|tos|aflojar la flema|jarabe||n|12|estomago higado rinon|
+Acetilcisteína efervescente|acetilcisteína|tos|aflojar la flema|tabletas efervescentes||n|18|asma estomago sodio|
+Loratadina en tabletas|loratadina|antialergico|alergia: estornudos, ojos llorosos y ronchas|tabletas|loratadina|n|12|higado rinon|Claritin, Clarityne
+Loratadina en jarabe|loratadina|antialergico|alergia: estornudos, ojos llorosos y ronchas|jarabe|loratadina|n|12|higado rinon azucar|Claritin, Clarityne
+Cetirizina en tabletas|cetirizina|antialergico|alergia: estornudos, ojos llorosos y ronchas|tabletas|cetirizina|n|12|sueno rinon higado|Zyrtec
+Fexofenadina en tabletas|fexofenadina|antialergico|alergia: estornudos y ojos llorosos|tabletas|fexofenadina|n|12|rinon|Allegra
+Clorfenamina en tabletas|clorfenamina|antialergico|alergia: estornudos y ojos llorosos|tabletas|clorfenamina|n|12|sueno glaucoma prostata asma|
+Difenhidramina en cápsulas|difenhidramina|antialergico|alergia: estornudos, comezón y ronchas|cápsulas|difenhidramina|n|12|sueno glaucoma prostata asma|Benadryl
+Carbonato de calcio masticable|carbonato de calcio|acidez|agruras y acidez|tabletas masticables||s|12|rinon otrasmedicinas|Tums
+Hidróxido de aluminio y magnesio en suspensión|hidróxido de aluminio y magnesio|acidez|agruras y acidez|suspensión||n|12|rinon otrasmedicinas|
+Alginato de sodio en suspensión|alginato y bicarbonato de sodio|acidez|agruras y reflujo|suspensión||n|12|sodio rinon corazon tiroides otrasmedicinas|Gaviscon
+Famotidina en tabletas|famotidina|acidez|agruras y acidez|tabletas|famotidina|n|12|rinon otrasmedicinas|Pepcid
+Omeprazol en cápsulas|omeprazol|acidez|acidez frecuente|cápsulas|omeprazol|n|18|higado anticoagulante otrasmedicinas|Prilosec
+Simeticona masticable|simeticona|gases|gases e inflamación|tabletas masticables||n|12||Gas-X
+Subsalicilato de bismuto en suspensión|subsalicilato de bismuto|digestion|malestar de estómago y diarrea leve|suspensión|aines|n|18|estomago anticoagulante diabetes rinon fiebresangre|Pepto-Bismol
+Loperamida en tabletas|loperamida|digestion|diarrea en adultos|tabletas||n|18|higado corazon fiebresangre sueno|Imodium
+Vida Suero Oral en sobres|sales de rehidratación oral|hidratacion|reponer líquidos por diarrea o vómito|sobres||s|0|rinon corazon diabetes higado|
+Suero oral listo para tomar, sabor coco|sales de rehidratación oral|hidratacion|reponer líquidos por diarrea o vómito|botella||s|1|rinon corazon diabetes higado|Pedialyte
+Suero oral listo para tomar, sabor uva|sales de rehidratación oral|hidratacion|reponer líquidos por diarrea o vómito|botella||s|1|rinon corazon diabetes higado|Pedialyte
+Psyllium en polvo|psyllium|digestion|estreñimiento leve|polvo|psyllium|n|12|agua azucar|Metamucil
+Psyllium en polvo sin azúcar|psyllium|digestion|estreñimiento leve|polvo|psyllium|n|12|agua|Metamucil
+Polietilenglicol en polvo|polietilenglicol|digestion|estreñimiento|polvo|polietilenglicol|n|18|rinon colon|MiraLAX
+Senósidos en tabletas|senósidos|digestion|estreñimiento ocasional|tabletas||n|12|colon|
+Bisacodilo en tabletas|bisacodilo|digestion|estreñimiento ocasional|tabletas||n|12|colon|Dulcolax
+Supositorios de glicerina|glicerina|digestion|estreñimiento ocasional|supositorios||n|12|colon|
+Toallitas de hamamelis|hamamelis|digestion|molestias de hemorroides|toallitas||n|12|sangrado|Tucks
+Dimenhidrinato en tabletas|dimenhidrinato|digestion|mareo y náusea en viajes|tabletas|difenhidramina|n|12|sueno glaucoma prostata asma|Dramamine
+Gel frío de mentol|mentol en gel|muscular|dolor muscular|gel frío|mentol|n|12||Biofreeze
+Parche de calor|parche de calor|muscular|dolor de espalda y cuello|parche||n|12|diabetes|
+Diclofenaco en gel|diclofenaco|muscular|dolor e inflamación de músculos y articulaciones|gel|aines|n|18|estomago rinon higado presion corazon anticoagulante asma|Voltaren
+Salicilato de metilo y mentol en crema|salicilato de metilo y mentol|muscular|dolor muscular|crema|aines|n|12|anticoagulante|Bengay
+Lidocaína en parche|lidocaína|muscular|dolor de espalda y cuello|parche|lidocaina|n|12||Salonpas
+Capsaicina en crema|capsaicina|muscular|dolor de músculos y articulaciones|crema|capsaicina|n|18||
+Árnica en gel|árnica|muscular|golpes y moretones|gel|arnica|n|12||
+Calamina en loción|calamina|piel|comezón y picaduras|loción||s|2||
+Gel de sábila|sábila|piel|piel irritada o quemada por el sol|gel|sabila|s|2||
+Avena coloidal en crema|avena coloidal|piel|piel seca o con comezón|crema|avena|s|2||Aveeno
+Hidrocortisona en crema|hidrocortisona|piel|comezón, picaduras e inflamación|crema|hidrocortisona|n|12||Cortizone-10
+Urea en crema|urea|piel|resequedad de pies y codos|crema||n|12||
+Vaselina|petrolato|piel|piel seca o agrietada|ungüento||s|0||
+Dexpantenol en crema|dexpantenol|piel|piel irritada o reseca|crema||s|2||Bepanthen
+Óxido de zinc en pasta|óxido de zinc|piel|rozaduras|pasta||s|0||Desitin
+Peróxido de benzoilo en gel|peróxido de benzoilo|piel|acné leve|gel|benzoilo|n|12||
+Jabón de ácido salicílico|ácido salicílico|piel|acné leve|jabón|aines|n|12||
+Adapaleno en gel|adapaleno|piel|acné|gel||n|12||Differin
+Permetrina en loción|permetrina|piel|piojos|loción|permetrina|n|12|asma|Nix
+Clotrimazol en crema|clotrimazol|hongos|hongos en los pies y la piel|crema|clotrimazol|n|12|diabetes|Lotrimin, Canesten
+Terbinafina en crema|terbinafina|hongos|hongos en los pies y la piel|crema|terbinafina|n|12|diabetes|Lamisil
+Miconazol en polvo|miconazol|hongos|hongos en los pies|polvo|miconazol|n|12|diabetes anticoagulante|
+Protector solar mineral FPS 50|óxido de zinc y dióxido de titanio|solar|proteger del sol|crema||s|1||
+Protector solar mineral FPS 50 para niños|óxido de zinc y dióxido de titanio|solar|proteger del sol|crema||s|1||
+Loción para después del sol|sábila y pantenol|solar|calmar la piel tras el sol|loción|sabila|s|2||
+Gasas estériles|gasa estéril|curacion|cubrir heridas|sobres||s|0||
+Venda elástica|venda elástica|curacion|torceduras|rollo||s|0||
+Curitas|apósito adhesivo|curacion|cortadas pequeñas y raspones|caja|latex|s|0||Band-Aid
+Cinta adhesiva de papel|cinta adhesiva|curacion|sujetar gasas|rollo||s|0||
+Solución salina para heridas|agua salina estéril|curacion|lavar heridas y raspones|botella||s|0||
+Clorhexidina en solución|clorhexidina|curacion|limpiar la piel alrededor de una herida|solución|clorhexidina|n|12||Hibiclens
+Yodopovidona en solución|yodopovidona|curacion|limpiar la piel alrededor de una herida|solución|yodo|n|12|tiroides|Betadine
+Gel de hidrogel para quemaduras|hidrogel|curacion|quemaduras leves|gel||s|2||
+Compresa fría y caliente|compresa de gel|curacion|torceduras, golpes e hinchazón|pieza||s|2||
+Tobillera elástica|tobillera|curacion|torceduras de tobillo|pieza||s|12||
+Lágrimas artificiales en gotas|carboximetilcelulosa|ojos|ojos secos o irritados|gotas||s|2||Refresh
+Lágrimas artificiales sin conservador|carboximetilcelulosa|ojos|ojos secos o irritados|ampolletas||s|2||Refresh
+Ketotifeno en gotas para los ojos|ketotifeno|ojos|comezón de ojos por alergia|gotas|ketotifeno|n|12||Zaditor
+Baumanómetro digital de brazo|baumanómetro digital|medidor|medir la presión|equipo||s|0||
+Glucómetro|glucómetro|medidor|medir el azúcar|equipo||s|0||
+Tiras para glucómetro|tiras reactivas|medidor|medir el azúcar|caja||s|0||
+Termómetro digital|termómetro digital|medidor|medir la temperatura|pieza||s|0||
+Oxímetro de pulso|oxímetro de pulso|medidor|medir el oxígeno|pieza||s|0||
+Cubrebocas|cubrebocas|curacion|taparse nariz y boca en lugares con gente|caja||s|6||
+Alcohol en gel|alcohol en gel|curacion|limpiar las manos|botella||s|6||Purell
+Parche de nicotina|nicotina|fumar|dejar de fumar|parche|nicotina|n|18|corazon presion estomago antidepresivo asma diabetes|NicoDerm
+Chicle de nicotina|nicotina|fumar|dejar de fumar|chicles|nicotina|n|18|corazon presion estomago antidepresivo asma diabetes|Nicorette`;
+const CATALOGO = Q.split('\n').map((r, i) => { const [nombre, es, tipo, para, forma, alergia, emb, edad, cuidados, marcas] = r.split('|'); return {id:i + 1, nombre, es, tipo, para, forma, alergia, emb:emb === 's', edad:+edad, cuidados:cuidados ? cuidados.split(' ') : [], marcas:marcas || ''}; });
+const CUI = {higado:'problemas de hígado o alcohol', rinon:'problemas de riñón', estomago:'gastritis o úlcera', presion:'presión alta', anticoagulante:'anticoagulantes', asma:'asma', diabetes:'diabetes', corazon:'enfermedad del corazón', sueno:'puede dar sueño', azucar:'trae azúcar', sodio:'trae sodio', antidepresivo:'antidepresivos', prostata:'problemas de próstata', glaucoma:'glaucoma', agua:'tomarlo con bastante agua', tiroides:'problemas de tiroides', pocosdias:'usarlo solo pocos días seguidos', tosflema:'tos que ya lleva tiempo, o por fumar', otrasmedicinas:'toma otras medicinas', fiebresangre:'diarrea con fiebre o con sangre', colon:'dolor de vientre, náusea o vómito', sangrado:'sangrado'};
 const RECETA = /antibiot|amoxicil|penicil|azitro|cipro|clonaz|alpraz|tramad|sertral|metform|losart|insulin|salbut|inhalador|viagra|sildenaf|anticoncep|levotiro|atorvast|prednis|ketorol|omeprazol 40|morfin|codein/;
-const EXTRA = {'dolor de cabeza':'analgesico', cabeza:'analgesico', fiebre:'analgesico', gripa:'nasal', acido:'acidez', agruras:'acidez', suero:'hidratacion', diarrea:'hidratacion', picadura:'piel', sol:'solar', espalda:'muscular', raspon:'curacion', torcedura:'curacion', presion:'medidor', glucosa:'medidor', ojo:'ojos', headache:'analgesico', fever:'analgesico', cough:'tos', allergy:'antialergico', throat:'garganta', heartburn:'acidez'};
-const bF = buscador(FICHAS, {titulo:4, claves:5, que_es:1, en_casa:.5, urgencias_si:.4}), bC = buscador(CATALOGO, {nombre:4, es:4, tipo:3, para:3, forma:1});
+const EXTRA = {cabeza:'analgesico fiebre', fiebre:'analgesico', gripa:'nasal salina', acido:'acidez', agruras:'acidez', suero:'hidratacion', diarrea:'hidratacion', picadura:'piel', sol:'solar', espalda:'muscular', raspon:'curacion', torcedura:'curacion', presion:'baumanómetro', glucosa:'glucómetro', azucar:'glucómetro', muela:'analgesico fiebre', diente:'analgesico fiebre', tooth:'analgesico fiebre', tos:'tos dextrometorfano', resfri:'nasal salina', grano:'acné', ojo:'ojos', headache:'analgesico fiebre', fever:'analgesico fiebre', cough:'tos', allergy:'antialergico', throat:'garganta', heartburn:'acidez', mareo:'dimenhidrinato', piojo:'permetrina', rozadura:'zinc', fumar:'fumar', smok:'fumar', acne:'acné', oxigeno:'oxímetro'};
+const bF = buscador(FICHAS, {titulo:4, claves:5, que_es:1, en_casa:.5, urgencias_si:.4}), bC = buscador(CATALOGO, {nombre:4, es:4, marcas:4, tipo:3, para:3, forma:1});
 
 // Los textos completos de MedlinePlus y NIDDK (dominio público), partidos por secciones para dar solo la parte que contesta
 const FUENTES = JSON.parse('[]');
@@ -96,9 +132,9 @@ const conocimiento = q => { const r = bF(q, 2).filter((x, i, a) => x.p > a[0].p 
 // Lo que la persona no debe usar se quita aquí, antes de que la IA lo vea
 const catalogo = (q, e = {}) => { const n = norma(q); if (RECETA.test(n)) return {productos:[], nota:'Eso necesita receta médica. No lo recomiendes ni digas cómo tomarlo.'}; if (e.emb) return {productos:[], nota:'Está embarazada o en lactancia: no nombres ninguna medicina; que lo vea con su médico o el farmacéutico.'}; if (e.edad != null && e.edad < 12) return {productos:[], nota:'Es para un niño: el producto y la cantidad los define su pediatra o el farmacéutico.'}; if (!e.sin && !(e.al || []).length) return {productos:[], nota:'Todavía no sabemos si tiene alergias a medicinas. Pregúntalo antes de nombrar productos.'};
   if (e.rara) return {productos:[], nota:'Tiene una alergia que no conocemos bien: que lo revise el farmacéutico.'};
-  const ex = Object.entries(EXTRA).filter(([k]) => n.includes(k)).map(x => x[1]).join(' '), al = (e.al || []).map(norma), choca = p => p.alergia && al.some(a => a.includes(p.alergia) || p.alergia === 'aines' && /aines|aspirin|ibuprof|naprox|diclof/.test(a)); let quit = 0;
-  const L = bC(`${q} ${ex}`, 14).map(x => x.doc).filter(p => { const no = choca(p) || (e.edad != null && e.edad < p.edad) || (e.cui && p.alergia === 'aines') || (e.condiciones || []).some(c => p.cuidados.includes(c)); if (no) quit++; return !no; }).slice(0, 5);
-  return L.length ? {productos:L.map(p => ({nombre:p.nombre, es:p.es, para:p.para, forma:p.forma, ...(p.cuidados.length ? {preguntar_antes_si:p.cuidados.map(c => CUI[c]).join(', ')} : {})})), ...(quit ? {quitados:`${quit} no van con lo que nos contó (alergia, edad o condición)`} : {})} : {productos:[], nota:quit ? 'Lo que hay no va con lo que nos contó. Que elija el farmacéutico.' : 'No está en el catálogo. No inventes un producto.'}; };
+  const ex = Object.entries(EXTRA).filter(([k]) => new RegExp(`\\b${k}${k.length < 4 ? '(e?s)?\\b' : ''}`).test(n)).map(x => x[1]).join(' '), al = (e.al || []).map(norma), choca = p => { const suyo = norma(`${p.es} ${CATALOGO.filter(x => x.es === p.es).map(x => x.marcas)}`); return al.some(a => p.alergia && a.includes(p.alergia) || p.alergia === 'aines' && /aines|aspirin|salicil|ibuprof|naprox|diclof|ketorol|advil|motrin|aleve|flanax|antiinflam/.test(a) || a.split(/[^a-z0-9]+/).some(w => w.length > 4 && suyo.includes(w))); }, visto = {}; let quit = 0;
+  const L = bC(`${q} ${ex}`, 24).filter((x, i, a) => x.p > a[0].p * .4).map(x => ({...x, p:x.p * (/efervescente/.test(x.doc.forma) && !/eferv/.test(n) ? .8 : 1)})).sort((a, b) => b.p - a.p).map(x => x.doc).filter(p => { const no = choca(p) || (e.edad != null && e.edad < p.edad) || (e.cui && p.alergia === 'aines') || (e.condiciones || []).some(c => p.cuidados.includes(c)); if (no) quit++; return !no; }).filter(p => (visto[p.es] = (visto[p.es] || 0) + 1) < 3).slice(0, 6);
+  return L.length ? {productos:L.map(p => ({nombre:p.nombre, es:p.es, para:p.para, forma:p.forma, ...(p.marcas ? {lo_mismo_que:p.marcas} : {}), ...(p.cuidados.length || p.edad > 17 ? {preguntar_antes_si:[...(p.edad > 17 && e.edad == null ? ['menor de 18 años'] : []), ...p.cuidados.map(c => CUI[c])].join(', ')} : {})})), ...(quit ? {quitados:`${quit} no van con lo que nos contó (alergia, edad o condición)`} : {})} : {productos:[], nota:quit ? 'Lo que hay no va con lo que nos contó. Que elija el farmacéutico.' : 'No está en el catálogo. No inventes un producto.'}; };
 
 const S = `Parque|Jardines|Av. del Parque 120|frente al kiosco|0.6|consultorio|8 a 22
 Centro|Centro|Calle del Reloj 45|junto al mercado|1.4|consultorio, laboratorio|24 horas
