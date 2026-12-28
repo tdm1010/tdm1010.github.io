@@ -2,16 +2,16 @@
 
 [Mi página](https://tdm1010.github.io) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [Mi perfil de GitHub](https://github.com/tdm1010)
 
-Veinticuatro proyectos en ocho áreas, tres por área. Los dibujos son generales: muestran cómo funciona cada solución, sin datos de ningún cliente.
+Cuarenta y tres proyectos en ocho áreas. Cuatro son diseños que no se construyeron, y lo dicen. Los dibujos son generales: muestran cómo funciona cada solución, sin datos de ningún cliente.
 
-- [Agentes de IA](#agentes-de-ia): Plataforma multiagente en AWS · Agente Lakehouse Analyst · Agente de observabilidad de pipelines
-- [RAG](#rag): Asistente bíblico Moré AI · Agente de salud en WhatsApp · RAG para documentos complejos
-- [Arquitectura](#arquitectura): Arquitectura de datos para biofarma · Assessment de data lake para energía · Plataforma de ML para imágenes de virus
-- [Ingeniería de datos](#ingeniería-de-datos): Pipeline de estudios clínicos USDM · Lakehouse de medidores inteligentes · Lakehouse financiero global
-- [Ciencia de datos](#ciencia-de-datos): Scoring de crédito en tiempo real · Evaluación de LLM para IA de voz · Pronósticos para el mercado eléctrico
-- [Infraestructura](#infraestructura): Migración de analítica a Databricks · Orquestador de MLOps en Databricks · CI/CD para Databricks
-- [Analítica y BI](#analítica-y-bi): Tableros de FinOps en AWS · Data lake de e-commerce · Plataforma de datos para farmacias
-- [Seguridad y gobierno](#seguridad-y-gobierno): API de scoring con datos cifrados · Landing zone multicuenta en AWS · Gobierno de datos para una fintech
+- [Agentes de IA](#agentes-de-ia): Plataforma multiagente en AWS · Agente Lakehouse Analyst · Agente de observabilidad de pipelines · Agente que prueba una app · Agente de costos diarios de la nube · Agente para diagnóstico de suelos · Avisos de pedidos perdidos
+- [RAG](#rag): Asistente bíblico Moré AI · Agente de salud en WhatsApp · RAG para documentos complejos · Asistente de salud infantil · Revisión de búsqueda con IA para educación · De guías aéreas a la aduana
+- [Arquitectura](#arquitectura): Arquitectura de datos para biofarma · Assessment de data lake para energía · Plataforma de ML para imágenes de virus · Punto de venta que funciona sin internet · Cierre ordenado de una plataforma
+- [Ingeniería de datos](#ingeniería-de-datos): Pipeline de estudios clínicos USDM · Lakehouse de medidores inteligentes · Lakehouse financiero global · Plataforma de datos para contact center · Automatización de datos del mercado eléctrico
+- [Ciencia de datos](#ciencia-de-datos): Scoring de crédito en tiempo real · Evaluación de LLM para IA de voz · Pronósticos para el mercado eléctrico · Modelos de riesgo de crédito para energía solar · Transcripción de audio en GPU · Score de cobranza · Sensor de actividad para diabetes
+- [Infraestructura](#infraestructura): Migración de analítica a Databricks · Orquestador de MLOps en Databricks · CI/CD para Databricks · Base de nube de bajo costo para una tienda
+- [Analítica y BI](#analítica-y-bi): Tableros de FinOps en AWS · Data lake de e-commerce · Plataforma de datos para farmacias · Data warehouse de ventas
+- [Seguridad y gobierno](#seguridad-y-gobierno): API de scoring con datos cifrados · Landing zone multicuenta en AWS · Gobierno de datos para una fintech · Agentes para una empresa de ciberseguridad · Agente de quejas para una fintech regulada
 
 ## Agentes de IA
 
@@ -30,15 +30,6 @@ IA que hace tareas completas, con reglas en código.
 - Saqué las cuentas del modelo y las escribí en código.
 - Agregué pruebas que frenan un cambio si rompe algo que ya funcionaba.
 
-**Componentes**
-
-- **Amazon Bedrock:** Los modelos de IA que leen, interpretan y escriben.
-- **Agente principal:** Entiende lo que se pide y reparte las tareas.
-- **Agentes especialistas:** Cada uno hace un solo tipo de trabajo.
-- **Filas de trabajo:** Guardan cada tarea hasta que se termina.
-- **Cálculo en código:** Hace las cuentas, siempre de la misma forma.
-- **Kubernetes:** Corre los agentes y agrega más cuando hay más trabajo.
-
 **El resultado.** Está en producción. Si algo falla, la tarea espera en la fila y no se pierde.
 
 **Lo que aprendí.** Protege lo que ya funciona antes de agregar algo nuevo.
@@ -49,17 +40,42 @@ Hecho con: Amazon Bedrock · Kubernetes
 
 ```mermaid
 flowchart LR
-  p0["Una persona pide el trabajo"]
-  p1["El agente principal conversa y reparte<br/>Amazon Bedrock"]
-  p2["Filas, para que nada se pierda"]
-  subgraph p3["Especialistas"]
+  subgraph z0["Quién pide"]
     direction TB
-    p3n0["La IA interpreta"]
-    p3n1["El código hace las cuentas<br/>Kubernetes"]
+    n_per["Una persona pide el trabajo"]
   end
-  p4["Una persona aprueba"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Coordinación"]
+    direction TB
+    n_orq["El agente principal reparte<br/>Amazon Bedrock"]
+  end
+  subgraph z2["Filas"]
+    direction TB
+    n_fila["Nada se pierde"]
+  end
+  subgraph z3["Especialistas"]
+    direction TB
+    n_ia["La IA interpreta<br/>Amazon Bedrock"]
+    n_cod["El código hace las cuentas<br/>Python"]
+  end
+  subgraph z4["La decisión"]
+    direction TB
+    n_ok["Una persona aprueba"]
+  end
+  n_per --> n_orq
+  n_orq --> n_fila
+  n_fila --> n_ia
+  n_fila --> n_cod
+  n_ia --> n_ok
+  n_cod --> n_ok
+  n_ia --> n_cod
 ```
+
+- **Una persona pide el trabajo**: Lo explica con sus palabras, en una conversación.
+- **El agente principal reparte** (Amazon Bedrock): Entiende qué se necesita, lo parte en tareas y le da cada una al especialista correcto.
+- **Nada se pierde**: Cada tarea espera en una fila hasta terminarse. Si algo falla, ahí se queda y se vuelve a intentar.
+- **La IA interpreta** (Amazon Bedrock): Lee, clasifica y redacta. Nunca hace las cuentas.
+- **El código hace las cuentas** (Python): La misma entrada siempre da el mismo resultado, y se puede explicar.
+- **Una persona aprueba**: Nada avanza sin que alguien lo revise.
 
 **Por qué así.** La IA es buena para leer y mala para las cuentas. Por eso ella interpreta, el código calcula y una persona tiene la última palabra.
 
@@ -80,15 +96,18 @@ flowchart LR
 - Le di a cada canal su formato. En Teams ordenas una tabla y cambias de página sin volver a llamar a la IA.
 - Hice que recuerde la conversación y que trabaje en segundo plano, para que una consulta larga no se corte.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Adaptadores de canal:** Uno para Teams y otro para WhatsApp. Reciben, traducen y contestan.
-- **Amazon Bedrock AgentCore:** Corre al agente, que convierte la pregunta en SQL y explica el resultado.
-- **Microsoft Entra ID + Amazon Cognito:** Confirman quién pregunta y qué puesto tiene.
-- **AWS Lake Formation:** Decide qué tablas y columnas puede ver cada puesto.
-- **Amazon S3 + Apache Iceberg + Athena:** S3 guarda los datos en tablas Iceberg y Athena corre la consulta, sin un servidor que cuidar.
-- **Amazon DynamoDB:** Recuerda la conversación y la última tabla.
-- **Terraform:** Vuelve a instalar todo en la cuenta de otra empresa, en AWS y Azure.
+- **Un adaptador por canal**: El agente nunca sabe si le hablan por Teams o por WhatsApp. Sumar un canal no lo toca.
+- **Permisos por etiquetas**: Tres reglas reemplazan más de 18, y una tabla nueva solo necesita su etiqueta.
+- **Una base por empresa**: Es más fácil de entender y de auditar que una tabla compartida con un filtro.
+- **Botones que no llaman a la IA**: Ordenar o cambiar de página usa lo ya consultado. Cuesta casi nada.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Los permisos no se estaban aplicando**: El servicio trae un permiso heredado que deja pasar a todos. Se quitó de cada base y cada tabla, y después se probó caso por caso.
+- **La IA inventaba llamadas a sus herramientas**: Estaban declaradas de una forma que el framework no reconocía. Se corrigió la declaración.
+- **Consultas lentas**: Se le dieron las formas válidas de unir las tablas, para que no las adivine.
 
 **El resultado.** Ya contesta en Teams y en WhatsApp, con datos de ejemplo de tres tipos de empresa: comercio, farmacia y clínica. Está hecho para instalarse en la cuenta de cada empresa.
 
@@ -100,21 +119,51 @@ Hecho con: Amazon Bedrock · Bedrock AgentCore · Amazon Athena · Apache Iceber
 
 ```mermaid
 flowchart LR
-  subgraph p0["Donde preguntas"]
+  subgraph z0["Canales"]
     direction TB
-    p0n0["Teams<br/>Azure"]
-    p0n1["WhatsApp"]
+    n_teams["Pregunta en Teams<br/>Azure Bot Service"]
+    n_wa["O en WhatsApp<br/>SNS + SQS"]
   end
-  p1["Cada canal tiene su traductor<br/>AWS Lambda"]
-  p2["Confirma quién eres<br/>Entra ID + Cognito"]
-  p3["El agente convierte la pregunta en SQL<br/>Bedrock AgentCore"]
-  p4["Lo que tu puesto te deja ver<br/>Lake Formation"]
-  p5["La consulta corre sobre los datos<br/>Athena + Iceberg"]
-  p6["El resultado, con el formato de cada canal"]
-  p0 --> p1 --> p2 --> p3 --> p4 --> p5 --> p6
+  subgraph z1["Quién eres"]
+    direction TB
+    n_id["Tu cuenta de la empresa<br/>Entra ID + Cognito"]
+    n_cred["Credenciales que se vencen<br/>AWS STS"]
+  end
+  subgraph z2["Agente"]
+    direction TB
+    n_ag["Entiende y escribe el SQL<br/>Strands + AgentCore"]
+    n_mem["Recuerda y pagina<br/>DynamoDB"]
+  end
+  subgraph z3["Permisos"]
+    direction TB
+    n_lf["Qué tablas y columnas<br/>Lake Formation"]
+  end
+  subgraph z4["Datos"]
+    direction TB
+    n_ath["Corre la consulta<br/>Amazon Athena"]
+    n_ice["Las tablas de la empresa<br/>Iceberg + S3"]
+  end
+  n_teams --> n_id
+  n_wa --> n_id
+  n_id --> n_cred
+  n_cred --> n_ag
+  n_ag --> n_mem
+  n_ag --> n_lf
+  n_lf --> n_ath
+  n_ath --> n_ice
 ```
 
-**Por qué así.** El agente no sabe desde qué canal le preguntas, y no puede mostrar lo que tu puesto no permite, porque los permisos viven en los datos.
+- **Pregunta en Teams** (Azure Bot Service): Cada canal tiene su propio adaptador. Si uno falla, el otro sigue.
+- **O en WhatsApp** (SNS + SQS): Solo entran números dados de alta. Si algo falla, el mensaje espera en una fila.
+- **Tu cuenta de la empresa** (Entra ID + Cognito): Entras una vez con tu cuenta del trabajo. AWS decide tu empresa y tu puesto, no el agente.
+- **Credenciales que se vencen** (AWS STS): El agente no puede leer datos con su propia identidad. Usa la tuya, por un rato.
+- **Entiende y escribe el SQL** (Strands + AgentCore): Tiene cuatro herramientas: listar empresas, listar tablas, describir una tabla y consultar. Sabe cómo se unen las tablas.
+- **Recuerda y pagina** (DynamoDB): Guarda los últimos siete turnos. Ordenar o ver más filas no vuelve a llamar al modelo.
+- **Qué tablas y columnas** (Lake Formation): Los permisos van por etiquetas. Tres reglas hacen el trabajo de más de 18.
+- **Corre la consulta** (Amazon Athena): No hay un servidor que mantener prendido: se paga por consulta.
+- **Las tablas de la empresa** (Iceberg + S3): 18 tablas con datos de ejemplo de tres giros.
+
+**Por qué así.** Los permisos están en los datos y no en el prompt. Si la IA se equivoca o alguien intenta engañarla, AWS igual dice que no.
 
 </details>
 
@@ -130,13 +179,6 @@ flowchart LR
 - Le dimos al agente los registros que cada proceso deja al correr.
 - Le pedimos dos cosas: la causa, explicada, y el arreglo recomendado.
 
-**Componentes**
-
-- **Registros del proceso:** Qué hizo cada corrida y dónde se detuvo.
-- **Amazon Bedrock:** El modelo de IA que lee los registros y razona la causa.
-- **Diagnóstico:** La causa y el arreglo recomendado, en palabras sencillas.
-- **Una persona:** Lee la recomendación y decide.
-
 **El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos.
 
 Hecho con: Amazon Bedrock
@@ -145,17 +187,312 @@ Hecho con: Amazon Bedrock
 
 ```mermaid
 flowchart LR
-  p0["Un proceso de datos falla"]
-  p1["El agente busca la causa<br/>Amazon Bedrock"]
-  subgraph p2["Lo que entrega"]
+  subgraph z0["Lo que pasa"]
     direction TB
-    p2n0["La causa, explicada"]
-    p2n1["El arreglo recomendado"]
+    n_falla["Un proceso de datos falla"]
   end
-  p0 --> p1 --> p2
+  subgraph z1["Las pistas"]
+    direction TB
+    n_log["Lo que dejó cada corrida<br/>Registros"]
+  end
+  subgraph z2["El agente"]
+    direction TB
+    n_ag["Busca la causa<br/>Amazon Bedrock"]
+  end
+  subgraph z3["Lo que entrega"]
+    direction TB
+    n_causa["La causa, explicada"]
+    n_arr["El arreglo recomendado"]
+  end
+  subgraph z4["La decisión"]
+    direction TB
+    n_per["Una persona decide"]
+  end
+  n_falla --> n_log
+  n_log --> n_ag
+  n_ag --> n_causa
+  n_ag --> n_arr
+  n_causa --> n_per
+  n_arr --> n_per
 ```
 
+- **Un proceso de datos falla**: Antes, una persona leía los registros para saber por qué. Tomaba unas 2 horas.
+- **Lo que dejó cada corrida** (Registros): Qué hizo y dónde se detuvo.
+- **Busca la causa** (Amazon Bedrock): Lee las pistas y razona qué causó la falla.
+- **La causa, explicada**: En palabras sencillas, sin tener que ser experto en ese proceso.
+- **El arreglo recomendado**: Qué cambiaría para que vuelva a correr.
+- **Una persona decide**: El agente no toca nada por su cuenta.
+
 **Por qué así.** El agente explica y recomienda, pero una persona decide.
+
+</details>
+
+### Agente que prueba una app
+
+*Usa la app como lo haría una persona · 2026*
+
+**El reto.** Antes de publicar un cambio, alguien revisaba la app criterio por criterio, a mano, y había que repetirlo cada vez.
+
+**Qué hice**
+
+- Lideré el proyecto. El código lo escribió un desarrollador del equipo.
+- Le dimos al agente un formato fijo: qué se prueba, cuándo pasa y cómo llegar ahí.
+- Separamos platicar de probar, para que no abra el navegador sin motivo.
+- Hicimos que guarde capturas y un registro de cada paso.
+
+**Qué se decidió y por qué**
+
+- **Un formato fijo en lugar de texto libre**: La misma prueba se puede repetir mañana y comparar.
+- **Un solo intento de entrada**: Para no bloquear una cuenta real por insistir.
+- **Un ajuste a la vez**: Si se cambian dos juntas, no se sabe cuál ayudó.
+
+**El resultado.** La prueba de concepto se entregó y se aceptó. Corre en la computadora de quien prueba. No medimos qué tanto aprueba por error, así que la última palabra la sigue teniendo una persona.
+
+**Lo que aprendí.** «Bloqueado» no es lo mismo que «fallido». Confundirlos culpa a la app de algo que no hizo.
+
+Hecho con: Strands Agents · Amazon Bedrock · Amazon Nova Act · Playwright
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Qué debe funcionar"]
+    direction TB
+    n_con["Los criterios de aceptación<br/>Un formato fijo"]
+  end
+  subgraph z1["Agente"]
+    direction TB
+    n_ag["Los convierte en escenarios<br/>Strands"]
+    n_ia["Razona cada paso<br/>Claude + Bedrock"]
+  end
+  subgraph z2["Usa la app"]
+    direction TB
+    n_nav["Un navegador de verdad<br/>Nova Act + Playwright"]
+  end
+  subgraph z3["Evidencia"]
+    direction TB
+    n_ev["Guarda cada paso<br/>Capturas y registro"]
+    n_rep["Cuatro resultados posibles<br/>Reporte"]
+  end
+  n_con --> n_ag
+  n_ag --> n_ia
+  n_ia --> n_nav
+  n_nav --> n_ev
+  n_ev --> n_rep
+```
+
+- **Los criterios de aceptación** (Un formato fijo): Con un formato fijo, la prueba se puede repetir igual.
+- **Los convierte en escenarios** (Strands): Prioridad, condiciones previas, pasos y cuándo se considera bloqueado.
+- **Razona cada paso** (Claude + Bedrock): Decide qué hacer en la pantalla que está viendo.
+- **Un navegador de verdad** (Nova Act + Playwright): Toca y escribe como una persona. Un solo intento de entrada, para no bloquear cuentas.
+- **Guarda cada paso** (Capturas y registro): Si alguien duda del resultado, puede ver qué pasó.
+- **Cuatro resultados posibles** (Reporte): Aprobado, fallido, bloqueado o no ejecutado. Bloqueado no es lo mismo que fallido.
+
+**Por qué así.** Un agente puede decir «aprobado» por error. Por eso no solo da un resultado: también deja la evidencia.
+
+</details>
+
+### Agente de costos diarios de la nube
+
+*El gasto llega por correo cada día · 2026*
+
+**El reto.** Un cargo de red aparecía cada día y nadie sabía quién lo había creado. Hacía falta un aviso diario, sin abrir la consola.
+
+**Qué hice**
+
+- Hice el reporte, los permisos y la operación, sobre una plataforma de agentes de código abierto.
+- Dejé las cuentas en código: el modelo solo puede correr el script.
+- Hice que compare cada día con el anterior y con la semana, y que estime el cierre del mes.
+- Le di acceso de solo lectura.
+
+**Qué se decidió y por qué**
+
+- **Reportar el día de hace dos**: AWS tarda de 24 a 48 horas en asentar el gasto. El de ayer saldría incompleto.
+- **Un correo y no un tablero**: El tablero costaba más que la cuenta que vigilaba.
+- **Avisar solo si de verdad importa**: Tiene que subir mucho contra el promedio y además pasar de un dólar. Si no, todo es ruido.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Retiraron el modelo de IA**: Y ese día no hubo reporte. Quedó escrito cómo cambiarlo y probarlo en minutos.
+- **Las cuentas nuevas no aparecían**: Sin gasto, no salían en la factura. Ahora la lista viene de la organización.
+
+**El resultado.** Funciona todos los días. El primer cargo que sacó a la luz llevó a limpiar recursos que ya nadie usaba.
+
+**Lo que aprendí.** Si una tarea siempre es igual, basta un script. La IA aporta cuando alguien pregunta.
+
+Hecho con: OpenClaw · Docker · Node.js · AWS Cost Explorer · Amazon SES
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Cada día"]
+    direction TB
+    n_rel["Arranca solo<br/>6 p. m."]
+  end
+  subgraph z1["Agente"]
+    direction TB
+    n_ag["Solo corre una tarea<br/>OpenClaw + Docker"]
+  end
+  subgraph z2["Los números"]
+    direction TB
+    n_scr["El código hace las cuentas<br/>Node.js"]
+    n_ce["El gasto oficial<br/>Cost Explorer"]
+  end
+  subgraph z3["El aviso"]
+    direction TB
+    n_mail["Correo<br/>Amazon SES"]
+    n_chat["Chat<br/>Google Chat"]
+  end
+  n_rel --> n_ag
+  n_ag --> n_scr
+  n_scr --> n_ce
+  n_scr --> n_mail
+  n_scr --> n_chat
+```
+
+- **Arranca solo** (6 p. m.): Recuerda el último día que mandó, para no repetirlo.
+- **Solo corre una tarea** (OpenClaw + Docker): El modelo solo puede correr el script. No tiene permiso de calcular ni de escribir cifras.
+- **El código hace las cuentas** (Node.js): Compara el día con el anterior y con la semana, y estima el cierre del mes.
+- **El gasto oficial** (Cost Explorer): Por cuenta, servicio, proyecto y modelo de IA. Con acceso de solo lectura.
+- **Correo** (Amazon SES): El reporte completo, cuenta por cuenta.
+- **Chat** (Google Chat): El resumen, y ahí mismo se le puede preguntar.
+
+**Por qué así.** Un correo diario cuesta menos que un tablero. En el laboratorio, el tablero llegó a costar más que la cuenta que vigilaba.
+
+</details>
+
+### Agente para diagnóstico de suelos
+
+*Documentos técnicos y datos del campo, en una respuesta · 2025*
+
+**El reto.** El conocimiento estaba en documentos y las mediciones en una base de datos. Un chat genérico no conocía ninguno de los dos.
+
+**Qué hice**
+
+- Lideré el proyecto.
+- Separamos dos herramientas: una para documentos y otra para datos.
+- Comparamos dos formas de buscar por significado, en costo y desempeño.
+- Comparamos las respuestas con y sin los documentos de la empresa.
+
+**Qué se decidió y por qué**
+
+- **La base de datos de siempre, con vectores**: Se comparó con un buscador aparte, en costo y desempeño.
+- **Sin entrenar un modelo propio**: Primero hay que saber si basta con un buen contexto.
+
+**El resultado.** La prueba de concepto se entregó y se aceptó, con un manual de cómo se debe comportar el agente. La pantalla para los usuarios quedó fuera del alcance.
+
+**Lo que aprendí.** Antes de sumar otro buscador, hay que compararlo con la base que ya tienes.
+
+Hecho con: Strands Agents · Amazon Bedrock AgentCore · Aurora PostgreSQL · MongoDB · DynamoDB
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["La pregunta"]
+    direction TB
+    n_app["La app de la empresa"]
+  end
+  subgraph z1["Agente"]
+    direction TB
+    n_ag["Decide dónde buscar<br/>Strands + AgentCore"]
+    n_ia["Razona y escribe<br/>Amazon Bedrock"]
+  end
+  subgraph z2["Dos herramientas"]
+    direction TB
+    n_vec["Documentos técnicos<br/>Aurora + pgvector"]
+    n_mon["Datos del campo<br/>MongoDB"]
+    n_mem["Historial<br/>DynamoDB"]
+  end
+  n_app --> n_ag
+  n_ag --> n_ia
+  n_ag --> n_vec
+  n_ag --> n_mon
+  n_ag --> n_mem
+```
+
+- **La app de la empresa**: Manda la pregunta y recibe la respuesta.
+- **Decide dónde buscar** (Strands + AgentCore): Elige entre dos herramientas: documentos o datos.
+- **Razona y escribe** (Amazon Bedrock): Sin ajustar el modelo: para esta etapa bastó un buen contexto.
+- **Documentos técnicos** (Aurora + pgvector): Se comparó con un buscador aparte, en costo y desempeño.
+- **Datos del campo** (MongoDB): La base que la empresa ya tenía.
+- **Historial** (DynamoDB): Fuera del agente, para que no se pierda si se reinicia.
+
+**Por qué así.** Los documentos y los datos son preguntas distintas. Con dos herramientas separadas se sabe de dónde salió cada respuesta.
+
+</details>
+
+### Avisos de pedidos perdidos
+
+*Un diseño: avisa antes de que llame el cliente · 2026 · Diseño, no construido*
+
+**El reto.** Unos pedidos no llegaban y otros se quedaban bloqueados. Se descubrían en revisiones a mano, cuando el cliente ya estaba esperando.
+
+**Qué hice**
+
+- Diseñé la arquitectura, el plan y los costos, como líder técnico.
+- Puse primero la detección y dejé el chat como apoyo.
+- Elegí reglas simples en lugar de machine learning: el problema es claro y se debe poder explicar.
+- Dejé por escrito qué contesta el agente y qué no.
+
+**Qué se decidió y por qué**
+
+- **Reglas y no machine learning**: Si se puede explicar con una regla, es más seguro.
+- **Leer los cambios, sin tocar los sistemas**: Para no frenar a los que venden.
+- **Vigilar al vigilante**: La alarma más importante es la que dice que la copia se detuvo.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El primer diseño giraba alrededor del chat**: En la tercera versión lo volteé: primero el aviso.
+
+**El resultado.** Llegó hasta propuesta, con un taller de dos días planeado para probarla. No hay resultados, porque no se construyó.
+
+**Lo que aprendí.** El valor suele estar en el aviso, no en el chat.
+
+Hecho con: AWS DMS · Apache Iceberg · Amazon Athena · AWS Lambda · Amazon Bedrock · MCP · Microsoft Teams · Terraform
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Dos sistemas"]
+    direction TB
+    n_app["La app de ventas<br/>Su base de datos"]
+    n_erp["El ERP<br/>Sistema de gestión"]
+  end
+  subgraph z1["Solo los cambios"]
+    direction TB
+    n_dms["Copia lo que cambió<br/>AWS DMS"]
+    n_ice["El pedido completo<br/>Iceberg + Athena"]
+  end
+  subgraph z2["Avisa solo"]
+    direction TB
+    n_det["Revisa cada 15 minutos<br/>EventBridge + Lambda"]
+    n_ag["Ayuda a investigar<br/>Bedrock + MCP"]
+  end
+  subgraph z3["Donde ya están"]
+    direction TB
+    n_tm["Aviso en el chat del equipo<br/>Microsoft Teams"]
+  end
+  n_app --> n_dms
+  n_erp --> n_dms
+  n_dms --> n_ice
+  n_ice --> n_det
+  n_ice --> n_ag
+  n_det --> n_tm
+  n_ag --> n_tm
+```
+
+- **La app de ventas** (Su base de datos): Donde nace el pedido.
+- **El ERP** (Sistema de gestión): A donde debe llegar. A veces no llega, o se queda bloqueado.
+- **Copia lo que cambió** (AWS DMS): Lee el registro de cambios, sin cargar a los sistemas de producción.
+- **El pedido completo** (Iceberg + Athena): Une lo que dice la app con lo que dice el ERP.
+- **Revisa cada 15 minutos** (EventBridge + Lambda): Reglas fijas: no llegó en 20 minutos, o está bloqueado. No repite avisos.
+- **Ayuda a investigar** (Bedrock + MCP): Usa consultas fijas. El modelo no escribe SQL.
+- **Aviso en el chat del equipo** (Microsoft Teams): Si no hay nada que avisar, silencio. Cada vendedor ve solo lo suyo.
+
+**Por qué así.** Primero los avisos y después el chat. Si hay que preguntar, el pedido ya se perdió.
 
 </details>
 
@@ -178,14 +515,6 @@ IA que busca en las fuentes correctas antes de contestar.
 
 **100%** citas revisadas
 
-**Componentes**
-
-- **Claude:** Escribe la respuesta con lo que se encontró.
-- **Búsqueda por significado:** Encuentra pasajes que hablan del tema, aunque usen otras palabras.
-- **Búsqueda por palabra:** Encuentra la palabra o el nombre exacto.
-- **Revisor de citas:** Compara cada cita con el original, en código.
-- **App web y de celular:** Una sola app para el navegador, iPhone y Android.
-
 **El resultado.** Ya funciona, por invitación, y cada cita se revisa antes de que la veas.
 
 **Lo que aprendí.** El error caro no es el modelo de IA, es partir mal el texto.
@@ -194,19 +523,51 @@ IA que busca en las fuentes correctas antes de contestar.
 
 ```mermaid
 flowchart LR
-  p0["Tu pregunta"]
-  subgraph p1["Dos búsquedas por separado"]
+  subgraph z0["Donde preguntas"]
     direction TB
-    p1n0["La Biblia, primero"]
-    p1n1["Una biblioteca de cientos de libros"]
+    n_app["Tu pregunta<br/>Web, iPhone y Android"]
+    n_login["Tu propio espacio<br/>Amazon Cognito"]
   end
-  p2["La IA escribe la respuesta<br/>Claude"]
-  p3["Un revisor compara cada cita con el original"]
-  p4["La respuesta, con citas reales<br/>Web y celular"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Dos búsquedas por separado"]
+    direction TB
+    n_biblia["La Biblia, primero<br/>Por versículo"]
+    n_libros["Una biblioteca de cientos de libros<br/>Por párrafo"]
+  end
+  subgraph z2["Cómo busca"]
+    direction TB
+    n_sig["Por significado<br/>Vectores"]
+    n_pal["Por palabra exacta<br/>Índice de texto"]
+    n_sql["Por cita<br/>SQL · Turso"]
+  end
+  subgraph z3["La respuesta"]
+    direction TB
+    n_ia["La IA escribe<br/>Claude"]
+    n_rev["Revisa cada cita<br/>En código"]
+  end
+  n_app --> n_login
+  n_login --> n_biblia
+  n_login --> n_libros
+  n_biblia --> n_sig
+  n_biblia --> n_pal
+  n_libros --> n_sig
+  n_libros --> n_pal
+  n_pal --> n_sql
+  n_sig --> n_ia
+  n_sql --> n_ia
+  n_ia --> n_rev
 ```
 
-**Por qué así.** La Biblia y la biblioteca se buscan por separado, para que los libros nunca tapen a la Escritura.
+- **Tu pregunta** (Web, iPhone y Android): Una sola app web, empaquetada para celular con Capacitor.
+- **Tu propio espacio** (Amazon Cognito): Cada persona entra con su cuenta y nadie lee las consultas de otra.
+- **La Biblia, primero** (Por versículo): Busca versículo por versículo, que es preciso, y contesta con el pasaje completo, que da contexto.
+- **Una biblioteca de cientos de libros** (Por párrafo): Tiene su propia búsqueda, para que la cantidad de libros nunca tape a la Escritura.
+- **Por significado** (Vectores): Encuentra «no tengas miedo» cuando preguntas por ansiedad, aunque las palabras sean otras.
+- **Por palabra exacta** (Índice de texto): Encuentra un nombre propio o una frase tal como está escrita.
+- **Por cita** (SQL · Turso): Si pides un versículo exacto, sale de la base de datos y no por parecido.
+- **La IA escribe** (Claude): Escribe solo con los pasajes que se encontraron.
+- **Revisa cada cita** (En código): Compara cada cita con el original, palabra por palabra. Si no coincide, no la ves como cita.
+
+**Por qué así.** La Biblia y la biblioteca se buscan por separado, para que los libros nunca tapen a la Escritura. Y las citas las revisa el código, no la IA.
 
 </details>
 
@@ -225,14 +586,19 @@ flowchart LR
 
 **102** casos de prueba · **21,000** productos · **1,000+** documentos médicos
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **WhatsApp:** Donde pregunta el cliente.
-- **Amazon Bedrock:** El modelo de IA que entiende la duda y escribe la respuesta.
-- **Biblioteca médica:** Más de 1,000 documentos en los que busca por significado.
-- **Catálogo de productos:** Más de 21,000 productos para consultar.
-- **Reglas de seguridad en código:** Deciden qué no puede decir ni recomendar el agente.
-- **Sucursales y mapa:** Mandan las más cercanas, con un enlace para llegar.
+- **Un modelo pequeño, elegido con pruebas**: Comparamos varios en una prueba propia. El modelo abierto que ganó sacó 91 % de los puntos por una fracción de centavo por respuesta. Los otros costaban de 4 a 19 veces más y sacaron menos.
+- **Orientar primero, vender después**: Primero se probó lo delicado. Vender y cobrar se quedaron en diseño.
+- **Permisos por persona, en AWS**: El modelo no puede mezclar a dos personas porque no puede leer lo que AWS no le da.
+- **El catálogo como archivo y no como base**: La gente escribe con errores, y hay que buscar lo parecido, no lo idéntico.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Inventó marcas**: No tenía catálogo. Se conectó, y ahora el código bloquea cualquier marca que no esté ahí.
+- **El documento correcto no aparecía**: Un resumen general lo tapaba. Salía en 23 % de las preguntas de prueba. Con una segunda búsqueda, solo en las fichas propias, subió a cerca de 80 %.
+- **Se alarmaba de más**: Algunas dudas disparaban una urgencia que no era. Se graduaron las alarmas, y el mensaje de urgencia lo pone el código.
+- **Un reintento perdía mensajes**: Se marcaban como vistos al empezar. Ahora hay dos pasos: en curso y hecho.
 
 **El resultado.** Se probó en un piloto interno, sin pacientes reales.
 
@@ -244,20 +610,57 @@ Hecho con: Amazon Bedrock · WhatsApp
 
 ```mermaid
 flowchart LR
-  p0["Una duda<br/>WhatsApp"]
-  p1["Reglas de seguridad y alergias<br/>Escritas en código"]
-  p2["El agente busca la respuesta<br/>Amazon Bedrock"]
-  subgraph p3["Lo que consulta"]
+  subgraph z0["Entrada"]
     direction TB
-    p3n0["1,000+ documentos médicos"]
-    p3n1["21,000 productos"]
-    p3n2["Las sucursales más cercanas"]
+    n_wa["La duda<br/>WhatsApp"]
   end
-  p4["Orientación y un mapa para llegar"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Canal"]
+    direction TB
+    n_cola["Una fila, para no perder nada<br/>Amazon SQS"]
+    n_canal["Traduce el canal<br/>AWS Lambda"]
+  end
+  subgraph z2["Quién es"]
+    direction TB
+    n_acepta["Primero el permiso<br/>DynamoDB"]
+    n_ident["Permisos por persona<br/>Cognito + KMS"]
+  end
+  subgraph z3["Agente"]
+    direction TB
+    n_alarma["Urgencias, en código<br/>Python"]
+    n_agente["El agente responde<br/>Strands + AgentCore"]
+    n_revisa["Revisa antes de enviar<br/>Reglas en código"]
+  end
+  subgraph z4["Lo que consulta"]
+    direction TB
+    n_docs["Documentos médicos<br/>S3 Vectors"]
+    n_cat["Catálogo<br/>Amazon S3"]
+    n_suc["Sucursales cercanas<br/>Amazon S3"]
+  end
+  n_wa --> n_cola
+  n_cola --> n_canal
+  n_canal --> n_acepta
+  n_acepta --> n_ident
+  n_ident --> n_alarma
+  n_alarma --> n_agente
+  n_agente --> n_revisa
+  n_agente --> n_docs
+  n_agente --> n_cat
+  n_agente --> n_suc
 ```
 
-**Por qué así.** Las reglas de seguridad están en código porque el modelo se las saltó dos veces cuando solo estaban en el prompt. 102 casos de prueba revisan sus respuestas antes de cada cambio.
+- **La duda** (WhatsApp): La persona escribe como habla, con todo y errores. AWS recibe el mensaje sin un servidor propio.
+- **Una fila, para no perder nada** (Amazon SQS): Si algo falla, el mensaje se reintenta. A los cinco intentos pasa a una fila aparte y suena una alarma.
+- **Traduce el canal** (AWS Lambda): Solo sabe de WhatsApp: formato, duplicados y un tope diario por persona. El agente nunca sabe en qué canal está.
+- **Primero el permiso** (DynamoDB): Sin aceptar el aviso de privacidad, no se llama al agente. El primer mensaje espera cifrado hasta 30 minutos.
+- **Permisos por persona** (Cognito + KMS): Cada plática recibe credenciales temporales que solo abren lo de esa persona. El modelo no puede mezclar a dos.
+- **Urgencias, en código** (Python): Si hay riesgo de vida, sale un mensaje fijo sin pasar por el modelo.
+- **El agente responde** (Strands + AgentCore): Decide qué consultar, recuerda lo último durante dos horas y escribe la respuesta con lo que encontró.
+- **Revisa antes de enviar** (Reglas en código): Revisa dosis, alergias, embarazo y marcas. Si algo no tiene respaldo, reintenta o manda un mensaje seguro.
+- **Documentos médicos** (S3 Vectors): Más de 1,000 documentos de fuentes públicas de salud, buscados por significado. Una segunda búsqueda mira solo las fichas propias.
+- **Catálogo** (Amazon S3): Lo publica la plataforma de datos. El código bloquea cualquier marca que no esté ahí.
+- **Sucursales cercanas** (Amazon S3): Usa la ubicación que comparte la persona para hallar las más cercanas. Las coordenadas no se guardan.
+
+**Por qué así.** Las reglas de seguridad están en código porque el modelo se las saltó dos veces cuando solo estaban en el prompt. Lo que no puede fallar no se le deja a la IA.
 
 </details>
 
@@ -273,14 +676,6 @@ flowchart LR
 - Partí el contenido en párrafos y convertí cada uno en un vector: una lista de números que representa su significado.
 - Uní la búsqueda con un modelo de IA que escribe la respuesta con lo que se encontró.
 
-**Componentes**
-
-- **Un lector por formato:** Para PDF, presentaciones, hojas de cálculo y páginas web.
-- **Databricks:** Procesa los documentos y los deja listos.
-- **Búsqueda vectorial:** Encuentra los párrafos más parecidos en significado a la pregunta.
-- **LangChain:** Une la búsqueda con el modelo de IA.
-- **Modelo de lenguaje:** Escribe la respuesta con esos párrafos.
-
 **El resultado.** Respuestas que salen de los documentos de la propia empresa, incluso de los que un RAG tradicional no leía bien.
 
 Hecho con: RAG · Databricks · LangChain
@@ -289,20 +684,257 @@ Hecho con: RAG · Databricks · LangChain
 
 ```mermaid
 flowchart LR
-  subgraph p0["Cada formato se lee a su manera"]
+  subgraph z0["Los documentos"]
     direction TB
-    p0n0["PDF"]
-    p0n1["Presentaciones"]
-    p0n2["Hojas de cálculo"]
-    p0n3["Páginas web"]
+    n_pdf["PDF"]
+    n_ppt["Presentaciones"]
+    n_xls["Hojas de cálculo"]
+    n_web["Páginas web"]
   end
-  p1["Se parte y se convierte en vectores<br/>Databricks"]
-  p2["Encuentra los párrafos correctos<br/>Búsqueda vectorial"]
-  p3["La IA escribe la respuesta con ellos<br/>LangChain"]
-  p0 --> p1 --> p2 --> p3
+  subgraph z1["Preparación"]
+    direction TB
+    n_lee["Cada formato, a su manera<br/>Un lector por formato"]
+    n_vec["Parte y convierte en vectores<br/>Databricks"]
+  end
+  subgraph z2["Búsqueda"]
+    direction TB
+    n_bus["Los párrafos correctos<br/>Búsqueda vectorial"]
+  end
+  subgraph z3["Respuesta"]
+    direction TB
+    n_ia["Escribe con lo que encontró<br/>LangChain"]
+  end
+  n_pdf --> n_lee
+  n_ppt --> n_lee
+  n_xls --> n_lee
+  n_web --> n_lee
+  n_lee --> n_vec
+  n_vec --> n_bus
+  n_bus --> n_ia
 ```
 
+- **PDF**: Texto, imágenes y tablas, a veces en la misma hoja.
+- **Presentaciones**: Una lámina no se lee como texto corrido: también importa dónde está cada cosa.
+- **Hojas de cálculo**: Un número solo se entiende con su renglón y su columna.
+- **Páginas web**: Se separa el contenido de los menús y lo demás.
+- **Cada formato, a su manera** (Un lector por formato): Antes de partir nada, cada formato se lee con sus propias reglas.
+- **Parte y convierte en vectores** (Databricks): Cada párrafo se vuelve una lista de números que representa su significado.
+- **Los párrafos correctos** (Búsqueda vectorial): Encuentra los más parecidos en significado a la pregunta.
+- **Escribe con lo que encontró** (LangChain): Une la búsqueda con el modelo de IA, que contesta con esos párrafos.
+
 **Por qué así.** Un RAG tradicional trata todo como texto corrido. Aquí cada formato se lee primero a su manera, porque las imágenes y las tablas también dicen algo.
+
+</details>
+
+### Asistente de salud infantil
+
+*Orienta a los papás, no diagnostica · 2025 – 2026*
+
+**El reto.** Los papás preguntan de madrugada, y un chat general puede contestar cualquier cosa. La orientación tenía que salir de contenido revisado.
+
+**Qué hice**
+
+- Lideré las dos fases. El código lo escribió el equipo.
+- Probamos dos caminos antes de elegir: modelos de código abierto y servicios administrados.
+- Conectamos el asistente al chat que la empresa ya usaba.
+- En la segunda fase provocamos fallas a propósito para comprobar que sonaran las alarmas.
+
+**Qué se decidió y por qué**
+
+- **Probar antes de elegir**: Modelos de código abierto y servicios administrados, con el mismo caso.
+- **Mover la plataforma sin tocar lo médico**: Así no hace falta validar todo otra vez.
+- **Métricas propias**: Las del servicio dicen si está prendido. Las propias dicen si está contestando.
+
+**El resultado.** Las dos fases se entregaron y se aceptaron, con manuales y capacitación para el equipo de la empresa.
+
+**Lo que aprendí.** Si la plataforma y la lógica médica están separadas, puedes cambiar una sin tocar la otra.
+
+Hecho con: Amazon Bedrock · AgentCore · LangGraph · Aurora PostgreSQL · DynamoDB · Terraform
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Donde preguntan los papás"]
+    direction TB
+    n_chat["El chat que ya usan<br/>La plataforma de la empresa"]
+  end
+  subgraph z1["Entrada"]
+    direction TB
+    n_api["Solo sistemas autorizados<br/>Con una clave"]
+  end
+  subgraph z2["Agente"]
+    direction TB
+    n_ag["Entiende y orienta<br/>LangGraph + AgentCore"]
+    n_ia["Escribe la respuesta<br/>Claude + Bedrock"]
+  end
+  subgraph z3["Lo que consulta"]
+    direction TB
+    n_pg["Su contenido médico<br/>PostgreSQL + pgvector"]
+    n_mem["La plática hasta ahora<br/>DynamoDB"]
+  end
+  n_chat --> n_api
+  n_api --> n_ag
+  n_ag --> n_ia
+  n_ag --> n_pg
+  n_ag --> n_mem
+```
+
+- **El chat que ya usan** (La plataforma de la empresa): No hay una app nueva: el asistente se conecta a la que ya existe.
+- **Solo sistemas autorizados** (Con una clave): Nadie más puede usar el asistente.
+- **Entiende y orienta** (LangGraph + AgentCore): En la segunda fase se movió a una plataforma administrada sin tocar la lógica clínica.
+- **Escribe la respuesta** (Claude + Bedrock): Con lo que encontró el agente, no de memoria.
+- **Su contenido médico** (PostgreSQL + pgvector): Los documentos de la empresa, buscados por significado.
+- **La plática hasta ahora** (DynamoDB): Para que los papás no tengan que repetir.
+
+**Por qué así.** La plataforma y la lógica médica están separadas. Por eso se pudo cambiar una sin volver a validar la otra.
+
+</details>
+
+### Revisión de búsqueda con IA para educación
+
+*Parecido no es lo mismo que relevante · 2025*
+
+**El reto.** Los alumnos recibían respuestas de otra cosa, y la empresa dudaba de si su base de datos aguantaría más usuarios.
+
+**Qué hice**
+
+- Lideré la revisión.
+- Medimos por separado cada paso de la respuesta.
+- Comparamos tres tipos de base de datos para la búsqueda: relacional con vectores, un buscador y una de grafos.
+- Propusimos juntar dos búsquedas, por significado y por palabra exacta, y filtrar por curso antes de buscar.
+
+**Qué se decidió y por qué**
+
+- **Dos búsquedas en lugar de una**: Por significado y por palabra exacta, y después una sola lista.
+- **Filtrar antes de buscar**: Por curso, para que no pueda salir un texto parecido de otro tema.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Lo lento no estaba donde creían**: Abrir una conexión nueva por pregunta tardaba más que la búsqueda.
+
+**El resultado.** La base de datos no era lo lento: contestaba en menos de 80 milisegundos. La demora estaba en el arranque, el modelo y abrir una conexión por pregunta. Fue una revisión: el cambio no lo hicimos nosotros.
+
+**Lo que aprendí.** Mide cada paso antes de echarle la culpa a la base de datos.
+
+Hecho con: Amazon Bedrock · Aurora PostgreSQL · pgvector · AWS Lambda
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["La pregunta"]
+    direction TB
+    n_al["Un alumno pregunta"]
+  end
+  subgraph z1["Primero, filtrar"]
+    direction TB
+    n_fil["Solo su curso<br/>AWS Lambda"]
+  end
+  subgraph z2["Dos búsquedas"]
+    direction TB
+    n_sig["Por significado<br/>pgvector"]
+    n_pal["Por palabra exacta<br/>Índice de texto"]
+  end
+  subgraph z3["Ordenar"]
+    direction TB
+    n_mez["Junta las dos listas<br/>RRF"]
+  end
+  subgraph z4["Respuesta"]
+    direction TB
+    n_ia["Escribe con lo que encontró<br/>Amazon Bedrock"]
+  end
+  n_al --> n_fil
+  n_fil --> n_sig
+  n_fil --> n_pal
+  n_sig --> n_mez
+  n_pal --> n_mez
+  n_mez --> n_ia
+```
+
+- **Un alumno pregunta**: Sobre el curso que está tomando.
+- **Solo su curso** (AWS Lambda): Buscar en menos documentos es más rápido y evita mezclar temas.
+- **Por significado** (pgvector): Encuentra lo parecido. Pero parecido no es lo mismo que relevante.
+- **Por palabra exacta** (Índice de texto): Se propuso sumarla: si preguntas por focas, el documento tiene que decir focas.
+- **Junta las dos listas** (RRF): Lo que sale arriba en las dos va primero.
+- **Escribe con lo que encontró** (Amazon Bedrock): Aquí se iba buena parte del tiempo, no en la base de datos.
+
+**Por qué así.** Se creía que lo lento era la base de datos. Al medir cada paso se vio que era el arranque, el modelo y abrir una conexión por pregunta.
+
+</details>
+
+### De guías aéreas a la aduana
+
+*Un diseño: del PDF al Excel que ya usan · 2026 · Diseño, no construido*
+
+**El reto.** Cada aerolínea usa un formato distinto, y un error significa correcciones o multas.
+
+**Qué hice**
+
+- Definí el alcance, la arquitectura, el plan y los costos.
+- Junté dos lectores: uno que lee el texto y una IA que entiende qué es cada campo.
+- Lo diseñé sin pantalla nueva: llega por correo y sale en Excel, como ya trabajan.
+- Agregué una etapa corta al inicio, para decidir con documentos reales si valía la pena seguir.
+
+**Qué se decidió y por qué**
+
+- **Lector de texto más IA**: Los formatos cambian: uno lee y la otra entiende.
+- **Vacío antes que adivinado**: En la aduana, un dato inventado cuesta más que uno que falta.
+- **Sin pantalla nueva**: El equipo ya trabaja con correo y Excel.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El volumen estaba mal entendido**: Al aclararlo, el costo estimado se duplicó. Desde entonces pido los volúmenes por escrito.
+
+**El resultado.** Llegó hasta propuesta. Al revisar los campos se vio que no todos vienen en el documento, y por eso existe la etapa inicial.
+
+**Lo que aprendí.** Hay que pedir una muestra de los documentos antes de dibujar nada.
+
+Hecho con: Amazon Textract · Amazon Bedrock · AWS Step Functions · DynamoDB · AWS CDK
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Llega por correo"]
+    direction TB
+    n_mail["Guías aéreas en PDF<br/>Amazon SES"]
+    n_s3["Se guarda el original<br/>Amazon S3"]
+  end
+  subgraph z1["Lectura"]
+    direction TB
+    n_ocr["Lee tablas y texto<br/>Amazon Textract"]
+    n_ia["Entiende cada campo<br/>Claude + Bedrock"]
+  end
+  subgraph z2["Revisión"]
+    direction TB
+    n_val["Reglas y cruces<br/>AWS Lambda"]
+    n_db["El estado de cada una<br/>DynamoDB"]
+  end
+  subgraph z3["Entrega"]
+    direction TB
+    n_xls["El Excel que ya usan"]
+    n_per["Una persona lo presenta"]
+  end
+  n_mail --> n_s3
+  n_s3 --> n_ocr
+  n_ocr --> n_ia
+  n_ia --> n_val
+  n_val --> n_db
+  n_db --> n_xls
+  n_xls --> n_per
+```
+
+- **Guías aéreas en PDF** (Amazon SES): El equipo ya trabaja con correo. No hay una app nueva que aprender.
+- **Se guarda el original** (Amazon S3): Cada PDF se liga a su vuelo.
+- **Lee tablas y texto** (Amazon Textract): Es lo más caro: cerca de 70 % del costo estimado.
+- **Entiende cada campo** (Claude + Bedrock): Contesta con un formato fijo. Si algo no se lee, lo deja vacío.
+- **Reglas y cruces** (AWS Lambda): Compara pesos y piezas entre la guía principal y sus partes, y marca lo dudoso.
+- **El estado de cada una** (DynamoDB): Por vuelo y por guía.
+- **El Excel que ya usan**: Las celdas dudosas llevan un comentario. También se entrega si falta un documento.
+- **Una persona lo presenta**: El sistema prepara. Ante la aduana responde la persona.
+
+**Por qué así.** Mejor vacío que adivinado: en la aduana, un dato inventado cuesta más que uno que falta.
 
 </details>
 
@@ -323,14 +955,6 @@ Decidir cómo encajan las piezas antes de construir.
 - Escribo cada decisión con su razón.
 - Trabajo con colegas en EE. UU. e India.
 
-**Componentes**
-
-- **Diseño de la solución:** Qué piezas hay y cómo encajan.
-- **Decisiones escritas:** Qué se eligió y por qué.
-- **Equipo de desarrollo:** 6 personas que construyen con el mismo diseño.
-- **Revisión:** Confirma que lo construido sigue el diseño.
-- **AWS:** La nube donde corre la solución.
-
 **El resultado.** Es mi puesto actual: un solo diseño guía el trabajo de 6 desarrolladores.
 
 Hecho con: Data Architecture · AWS
@@ -339,17 +963,38 @@ Hecho con: Data Architecture · AWS
 
 ```mermaid
 flowchart LR
-  p0["El negocio explica lo que necesita"]
-  p1["Diseño la solución<br/>Arquitectura de datos"]
-  p2["Cada decisión se escribe, con su razón"]
-  subgraph p3["El equipo construye"]
+  subgraph z0["La necesidad"]
     direction TB
-    p3n0["6 desarrolladores"]
-    p3n1["Colegas en EE. UU. e India"]
+    n_neg["El negocio explica qué necesita"]
   end
-  p4["Reviso que siga el diseño<br/>AWS"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["El diseño"]
+    direction TB
+    n_dis["Diseño la solución<br/>Arquitectura de datos"]
+    n_dec["Cada decisión, por escrito<br/>Con su razón"]
+  end
+  subgraph z2["El equipo"]
+    direction TB
+    n_des["6 desarrolladores construyen"]
+    n_pai["Colegas en EE. UU. e India"]
+  end
+  subgraph z3["La revisión"]
+    direction TB
+    n_rev["Que siga el diseño<br/>AWS"]
+  end
+  n_neg --> n_dis
+  n_dis --> n_dec
+  n_dec --> n_des
+  n_dec --> n_pai
+  n_des --> n_rev
+  n_pai --> n_rev
 ```
+
+- **El negocio explica qué necesita**: Empiezo por entender qué decisión o proceso depende de esos datos.
+- **Diseño la solución** (Arquitectura de datos): Qué piezas hay, cómo encajan y dónde vive cada dato.
+- **Cada decisión, por escrito** (Con su razón): Qué se eligió, qué se descartó y por qué. Así nadie adivina meses después.
+- **6 desarrolladores construyen**: También ayudo a construir, y resuelvo las dudas del equipo.
+- **Colegas en EE. UU. e India**: Con horarios distintos, lo escrito importa todavía más.
+- **Que siga el diseño** (AWS): Reviso lo construido antes de avanzar. Si la realidad cambió, se actualiza la decisión.
 
 **Por qué así.** Con las razones por escrito, todos construyen el mismo diseño, aunque estén en distintos países.
 
@@ -371,14 +1016,17 @@ flowchart LR
 
 **14** áreas revisadas · **2** semanas · **3** escenarios de costo
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **AWS DMS:** Copia los cambios de las bases de origen.
-- **Amazon S3 + Apache Iceberg:** Guardan los datos en capas, con su historial.
-- **dbt:** La única herramienta que transforma los datos.
-- **AWS Step Functions:** Ordena los pasos y reintenta los que fallan.
-- **AWS Lake Formation:** Decide quién ve cada tabla y columna.
-- **Calculadora de costos:** Compara 3 escenarios antes de gastar.
+- **La historia, en la capa limpia**: A un auditor le sirve el dato entendible y con todos sus cambios, no el archivo crudo.
+- **Pagar por consulta en lugar de un almacén**: Había pocos usuarios. La otra opción quedó abierta para cuando crezcan.
+- **La que cuesta menos mantener**: Para los documentos recomendé primero la opción más barata. Quedó el conector, porque pide menos cuidado.
+
+**Qué salió mal y cómo se resolvió**
+
+- **No había volúmenes**: En lugar de inventarlos, dejé tres escenarios que se pueden editar.
+- **El plan no cabía**: En 20 semanas el equipo pasaba de 100 % de su capacidad. Al cruzar el plan con el documento, quedó en 22.
+- **Dos documentos se contradecían**: Entregué un anexo con cada diferencia y el cambio que pedía.
 
 **El resultado.** En 2 semanas la empresa tuvo el diseño, su costo y un plan de 22 semanas para decidir.
 
@@ -390,23 +1038,51 @@ Hecho con: AWS · Apache Iceberg · dbt · AWS Lake Formation
 
 ```mermaid
 flowchart LR
-  p0["Los cambios de las bases de origen<br/>AWS DMS"]
-  subgraph p1["El data lake, en capas"]
+  subgraph z0["Fuentes"]
     direction TB
-    p1n0["Crudo<br/>Amazon S3"]
-    p1n1["Limpio, con todo su historial<br/>Apache Iceberg"]
+    n_apis["Sistemas con API<br/>EventBridge + Lambda"]
+    n_cdc["Base operativa<br/>AWS DMS"]
+    n_saas["Apps con conector<br/>Amazon AppFlow"]
   end
-  p2["Una sola herramienta para transformarlos, en vez de tres<br/>dbt"]
-  p3["Quién puede ver cada tabla<br/>Lake Formation"]
-  subgraph p4["Quién los usa"]
+  subgraph z1["Llegada y bronze"]
     direction TB
-    p4n0["Auditorías"]
-    p4n1["Análisis"]
+    n_land["Tal como llegó<br/>Amazon S3"]
+    n_bro["Con estructura<br/>Apache Iceberg"]
   end
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z2["Silver"]
+    direction TB
+    n_sil["Limpios y con historia<br/>dbt + Fargate"]
+  end
+  subgraph z3["Gold"]
+    direction TB
+    n_gol["Listos para cada proyecto<br/>Modelo en estrella"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_ath["Consultas<br/>Amazon Athena"]
+    n_bi["Tableros<br/>Power BI"]
+  end
+  n_apis --> n_land
+  n_cdc --> n_land
+  n_saas --> n_land
+  n_land --> n_bro
+  n_bro --> n_sil
+  n_sil --> n_gol
+  n_gol --> n_ath
+  n_ath --> n_bi
 ```
 
-**Por qué así.** Las auditorías miran hacia atrás, por eso todo el historial se queda en los datos limpios. Y una herramienta se mantiene mejor que tres.
+- **Sistemas con API** (EventBridge + Lambda): Un horario despierta una función pequeña que pide lo nuevo.
+- **Base operativa** (AWS DMS): Lee el registro de cambios y no las tablas, así no frena la operación.
+- **Apps con conector** (Amazon AppFlow): Para CRM y documentos: menos código que mantener.
+- **Tal como llegó** (Amazon S3): El original no se toca. A los 30 días pasa a un almacén más barato.
+- **Con estructura** (Apache Iceberg): Permite escribir a la vez y ver cómo estaban los datos en cualquier fecha.
+- **Limpios y con historia** (dbt + Fargate): Un modelo por dominio, con pruebas de calidad e historia lista para una auditoría.
+- **Listos para cada proyecto** (Modelo en estrella): Tablas pensadas para las preguntas de cada área.
+- **Consultas** (Amazon Athena): Con pocos usuarios, pagar por consulta cuesta menos que un almacén siempre prendido.
+- **Tableros** (Power BI): Se conectan a las mismas tablas que usan todos.
+
+**Por qué así.** La opción más barata no siempre gana: también cuenta lo que cuesta mantenerla. Cada decisión quedó escrita con lo que se descartó y por qué.
 
 </details>
 
@@ -422,13 +1098,6 @@ flowchart LR
 - La separé en tres partes: entrenamiento, análisis y resultados.
 - Hice que cada parte corra por su cuenta, así una puede cambiar sin detener a las otras.
 
-**Componentes**
-
-- **Entrenamiento:** La IA aprende con imágenes de laboratorio, en Databricks.
-- **Análisis:** Cada imagen nueva pasa por el modelo.
-- **Resultados:** Muestran lo que encontró el modelo.
-- **AWS:** Recibe las imágenes y une las tres partes.
-
 **El resultado.** La empresa tiene una base modular: puede mejorar el modelo sin tocar lo demás.
 
 Hecho con: AWS · Databricks
@@ -437,18 +1106,185 @@ Hecho con: AWS · Databricks
 
 ```mermaid
 flowchart LR
-  p0["Imágenes de laboratorio"]
-  subgraph p1["Tres partes, cada una por su cuenta"]
+  subgraph z0["Laboratorio"]
     direction TB
-    p1n0["Entrenar la IA<br/>Databricks"]
-    p1n1["Analizar las imágenes<br/>AWS"]
-    p1n2["Mostrar los resultados<br/>AWS"]
+    n_img["Imágenes de laboratorio"]
   end
-  p2["Ayuda para identificar un virus"]
-  p0 --> p1 --> p2
+  subgraph z1["Almacén"]
+    direction TB
+    n_s3["La base que une todo<br/>AWS"]
+  end
+  subgraph z2["Tres partes separadas"]
+    direction TB
+    n_ent["Entrenar la IA<br/>Databricks"]
+    n_ana["Analizar imágenes<br/>AWS"]
+    n_res["Mostrar resultados<br/>AWS"]
+  end
+  subgraph z3["Quién lo usa"]
+    direction TB
+    n_ok["Ayuda a identificar un virus"]
+  end
+  n_img --> n_s3
+  n_s3 --> n_ent
+  n_s3 --> n_ana
+  n_ent --> n_ana
+  n_ana --> n_res
+  n_res --> n_ok
 ```
 
+- **Imágenes de laboratorio**: Son la materia prima: con ellas aprende la IA y ellas son lo que analiza.
+- **La base que une todo** (AWS): Recibe las imágenes y conecta las tres partes.
+- **Entrenar la IA** (Databricks): Aprende con imágenes de las que ya se sabe la respuesta.
+- **Analizar imágenes** (AWS): Cada imagen nueva pasa por el modelo.
+- **Mostrar resultados** (AWS): Muestran lo que encontró el modelo.
+- **Ayuda a identificar un virus**: El modelo ayuda. El especialista decide.
+
 **Por qué así.** Cada parte corre por su cuenta, así una puede cambiar sin detener a las otras.
+
+</details>
+
+### Punto de venta que funciona sin internet
+
+*Un diseño: la venta nunca espera a la nube · 2026 · Diseño, no construido*
+
+**El reto.** Cambiar algo significaba ir tienda por tienda. Y una farmacia no puede dejar de vender porque se cayó internet.
+
+**Qué hice**
+
+- Escribí la arquitectura, la investigación y el plan de migración.
+- Puse un servidor local en cada tienda, para que dos cajas no vendan la misma última pieza.
+- Diseñé la actualización por grupos: primero una prueba, luego pocas tiendas y después todas.
+- Planeé una migración gradual, tienda por tienda, con los dos sistemas trabajando a la vez.
+
+**Qué se decidió y por qué**
+
+- **Un servidor en cada tienda**: El riesgo aceptado: si falla, afecta a toda la tienda. Se compensa con batería y respaldo continuo.
+- **La tienda nunca cambia los catálogos**: Así no hay choques al sincronizar.
+- **Comprar la facturación y la terminal**: No todo conviene construirlo.
+
+**El resultado.** Terminó en una arquitectura, un plan y una estimación. Siete sesiones con quienes operan el sistema actual tumbaron varios de mis supuestos antes de escribir código.
+
+**Lo que aprendí.** Una sincronización que falla en silencio es peor que una que se detiene.
+
+Hecho con: .NET · SQLite · Litestream · Aurora PostgreSQL · Amazon EventBridge · Apache Iceberg
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["En la tienda"]
+    direction TB
+    n_caja["Las cajas<br/>Venden sin internet"]
+    n_loc["Un servidor local<br/>.NET + SQLite"]
+  end
+  subgraph z1["Cuando hay conexión"]
+    direction TB
+    n_pen["Lista de pendientes<br/>En orden"]
+    n_bak["Respaldo continuo<br/>Litestream + S3"]
+  end
+  subgraph z2["Central"]
+    direction TB
+    n_pg["La base central<br/>Aurora PostgreSQL"]
+    n_lago["Reportes<br/>Iceberg + dbt"]
+  end
+  subgraph z3["Cientos de equipos"]
+    direction TB
+    n_act["Actualiza por anillos<br/>Intune"]
+  end
+  n_caja --> n_loc
+  n_loc --> n_pen
+  n_loc --> n_bak
+  n_pen --> n_pg
+  n_pg --> n_lago
+  n_pg --> n_act
+```
+
+- **Las cajas** (Venden sin internet): Una venta nunca espera a la nube.
+- **Un servidor local** (.NET + SQLite): Para que dos cajas no vendan la misma última pieza.
+- **Lista de pendientes** (En orden): Cada venta se envía cuando vuelve la conexión. Si algo falla, se detiene y avisa.
+- **Respaldo continuo** (Litestream + S3): Si se descompone el equipo de la tienda, casi no se pierde nada.
+- **La base central** (Aurora PostgreSQL): Los catálogos y precios se cambian solo aquí. Así no hay conflictos.
+- **Reportes** (Iceberg + dbt): El análisis no frena la venta.
+- **Actualiza por anillos** (Intune): Primero una prueba, luego pocas tiendas y después todas.
+
+**Por qué así.** La nube coordina, pero no autoriza cada venta. Una tienda no puede parar porque se cayó internet.
+
+</details>
+
+### Cierre ordenado de una plataforma
+
+*Respaldar, verificar, apagar y al final borrar · 2026*
+
+**El reto.** Apagar es fácil. Lo difícil es no perder datos, no dejar a las visitas frente a un error y no dejar algo cobrando.
+
+**Qué hice**
+
+- Hice el inventario, el plan, los respaldos, la verificación y las bajas en AWS.
+- Pasé los datos a un formato abierto que se consulta sin un servidor prendido.
+- Conté las filas de los dos lados, tabla por tabla.
+- Quité la infraestructura en orden, con el mismo código que la creó.
+
+**45 / 45** tablas verificadas
+
+**Qué se decidió y por qué**
+
+- **Cambiar la dirección antes de apagar**: Para que ninguna visita se encuentre un error.
+- **Quitar con código, no a mano**: A mano, siempre se queda algo prendido.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Apagamos un servidor y apareció otro**: El sistema lo repuso, como estaba diseñado. Hubo que poner en cero la cantidad de servidores.
+- **Todo depende de algo**: El sitio leía datos de la base. Eso obligó al orden: primero el sitio, luego los datos y al final la cuenta.
+
+**El resultado.** 45 de 45 tablas coincidieron. El archivo se puede seguir consultando y cuesta unos dólares al mes.
+
+**Lo que aprendí.** La salida se planea desde el inicio: de quién es, quién tiene acceso y en qué formato se entrega.
+
+Hecho con: Terraform · Amazon RDS · Amazon S3 · AWS Glue · Amazon Athena
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Hacer inventario"]
+    direction TB
+    n_inv["Qué hay y de quién es"]
+  end
+  subgraph z1["Respaldar"]
+    direction TB
+    n_cod["El código<br/>Git"]
+    n_dat["Los datos<br/>RDS → Parquet"]
+  end
+  subgraph z2["Verificar"]
+    direction TB
+    n_cta["Fila por fila<br/>Amazon Athena"]
+  end
+  subgraph z3["Apagar"]
+    direction TB
+    n_dns["Primero, las visitas<br/>DNS"]
+    n_tf["Después, en orden<br/>Terraform"]
+  end
+  subgraph z4["Lo que queda"]
+    direction TB
+    n_ok["Un archivo que se consulta<br/>S3 + Athena"]
+  end
+  n_inv --> n_cod
+  n_cod --> n_dat
+  n_dat --> n_cta
+  n_cta --> n_dns
+  n_dns --> n_tf
+  n_tf --> n_ok
+```
+
+- **Qué hay y de quién es**: Código, nube, dominio, correo y mensajería.
+- **El código** (Git): Copia completa de cada repositorio, verificada antes de entregarla.
+- **Los datos** (RDS → Parquet): Pasan a un formato abierto que se sigue consultando sin un servidor prendido.
+- **Fila por fila** (Amazon Athena): 45 de 45 tablas coincidieron entre el original y la copia.
+- **Primero, las visitas** (DNS): La dirección cambia antes de apagar el servidor, para que nadie vea un error.
+- **Después, en orden** (Terraform): De lo que depende a lo que sostiene. Al revés, se rompe.
+- **Un archivo que se consulta** (S3 + Athena): Cuesta unos dólares al mes y los datos siguen ahí.
+
+**Por qué así.** Respaldar, verificar, apagar y al final borrar. Todo paso antes del último se puede deshacer.
 
 </details>
 
@@ -469,13 +1305,6 @@ Juntar los datos, limpiarlos y que se pueda confiar en ellos.
 - Logré que funcione con estudios nuevos sin código nuevo.
 - Si falta un dato, el proceso lo dice en lugar de inventarlo.
 
-**Componentes**
-
-- **Apache Airflow:** Corre cada paso en orden, por su cuenta.
-- **CDISC USDM:** El estándar de la industria que describe un estudio clínico como datos.
-- **Reglas de conversión:** Llevan cada parte del documento a su lugar en el estándar.
-- **AWS:** La nube donde corre el proceso.
-
 **El resultado.** Cada estudio tarda de 3 a 6 minutos y queda listo para compartirse.
 
 Hecho con: CDISC USDM · Apache Airflow · AWS
@@ -484,13 +1313,40 @@ Hecho con: CDISC USDM · Apache Airflow · AWS
 
 ```mermaid
 flowchart LR
-  p0["Documentos del estudio clínico"]
-  p1["Un proceso corre solo, paso por paso<br/>Apache Airflow"]
-  p2["Si falta algo, lo dice"]
-  p3["Se convierten a un estándar<br/>CDISC USDM"]
-  p4["Datos listos para compartir<br/>3 a 6 minutos"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z0["Origen"]
+    direction TB
+    n_doc["El documento del estudio<br/>Protocolo clínico"]
+  end
+  subgraph z1["El proceso"]
+    direction TB
+    n_air["Corre paso por paso<br/>Apache Airflow"]
+    n_map["Lleva cada parte a su lugar<br/>Python"]
+  end
+  subgraph z2["Revisión"]
+    direction TB
+    n_falta["Si falta algo, lo dice"]
+  end
+  subgraph z3["Estándar"]
+    direction TB
+    n_usdm["El estudio, como datos<br/>CDISC USDM"]
+  end
+  subgraph z4["Listo"]
+    direction TB
+    n_ok["Listo para compartir<br/>3 a 6 minutos"]
+  end
+  n_doc --> n_air
+  n_air --> n_map
+  n_map --> n_falta
+  n_falta --> n_usdm
+  n_usdm --> n_ok
 ```
+
+- **El documento del estudio** (Protocolo clínico): Describe el estudio para personas: brazos, visitas, actividades y quién puede participar.
+- **Corre paso por paso** (Apache Airflow): Corre cada paso en orden, por su cuenta.
+- **Lleva cada parte a su lugar** (Python): Las reglas de conversión llevan cada parte del documento a su lugar en el estándar. Son las mismas para todos los estudios.
+- **Si falta algo, lo dice**: Un dato vacío se queda vacío y se reporta. Nunca se inventa.
+- **El estudio, como datos** (CDISC USDM): El estándar de la industria que describe un estudio clínico para que los sistemas lo lean solos.
+- **Listo para compartir** (3 a 6 minutos): Nadie lo vuelve a capturar, y dos estudios se pueden comparar.
 
 **Por qué así.** Todos los documentos se llevan al mismo estándar, por eso un estudio nuevo no necesita código nuevo.
 
@@ -511,16 +1367,6 @@ flowchart LR
 - Diseñé los jobs, los clusters y su capacidad.
 - Modelé las tablas de hechos y dimensiones, y revisé los datos en cada capa.
 
-**Componentes**
-
-- **Amazon S3:** La capa landing, a donde llegan los archivos planos.
-- **Auto Loader:** Mete cada archivo nuevo a Databricks conforme llega.
-- **Capas de agregación:** Van de la lectura cruda al número que usa el negocio.
-- **Window functions:** Una sola forma de agrupar las lecturas en el tiempo.
-- **Merge / upsert:** Actualiza y agrega sin duplicar.
-- **Jobs y clusters:** Deciden qué corre, cuándo y con cuánta potencia.
-- **Hechos y dimensiones:** Las tablas que analiza el negocio.
-
 **El resultado.** Bajaron los tiempos de procesamiento, los números cuadran entre una capa y otra, y los procesos resisten mejor las caídas y las interrupciones.
 
 Hecho con: Databricks · SQL · Delta Lake · AWS
@@ -529,17 +1375,43 @@ Hecho con: Databricks · SQL · Delta Lake · AWS
 
 ```mermaid
 flowchart LR
-  p0["Llegan los archivos planos<br/>Amazon S3"]
-  p1["Entra cada archivo nuevo<br/>Auto Loader"]
-  subgraph p2["Capa por capa, en Databricks"]
+  subgraph z0["Origen"]
     direction TB
-    p2n0["Actualizar y agregar, sin duplicar<br/>Merge / upsert"]
-    p2n1["Reglas de negocio y agregaciones<br/>Window functions"]
+    n_med["Lecturas de medidores<br/>Archivos planos"]
   end
-  p3["Tablas de hechos y dimensiones<br/>SQL"]
-  p4["Datos revisados, listos para el negocio"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Llegada"]
+    direction TB
+    n_s3["Los archivos como llegaron<br/>Amazon S3"]
+    n_auto["Toma cada archivo nuevo<br/>Auto Loader"]
+  end
+  subgraph z2["Capa por capa"]
+    direction TB
+    n_merge["Actualiza sin duplicar<br/>Merge · Delta Lake"]
+    n_reglas["Una sola forma de sumar<br/>Window functions"]
+  end
+  subgraph z3["Modelo"]
+    direction TB
+    n_hd["Hechos y dimensiones<br/>SQL"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_ok["Datos revisados para el negocio"]
+  end
+  n_med --> n_s3
+  n_s3 --> n_auto
+  n_auto --> n_merge
+  n_merge --> n_reglas
+  n_reglas --> n_hd
+  n_hd --> n_ok
 ```
+
+- **Lecturas de medidores** (Archivos planos): Llegan como archivos, una y otra vez, todo el día.
+- **Los archivos como llegaron** (Amazon S3): Se guarda el original, para poder volver a procesar todo.
+- **Toma cada archivo nuevo** (Auto Loader): Sabe cuáles ya leyó y solo toma los nuevos.
+- **Actualiza sin duplicar** (Merge · Delta Lake): Lo que ya existe se actualiza y lo nuevo se agrega.
+- **Una sola forma de sumar** (Window functions): Todas las capas agrupan las lecturas con las mismas funciones, así los números cuadran.
+- **Hechos y dimensiones** (SQL): Tablas pensadas para las preguntas que hace el negocio.
+- **Datos revisados para el negocio**: Los datos se revisan en cada capa antes de llegar aquí.
 
 **Por qué así.** Todas las capas agregan con las mismas funciones, así un número significa lo mismo de la primera capa a la última.
 
@@ -559,14 +1431,6 @@ flowchart LR
 - Trabajé con un framework que lee los ajustes de cada mercado, así un proceso hace el trabajo de muchos hechos a la medida.
 - Cubrí ventas, costo de ventas y gastos operativos.
 
-**Componentes**
-
-- **Azure Data Factory:** Arranca cada carga y le pasa sus ajustes.
-- **Azure Databricks:** Procesa los datos de todos los mercados, en capas bronze, silver y gold.
-- **Ajustes de cada mercado:** Le dicen al proceso qué pasos correr, sin código a la medida.
-- **PySpark:** Transforma los datos y compara los dos resultados.
-- **Unity Catalog:** Mantiene en orden las tablas y decide quién puede usarlas.
-
 **El resultado.** Una plataforma nueva con números idénticos.
 
 Hecho con: Azure Databricks · PySpark · Unity Catalog · Azure Data Factory
@@ -575,19 +1439,184 @@ Hecho con: Azure Databricks · PySpark · Unity Catalog · Azure Data Factory
 
 ```mermaid
 flowchart LR
-  p0["Cada carga arranca sola<br/>Azure Data Factory"]
-  p1["Un orquestador lee los ajustes de cada mercado<br/>Databricks"]
-  subgraph p2["Dos capas"]
+  subgraph z0["Arranque"]
     direction TB
-    p2n0["Datos limpios<br/>Silver"]
-    p2n1["Listos para finanzas<br/>Gold"]
+    n_adf["Cada carga arranca sola<br/>Azure Data Factory"]
   end
-  p3["Resultados de antes y de ahora, comparados<br/>Validación A/B"]
-  p4["Números idénticos"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Orquestador"]
+    direction TB
+    n_orq["Un proceso para todos los mercados<br/>Databricks"]
+    n_cfg["Los ajustes de cada mercado<br/>Metadatos"]
+  end
+  subgraph z2["Capas"]
+    direction TB
+    n_sil["Datos limpios<br/>Silver · PySpark"]
+    n_gol["Listos para finanzas<br/>Gold · PySpark"]
+  end
+  subgraph z3["Validación"]
+    direction TB
+    n_ab["Antes y después, comparados<br/>Validación A/B"]
+  end
+  subgraph z4["Resultado"]
+    direction TB
+    n_ok["Números idénticos"]
+  end
+  n_adf --> n_orq
+  n_cfg --> n_orq
+  n_orq --> n_sil
+  n_sil --> n_gol
+  n_gol --> n_ab
+  n_ab --> n_ok
 ```
 
+- **Cada carga arranca sola** (Azure Data Factory): Arranca la carga y le pasa sus ajustes.
+- **Un proceso para todos los mercados** (Databricks): Lee qué correr y en qué orden. Un proceso hace el trabajo de muchos a la medida.
+- **Los ajustes de cada mercado** (Metadatos): Un mercado nuevo es una configuración nueva, no código nuevo.
+- **Datos limpios** (Silver · PySpark): Los mismos nombres y formatos para todos los mercados.
+- **Listos para finanzas** (Gold · PySpark): Ventas, costo de ventas y gastos operativos. La conciliación de silver a gold fue mi parte.
+- **Antes y después, comparados** (Validación A/B): El proceso de antes y el nuevo corren con los mismos datos, y cada diferencia se explica.
+- **Números idénticos**: Solo entonces se apaga el de antes.
+
 **Por qué así.** Un solo juego de pasos lee los ajustes de cada mercado, así no hay código a la medida para cada uno.
+
+</details>
+
+### Plataforma de datos para contact center
+
+*Todas las campañas, con los mismos números · 2026*
+
+**El reto.** No había un solo lugar para los datos, y un intento anterior se había detenido por su costo.
+
+**Qué hice**
+
+- Lideré el proyecto. El código lo escribió el equipo.
+- Elegimos servicios que se pagan por uso, en lugar de un almacén siempre prendido.
+- Copiamos solo lo que cambia en cada base, en lugar de volver a cargar todo.
+- Generamos los tableros con código, para que todos salgan iguales.
+
+**Qué se decidió y por qué**
+
+- **Dos veces al día, no en tiempo real**: Bastaba para llevar la operación, y cuesta mucho menos.
+- **Tablas que aceptan cambios**: Una llamada se corrige o se borra en su origen, y aquí también.
+- **Avanzar solo si terminó bien**: Si un lote falla, se repite. No se pierde nada.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Un proceso decía «éxito» sin haber escrito nada**: Ahora distingue «no pude leer» de «venía vacío».
+- **Dos tableros se quedaron sin datos**: Por una regla de seguridad que también aplicaba a quien no tenía etiqueta. Se regresó y se cambió la forma de filtrar.
+- **Miles de archivos pequeños**: Leerlos uno por uno era lento. Se agruparon en lotes más grandes.
+- **Dos definiciones de «contactado»**: El negocio lo tiene que definir antes que el código. Se acordó y quedó escrito en un solo lugar.
+
+**El resultado.** Los seis hitos se entregaron y se aceptaron. Antes de cambiar, comparamos los números celda por celda con el reporte que ya usaban.
+
+**Lo que aprendí.** Un proceso que dice «éxito» puede no haber escrito nada. Hay que revisar el dato, no solo el estado.
+
+Hecho con: AWS DMS · AWS Glue · PySpark · Apache Iceberg · Amazon Athena · Amazon QuickSight · Terraform
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Cuatro fuentes"]
+    direction TB
+    n_pg["Llamadas y campañas<br/>Aurora PostgreSQL"]
+    n_doc["La actividad de los agentes<br/>DocumentDB"]
+  end
+  subgraph z1["Solo los cambios"]
+    direction TB
+    n_dms["Copia una vez y luego lo que cambia<br/>AWS DMS"]
+    n_raw["Tal como llegó<br/>Amazon S3"]
+  end
+  subgraph z2["Dos veces al día"]
+    direction TB
+    n_glue["Une sin duplicar<br/>Glue + PySpark"]
+    n_ice["Tablas confiables<br/>Apache Iceberg"]
+  end
+  subgraph z3["Para decidir"]
+    direction TB
+    n_ath["Las reglas, en un lugar<br/>Amazon Athena"]
+    n_qs["Un tablero por cliente<br/>QuickSight"]
+  end
+  n_pg --> n_dms
+  n_doc --> n_dms
+  n_dms --> n_raw
+  n_raw --> n_glue
+  n_glue --> n_ice
+  n_ice --> n_ath
+  n_ath --> n_qs
+```
+
+- **Llamadas y campañas** (Aurora PostgreSQL): Tres bases, con un espacio para cada cliente.
+- **La actividad de los agentes** (DocumentDB): Minuto a minuto, en otro tipo de base.
+- **Copia una vez y luego lo que cambia** (AWS DMS): Lee el registro de cambios, así no frena las llamadas.
+- **Tal como llegó** (Amazon S3): El original se guarda por si hay que rehacer algo.
+- **Une sin duplicar** (Glue + PySpark): Avanza solo si todo se escribió bien. Si falla, ese lote se repite y no se pierde nada.
+- **Tablas confiables** (Apache Iceberg): Aceptan altas, cambios y bajas.
+- **Las reglas, en un lugar** (Amazon Athena): Qué cuenta como «llamada contestada» se define una sola vez.
+- **Un tablero por cliente** (QuickSight): Generados con código, unos 100 cálculos cada uno. No a mano.
+
+**Por qué así.** Un almacén siempre prendido ya se había cancelado por su costo. Este solo se paga cuando corre.
+
+</details>
+
+### Automatización de datos del mercado eléctrico
+
+*Datos que se juntan solos · Bravos Energía*
+
+**El reto.** El mercado publica cada día ofertas, precios y estados de cuenta. Bajarlos a mano quita tiempo y se presta a errores.
+
+**Qué hice**
+
+- Construí bots que entran al sistema del mercado a ciertas horas y descargan la información.
+- Cuidé la base de datos donde se guarda, con su historia.
+- Escribí las reglas que unen el mercado con la operación de la empresa.
+- Automaticé reportes, documentos y facturación desde esa misma base.
+
+**Qué se decidió y por qué**
+
+- **Una base propia, y no solo archivos**: Da historia, y con historia se puede reportar y pronosticar.
+
+**El resultado.** Los reportes diarios, semanales y mensuales salían del mismo lugar, y esa historia alimentó a los pronósticos.
+
+Hecho con: Python · SQL
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["A su hora"]
+    direction TB
+    n_bot["Los bots entran<br/>Python"]
+    n_sim["El sistema del mercado<br/>Ofertas y precios"]
+  end
+  subgraph z1["Orden"]
+    direction TB
+    n_sql["Se guarda la historia<br/>SQL Server"]
+    n_tsql["Las reglas, junto al dato<br/>T-SQL"]
+  end
+  subgraph z2["Lo que sale solo"]
+    direction TB
+    n_rep["Reportes<br/>Diarios, semanales y mensuales"]
+    n_doc["Documentos y facturación"]
+    n_mod["Pronósticos<br/>Python + R"]
+  end
+  n_bot --> n_sim
+  n_sim --> n_sql
+  n_sql --> n_tsql
+  n_tsql --> n_rep
+  n_tsql --> n_doc
+  n_tsql --> n_mod
+```
+
+- **Los bots entran** (Python): A ciertas horas, sin que nadie tenga que acordarse.
+- **El sistema del mercado** (Ofertas y precios): Donde se publica cada día la información del mercado eléctrico de México.
+- **Se guarda la historia** (SQL Server): El mercado publica el día. La base guarda todos.
+- **Las reglas, junto al dato** (T-SQL): Unen lo que viene del mercado con la operación de la empresa.
+- **Reportes** (Diarios, semanales y mensuales): Para las empresas que participan en el mercado.
+- **Documentos y facturación**: Se llenan con lo que ya está en la base.
+- **Pronósticos** (Python + R): Aprenden de la misma historia.
+
+**Por qué así.** Con historia propia, el mismo dato sirve para reportes, facturación y pronósticos. Si solo se descargara, se perdería al día siguiente.
 
 </details>
 
@@ -608,15 +1637,17 @@ Modelos que estiman, comparan y ayudan a decidir.
 - Conectamos el modelo para que califique a cada persona conforme llegan sus datos.
 - Agregamos una cola para las solicitudes y monitoreo de todo el flujo.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Amazon API Gateway + AWS KMS:** La entrada de cada solicitud, con los datos cifrados.
-- **Amazon Kinesis:** Recibe los datos en el momento en que se mandan.
-- **AWS Lambda + AWS Glue:** Preparan los datos para el modelo.
-- **Amazon SageMaker:** Corre el modelo que calcula la calificación.
-- **Amazon SQS:** Guarda cada solicitud en la fila hasta que se atiende.
-- **Amazon DynamoDB:** Guarda lo que se tiene que consultar rápido.
-- **Amazon CloudWatch:** Vigila que todo siga corriendo.
+- **Datos en movimiento, no por archivos**: La persona está esperando. El límite era de 10 minutos.
+- **Dos caminos separados**: Uno para una sola persona y otro para listas grandes: tienen tiempos distintos.
+- **Cobrar aparte de calificar**: Si la facturación tarda, la respuesta no espera.
+- **Guardar también el dato original**: Si cambia el modelo, se puede volver a calcular.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Cómputo casi al instante**: Lo difícil era tenerlo dentro del límite. Se resolvió con entrada por eventos y máquinas que crecen solas.
+- **Datos muy delicados**: Van cifrados desde el teléfono y se quedan cifrados.
 
 **El resultado.** Una calificación en tiempo real para personas sin historial de crédito.
 
@@ -626,16 +1657,51 @@ Hecho con: Amazon Kinesis · AWS Lambda · Amazon SageMaker · AWS Glue
 
 ```mermaid
 flowchart LR
-  p0["Datos del celular"]
-  p1["Una entrada con datos cifrados<br/>API Gateway + KMS"]
-  p2["Llegan en tiempo real<br/>Amazon Kinesis"]
-  p3["Se preparan<br/>Lambda + Glue"]
-  p4["Un modelo los califica<br/>Amazon SageMaker"]
-  p5["Una calificación de crédito"]
-  p0 --> p1 --> p2 --> p3 --> p4 --> p5
+  subgraph z0["La persona"]
+    direction TB
+    n_tel["Comparte datos del teléfono<br/>Con su permiso"]
+  end
+  subgraph z1["Entrada"]
+    direction TB
+    n_api["Revisa quién llama<br/>Gestor de APIs"]
+    n_kin["Recibe conforme llega<br/>Amazon Kinesis"]
+  end
+  subgraph z2["Preparación"]
+    direction TB
+    n_glue["Convierte datos en señales<br/>Lambda + AWS Glue"]
+    n_s3["Guarda crudo y limpio<br/>Amazon S3"]
+  end
+  subgraph z3["Calificar y mejorar"]
+    direction TB
+    n_sm["El modelo califica<br/>Amazon SageMaker"]
+    n_cola["El cobro, aparte<br/>Amazon SQS"]
+    n_lake["Historia para mejorar<br/>Databricks"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_ins["La institución consulta<br/>Una o muchas"]
+  end
+  n_tel --> n_api
+  n_api --> n_kin
+  n_kin --> n_glue
+  n_glue --> n_s3
+  n_s3 --> n_sm
+  n_sm --> n_cola
+  n_sm --> n_ins
+  n_s3 --> n_lake
 ```
 
-**Por qué así.** Todo corre conforme llegan los datos, por eso la calificación sale en tiempo real.
+- **Comparte datos del teléfono** (Con su permiso): La persona instala una app y lo autoriza. Los datos salen del teléfono ya cifrados.
+- **Revisa quién llama** (Gestor de APIs): Solo entran las instituciones y apps registradas.
+- **Recibe conforme llega** (Amazon Kinesis): Se diseñó para cientos de solicitudes por segundo, porque la persona está esperando.
+- **Convierte datos en señales** (Lambda + AWS Glue): Una lista de apps no dice nada. El tipo de apps sí.
+- **Guarda crudo y limpio** (Amazon S3): Con el dato crudo se puede recalcular si cambia el modelo.
+- **El modelo califica** (Amazon SageMaker): Crece solo cuando hay más solicitudes.
+- **El cobro, aparte** (Amazon SQS): Cobrar nunca retrasa la respuesta.
+- **Historia para mejorar** (Databricks): Una copia va a otra cuenta para probar el modelo con datos pasados.
+- **La institución consulta** (Una o muchas): Una persona a la vez, o un archivo con muchas.
+
+**Por qué así.** La persona está sentada con un ejecutivo: el límite era de 10 minutos. Por eso todo se mueve conforme llega y no por lotes.
 
 </details>
 
@@ -655,12 +1721,17 @@ flowchart LR
 
 **−54%** costo · **7.8 s** en lugar de 13.9 · **700** conversaciones reales
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Copia del motor:** Repite el trabajo real sin tocar lo que está en uso.
-- **Amazon Bedrock:** Da acceso a los cinco modelos que se compararon.
-- **Conversaciones de prueba:** Las mismas para cada modelo, así la comparación es justa.
-- **Tabla de resultados:** Costo, velocidad y calidad, lado a lado.
+- **Una copia del producto real**: Con su código y sus prompts. Probar el modelo solo dice poco de cómo le irá en el producto.
+- **Dos rondas**: 40 conversaciones para los cinco y 700 para los finalistas: solo se gasta donde hay duda.
+- **Medir aciertos y fallas por separado**: Un solo promedio escondía que el modelo más barato detectaba menos errores.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Los tiempos salían inflados**: El límite de peticiones a la vez se aplicaba en el lugar equivocado. Se corrigió y se volvió a medir.
+- **El producto cambiaba de modelo sin avisar**: Tras tres fallas saltaba a otro. En la prueba se apagó, y lo reportamos.
+- **La primera cifra de ahorro era muy optimista**: Incluía el consumo de otro producto. La corregimos antes de entregar.
 
 **El resultado.** El ganador costó 54 % menos y tardó 7.8 segundos en lugar de 13.9. A cambio, detectó menos errores, y se lo dijimos al cliente.
 
@@ -672,27 +1743,58 @@ Hecho con: Amazon Bedrock
 
 ```mermaid
 flowchart LR
-  p0["Conversaciones reales"]
-  p1["Una copia del motor real"]
-  subgraph p2["Dos rondas"]
+  subgraph z0["La muestra"]
     direction TB
-    p2n0["Cinco modelos, 40 conversaciones<br/>Amazon Bedrock"]
-    p2n1["Dos finalistas, 700 conversaciones"]
+    n_conv["Conversaciones reales<br/>700 al azar"]
   end
-  p3["Costo, velocidad y calidad, lado a lado"]
-  p4["Una decisión con números<br/>54 % más barato"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["El espejo"]
+    direction TB
+    n_rep["Una copia del producto<br/>Mismo código, mismos prompts"]
+  end
+  subgraph z2["Cinco modelos"]
+    direction TB
+    n_gpt["El actual<br/>GPT-4o mini"]
+    n_nova["Los candidatos<br/>Nova Micro · Lite · Pro"]
+    n_son["El techo de calidad<br/>Claude Sonnet"]
+  end
+  subgraph z3["La medición"]
+    direction TB
+    n_juez["Etiquetas a ciegas<br/>Sin saber qué modelo"]
+    n_f1["Aciertos y fallas, por separado<br/>F1 por clase"]
+  end
+  subgraph z4["La decisión"]
+    direction TB
+    n_ok["Costo, velocidad y calidad<br/>Nova Lite"]
+  end
+  n_conv --> n_rep
+  n_rep --> n_gpt
+  n_rep --> n_nova
+  n_rep --> n_son
+  n_gpt --> n_juez
+  n_nova --> n_juez
+  n_son --> n_f1
+  n_juez --> n_f1
+  n_f1 --> n_ok
 ```
 
-**Por qué así.** La prueba corre sobre una copia del motor real: lo que se mide es lo que pasaría de verdad.
+- **Conversaciones reales** (700 al azar): Tomadas al azar y siempre las mismas, para poder repetir la prueba.
+- **Una copia del producto** (Mismo código, mismos prompts): Antes de comparar modelos, revisamos que la copia calificara como el original.
+- **El actual** (GPT-4o mini): Es la referencia: contra él se miden costo, velocidad y calidad.
+- **Los candidatos** (Nova Micro · Lite · Pro): Los tres tamaños, para saber qué compra cada centavo de más.
+- **El techo de calidad** (Claude Sonnet): Para saber cuánta calidad se deja de comprar con uno más barato.
+- **Etiquetas a ciegas** (Sin saber qué modelo): Otra IA marcó la respuesta correcta sin saber quién había contestado. Es un límite de la prueba, y así se dijo.
+- **Aciertos y fallas, por separado** (F1 por clase): Un solo promedio escondía que el modelo barato detectaba menos errores.
+- **Costo, velocidad y calidad** (Nova Lite): 54 % más barato a precio de lista y casi el doble de rápido, pero detecta menos errores. Recomendamos probarlo en paralelo antes de cambiar.
+
+**Por qué así.** Primero 40 conversaciones para los cinco modelos y luego 700 para los finalistas: solo se gasta donde hay duda.
 
 </details>
 
 ### Pronósticos para el mercado eléctrico
 
-*Modelos para planear con tiempo · Bravos Energía*
+*Para ver venir un riesgo financiero · Bravos Energía*
 
-**El reto.** Las empresas del mercado eléctrico de México necesitan planear con tiempo, y para eso tienen que estimar lo que sigue.
+**El reto.** En el mercado eléctrico de México, cada empresa debe mantener un indicador de seguridad financiera dentro de su límite. Si se pasa, tiene que actuar rápido.
 
 **Qué hice**
 
@@ -701,14 +1803,12 @@ flowchart LR
 - Automaticé tareas del sistema de información del mercado.
 - Cuidé las bases de datos SQL que alimentan a los modelos.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Series de tiempo con regresores:** Buscan patrones en el pasado, con ayuda de datos externos.
-- **Modelos econométricos:** Miden cómo una cosa mueve a otra.
-- **Python:** Corre los modelos y las tareas automáticas.
-- **Bases de datos SQL:** Guardan los datos del mercado en orden y listos para usarse.
+- **No solo el pasado**: Precios y contratos explican buena parte del movimiento, así que los modelos también los miran.
+- **Varios futuros en lugar de un número**: Lo que importa es el riesgo de pasar el límite.
 
-**El resultado.** Las empresas del mercado usaron los pronósticos para planear.
+**El resultado.** Los pronósticos avisaban a tiempo del riesgo financiero.
 
 Hecho con: Python · SQL · Time Series Forecasting · Econometrics
 
@@ -716,18 +1816,330 @@ Hecho con: Python · SQL · Time Series Forecasting · Econometrics
 
 ```mermaid
 flowchart LR
-  p0["Los datos del mercado eléctrico"]
-  p1["Bases de datos los ordenan<br/>SQL"]
-  subgraph p2["Dos tipos de modelo"]
+  subgraph z0["Lo que ya se sabe"]
     direction TB
-    p2n0["Pronósticos con datos externos<br/>Series de tiempo"]
-    p2n1["Qué mueve al mercado<br/>Econometría"]
+    n_mk["El mercado<br/>Precios y asignaciones"]
+    n_cl["Cada empresa<br/>Contratos y estados de cuenta"]
   end
-  p3["Las empresas planean con tiempo"]
-  p0 --> p1 --> p2 --> p3
+  subgraph z1["Base"]
+    direction TB
+    n_sql["Todo en un lugar<br/>SQL Server"]
+  end
+  subgraph z2["Modelos"]
+    direction TB
+    n_ts["El pasado y sus causas<br/>Python + R"]
+    n_esc["Varios futuros<br/>Escenarios"]
+  end
+  subgraph z3["Aviso"]
+    direction TB
+    n_al["Un aviso con tiempo para actuar"]
+  end
+  n_mk --> n_sql
+  n_cl --> n_sql
+  n_sql --> n_ts
+  n_ts --> n_esc
+  n_esc --> n_al
 ```
 
-**Por qué así.** Un modelo estima lo que sigue y el otro explica por qué. Para planear hacen falta los dos.
+- **El mercado** (Precios y asignaciones): Los publica cada día el sistema de información del mercado.
+- **Cada empresa** (Contratos y estados de cuenta): Lo que ya se debe no se pronostica: se sabe.
+- **Todo en un lugar** (SQL Server): Con su historia, que es de lo que aprende un pronóstico.
+- **El pasado y sus causas** (Python + R): Series de tiempo que también miran precios y contratos, no solo su propia historia.
+- **Varios futuros** (Escenarios): Lo que importa no es un número exacto sino el riesgo de pasar el límite.
+- **Un aviso con tiempo para actuar**: La empresa se entera antes de acercarse a su límite de obligaciones financieras.
+
+**Por qué así.** Termina en un aviso y no en una gráfica, porque el fin era que alguien actuara a tiempo.
+
+</details>
+
+### Modelos de riesgo de crédito para energía solar
+
+*Cuatro preguntas, cuatro modelos y una persona que aprueba · 2025 – 2026*
+
+**El reto.** Había un prototipo, pero volver a entrenarlo era una tarea de notebooks y scripts que solo podía hacer un experto.
+
+**Qué hice**
+
+- Lideré la primera fase y en la segunda llevé el plan y el trato con el cliente. La construyó el equipo.
+- Separamos el problema en cuatro preguntas: preaprobar, aprobar, probabilidad de no pagar y monto.
+- Entrenamos los cuatro al mismo tiempo, en lugar de uno tras otro.
+- Hicimos obligatorio que una persona revise y apruebe antes de publicar un modelo.
+
+**20 min** para entrenar, en lugar de 60 · **4** modelos a la vez
+
+**Qué se decidió y por qué**
+
+- **Cuatro modelos y no uno**: Cada pregunta del negocio tiene su propia respuesta.
+- **Subir un archivo es el botón**: El equipo no tiene que aprender una consola de machine learning.
+- **Una persona aprueba**: Un proceso que termina bien puede dar un modelo malo.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El modelo aprobaba de más**: Había aprendido casi solo de casos buenos. Agregamos unas 280 solicitudes rechazadas y se volvió a entrenar.
+- **El entrenamiento fallaba a los 7 minutos**: Se acababa el tiempo instalando librerías. Se usó una imagen que ya las trae.
+- **El archivo llegaba y no pasaba nada**: Al almacén le faltaba permiso para avisarle a la función.
+
+**El resultado.** Entrenar pasó de unos 60 a 20 minutos, y los cuatro modelos quedaron instalados. No medimos el efecto en el negocio.
+
+**Lo que aprendí.** El problema más serio no fue el algoritmo: fueron los datos que faltaban.
+
+Hecho con: Amazon SageMaker · AutoGluon · AWS Lambda · Amazon S3
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Un archivo"]
+    direction TB
+    n_xls["El equipo sube un Excel<br/>Amazon S3"]
+    n_lam["Arranca solo<br/>AWS Lambda"]
+  end
+  subgraph z1["Limpieza"]
+    direction TB
+    n_pre["Prepara los datos<br/>SageMaker Processing"]
+  end
+  subgraph z2["Cuatro preguntas a la vez"]
+    direction TB
+    n_m1["¿Se preaprueba?<br/>AutoGluon"]
+    n_m2["¿Se aprueba?<br/>AutoGluon"]
+    n_m3["¿Va a pagar?<br/>AutoGluon"]
+    n_m4["¿Cuánto?<br/>AutoGluon"]
+  end
+  subgraph z3["Una persona decide"]
+    direction TB
+    n_reg["Revisa y aprueba<br/>Model Registry"]
+  end
+  subgraph z4["Servicio"]
+    direction TB
+    n_ep["La app pregunta<br/>Endpoint sin servidor"]
+  end
+  n_xls --> n_lam
+  n_lam --> n_pre
+  n_pre --> n_m1
+  n_pre --> n_m2
+  n_pre --> n_m3
+  n_pre --> n_m4
+  n_m1 --> n_reg
+  n_m2 --> n_reg
+  n_m3 --> n_reg
+  n_m4 --> n_reg
+  n_reg --> n_ep
+```
+
+- **El equipo sube un Excel** (Amazon S3): No tienen que tocar la consola de machine learning.
+- **Arranca solo** (AWS Lambda): La llegada del archivo lanza todo.
+- **Prepara los datos** (SageMaker Processing): Los cuatro modelos aprenden de los mismos datos limpios.
+- **¿Se preaprueba?** (AutoGluon): Un primer filtro con pocos datos.
+- **¿Se aprueba?** (AutoGluon): Con la solicitud completa.
+- **¿Va a pagar?** (AutoGluon): La probabilidad de incumplimiento.
+- **¿Cuánto?** (AutoGluon): El monto que se podría prestar.
+- **Revisa y aprueba** (Model Registry): Ningún modelo se publica solo. No aprobarlo es también la forma de regresar.
+- **La app pregunta** (Endpoint sin servidor): Solo cuesta cuando se usa.
+
+**Por qué así.** En crédito, un modelo no debe aprobarse solo. Y entrenar los cuatro a la vez lo bajó de unos 60 a 20 minutos.
+
+</details>
+
+### Transcripción de audio en GPU
+
+*Dos audios a la vez, en la misma tarjeta · 2025*
+
+**El reto.** Querían ir más rápido sin comprar más máquinas y sin quedarse sin memoria.
+
+**Qué hice**
+
+- Lideré el proyecto.
+- Medimos cada etapa: transcribir, alinear palabras y separar quién habla.
+- Bajamos cuánto toma a la vez cada copia del modelo, para que cupieran dos.
+- Pusimos el límite en dos: con tres se acababa la memoria.
+
+**−34%** de tiempo, con 50 audios
+
+**Qué se decidió y por qué**
+
+- **Dos copias y no tres**: Con tres se acababa la memoria.
+- **Para crecer, más máquinas**: Y no más copias en la misma.
+- **Los audios largos, solos**: La memoria que usan depende de su duración.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El problema no era el cálculo**: Buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando.
+
+**El resultado.** Con 10 audios tardó 21 % menos y con 50, 34 % menos, sin fallas de memoria. También dijimos lo incómodo: pasarse a ese servicio no salía más barato que el servidor que ya tenían.
+
+**Lo que aprendí.** Cada audio tardó más, y aun así el lote terminó antes. Hay que medir lo que le importa al negocio.
+
+Hecho con: Amazon SageMaker · Docker · TorchServe · Amazon S3 · Amazon CloudWatch
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Las llamadas"]
+    direction TB
+    n_s3["Los audios del día<br/>Amazon S3"]
+  end
+  subgraph z1["El reparto"]
+    direction TB
+    n_bt["Los reparte uno por uno<br/>SageMaker Batch"]
+  end
+  subgraph z2["Una sola tarjeta gráfica"]
+    direction TB
+    n_w1["Primera copia<br/>TorchServe"]
+    n_w2["Segunda copia<br/>TorchServe"]
+    n_gpu["Comparten la GPU<br/>NVIDIA T4"]
+  end
+  subgraph z3["Lo que sale"]
+    direction TB
+    n_txt["El texto, y quién lo dijo<br/>Transcripción y hablantes"]
+    n_cw["Tiempo y memoria, medidos<br/>CloudWatch"]
+  end
+  n_s3 --> n_bt
+  n_bt --> n_w1
+  n_bt --> n_w2
+  n_w1 --> n_gpu
+  n_w2 --> n_gpu
+  n_gpu --> n_txt
+  n_txt --> n_cw
+```
+
+- **Los audios del día** (Amazon S3): Con una lista que dice cuáles procesar.
+- **Los reparte uno por uno** (SageMaker Batch): Se prende para el lote y se apaga al terminar.
+- **Primera copia** (TorchServe): Tiene su propia copia de los modelos.
+- **Segunda copia** (TorchServe): Cabe porque se bajó el tamaño del lote. Con una tercera, se acababa la memoria.
+- **Comparten la GPU** (NVIDIA T4): Antes sobraba la mitad de la memoria.
+- **El texto, y quién lo dijo** (Transcripción y hablantes): Tres pasos: escribir, ubicar cada palabra en el tiempo y separar las voces.
+- **Tiempo y memoria, medidos** (CloudWatch): Lote por lote, antes y después.
+
+**Por qué así.** Cada audio tarda más, pero van dos a la vez y el lote termina antes. Por eso se mide el lote, no cada audio.
+
+</details>
+
+### Score de cobranza
+
+*A quién llamar primero · DataKnow*
+
+**El reto.** Quien debe pocos días no se comporta como quien debe meses. Y el resultado depende de qué entidad pregunta.
+
+**Qué hice**
+
+- Integré el score al mismo orquestador que usaban los otros modelos.
+- Construí el proceso por archivos: recibe, cruza los datos, califica y entrega.
+- El equipo de ciencia de datos entrenó los cuatro modelos, uno para cada etapa del atraso.
+- Reescribimos un modelo para que corriera en la plataforma, y lo comparamos con el original.
+
+**Qué se decidió y por qué**
+
+- **Cuatro modelos y no uno**: Uno para cada etapa del atraso.
+- **Por archivos, no calculado por adelantado**: El resultado depende de qué entidad pregunta.
+- **Regresar las columnas del cliente**: Así no tiene que unir dos archivos.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El modelo no hablaba el idioma de la plataforma**: Hubo que reescribirlo. Comparamos las dos versiones antes de cambiar.
+
+**El resultado.** Se probó en producción en 2023. En una muestra de 50 casos, la versión nueva coincidió con la original en todos. No tengo una medición de cuánto más se cobró.
+
+Hecho con: Databricks · LightGBM · MLflow · Delta Lake · AWS Lambda · Amazon S3
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["El archivo"]
+    direction TB
+    n_csv["La lista de cuentas<br/>Buzón seguro"]
+    n_s3["Una carpeta para cada una<br/>S3 + Lambda"]
+  end
+  subgraph z1["Contexto"]
+    direction TB
+    n_sil["Cruza sus cuentas<br/>Delta Lake"]
+    n_fs["Agrega las variables<br/>Feature Store"]
+  end
+  subgraph z2["Cuatro modelos"]
+    direction TB
+    n_reg["¿A quién se califica?<br/>Reglas"]
+    n_mod["Uno para cada etapa<br/>LightGBM"]
+  end
+  subgraph z3["Entrega"]
+    direction TB
+    n_out["A quién llamar primero"]
+  end
+  n_csv --> n_s3
+  n_s3 --> n_sil
+  n_sil --> n_fs
+  n_fs --> n_reg
+  n_reg --> n_mod
+  n_mod --> n_out
+```
+
+- **La lista de cuentas** (Buzón seguro): La entidad financiera deja su archivo, y eso arranca el proceso.
+- **Una carpeta para cada una** (S3 + Lambda): La carpeta dice de quién es el archivo.
+- **Cruza sus cuentas** (Delta Lake): Cuánto de la deuda es con esa entidad y cuánto con otras.
+- **Agrega las variables** (Feature Store): Con solo el documento de la persona.
+- **¿A quién se califica?** (Reglas): Primero separa a quienes no debe calificar, y dice por qué.
+- **Uno para cada etapa** (LightGBM): Quien debe pocos días se comporta distinto de quien debe meses.
+- **A quién llamar primero**: Calificación y grupo, con las mismas columnas que mandó el cliente.
+
+**Por qué así.** No se calculó por adelantado porque el resultado depende de quién pregunta. Por eso trabaja por archivos.
+
+</details>
+
+### Sensor de actividad para diabetes
+
+*Un prototipo, del circuito al código · Ibero*
+
+**El reto.** Para estudiar a personas con diabetes, los investigadores necesitaban medir su actividad y algunas señales del cuerpo.
+
+**Qué hice**
+
+- Diseñé el circuito y el prototipo físico.
+- Programé el microcontrolador que lee los sensores.
+- Escribí los algoritmos: pasos, ritmo cardiaco, temperatura y calidad del sueño.
+
+**El resultado.** Terminó en un prototipo para investigación. No medía glucosa ni es un dispositivo médico.
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["En el cuerpo"]
+    direction TB
+    n_imu["Movimiento<br/>IMU"]
+    n_fc["Latido<br/>Frecuencia cardiaca"]
+    n_tmp["Temperatura"]
+  end
+  subgraph z1["El circuito"]
+    direction TB
+    n_mc["Lee las tres señales<br/>Microcontrolador"]
+  end
+  subgraph z2["Los algoritmos"]
+    direction TB
+    n_pas["Cuenta pasos"]
+    n_sue["Calidad del sueño"]
+  end
+  subgraph z3["Uso"]
+    direction TB
+    n_inv["Un estudio sobre diabetes"]
+  end
+  n_imu --> n_mc
+  n_fc --> n_mc
+  n_tmp --> n_mc
+  n_mc --> n_pas
+  n_mc --> n_sue
+  n_pas --> n_inv
+  n_sue --> n_inv
+```
+
+- **Movimiento** (IMU): Siente la aceleración y el giro.
+- **Latido** (Frecuencia cardiaca): Latidos por minuto.
+- **Temperatura**: De la piel, a lo largo del día.
+- **Lee las tres señales** (Microcontrolador): Decide cuándo leer cada sensor. Diseñé el circuito y su forma física.
+- **Cuenta pasos**: Busca el patrón de un paso dentro del movimiento.
+- **Calidad del sueño**: Junta quietud, latido y temperatura.
+- **Un estudio sobre diabetes**: Para saber qué tan activas son las personas del estudio.
+
+**Por qué así.** Un solo aparato junta varias mediciones, así las señales son del mismo momento y se pueden comparar.
 
 </details>
 
@@ -748,13 +2160,10 @@ Donde corre todo, listo para crecer.
 - Cubrí todo el camino: carga, estadística, correlaciones, nuevas categorías y modelos de clasificación.
 - Dejé el proceso más confiable y robusto que en los servidores.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Databricks:** La plataforma en la nube donde ahora corre el análisis.
-- **PySpark:** Reparte el trabajo entre muchas máquinas.
-- **Carga y limpieza:** Deja listos los datos antes del análisis.
-- **Estadística y correlaciones:** Encuentran qué se relaciona con qué.
-- **Modelos de clasificación:** Ponen cada registro en su grupo.
+- **Reescribir y no solo mover**: El mismo código en la nube seguiría usando una sola máquina.
+- **Migrar por etapas**: En el orden del análisis: carga, una variable a la vez, todas juntas y grupos.
 
 **El resultado.** De cuatro semanas a un día.
 
@@ -764,19 +2173,45 @@ Hecho con: Databricks · PySpark
 
 ```mermaid
 flowchart LR
-  p0["El análisis corría en servidores Windows<br/>Python"]
-  p1["Se pasó a la nube<br/>Databricks"]
-  subgraph p2["Muchas máquinas a la vez"]
+  subgraph z0["Antes"]
     direction TB
-    p2n0["Preparan los datos<br/>PySpark"]
-    p2n1["Calculan estadística y correlaciones"]
-    p2n2["Corren los modelos de clasificación"]
+    n_win["Una tarea tras otra<br/>Servidores propios"]
   end
-  p3["El análisis, listo<br/>1 día"]
-  p0 --> p1 --> p2 --> p3
+  subgraph z1["Carga"]
+    direction TB
+    n_s3["Los archivos, en la nube<br/>Amazon S3"]
+  end
+  subgraph z2["En paralelo"]
+    direction TB
+    n_etl["Muchas máquinas a la vez<br/>Databricks + PySpark"]
+  end
+  subgraph z3["El análisis"]
+    direction TB
+    n_bi["Una variable a la vez<br/>Bivariado"]
+    n_mu["Todas contra todas<br/>Multivariado"]
+    n_re["Grupos útiles<br/>Recategorización"]
+  end
+  subgraph z4["Resultado"]
+    direction TB
+    n_mod["Listas para los modelos<br/>Clasificación"]
+  end
+  n_win --> n_s3
+  n_s3 --> n_etl
+  n_etl --> n_bi
+  n_bi --> n_mu
+  n_mu --> n_re
+  n_re --> n_mod
 ```
 
-**Por qué así.** Un servidor hace el trabajo en fila. Muchas máquinas se lo reparten y lo hacen a la vez.
+- **Una tarea tras otra** (Servidores propios): Cada ciclo tardaba unas cuatro semanas. Si algo fallaba, había que volver a empezar.
+- **Los archivos, en la nube** (Amazon S3): Primero se eligió qué historia hacía falta, para no mover todo.
+- **Muchas máquinas a la vez** (Databricks + PySpark): Reescribí el proceso para que el trabajo se reparta entre varias máquinas. Esto fue lo que lo hizo rápido.
+- **Una variable a la vez** (Bivariado): ¿Cuánto ayuda cada dato a predecir? Fue la etapa más larga.
+- **Todas contra todas** (Multivariado): Quita las que repiten información.
+- **Grupos útiles** (Recategorización): Junta los valores que se comportan igual.
+- **Listas para los modelos** (Clasificación): Con las variables elegidas. El ciclo completo tarda un día.
+
+**Por qué así.** Subir a la nube no acelera nada por sí solo. Lo que aceleró fue reescribir el proceso para que trabaje en paralelo.
 
 </details>
 
@@ -793,13 +2228,16 @@ flowchart LR
 - Hicimos que las predicciones corran solas cuando se actualizan las capas del lakehouse.
 - La idea: certificar la app una vez y reutilizarla con cada modelo nuevo.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Orquestador:** Decide qué corre y en qué orden.
-- **MLflow:** Guarda cada versión de cada modelo.
-- **Delta Lake:** Guarda los datos en capas. Cuando se actualizan, corren las predicciones.
-- **Ambientes separados:** Permiten probar sin tocar lo que está en uso.
-- **Databricks:** Donde viven los modelos y los datos.
+- **Mover el modelo, no volver a entrenarlo**: Lo que se probó es lo que se usa.
+- **Ajustes en lugar de código**: Agregar un modelo es declarar sus tablas y sus variables.
+- **Procesar solo lo que cambió**: Son decenas de millones de personas: no tiene sentido recalcular a todas cada vez.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Los valores vacíos escondían cambios**: La comparación no trataba dos vacíos como iguales. Se cambió la forma de comparar.
+- **Librerías que no coincidían**: Entre el entrenamiento y el uso. El registro de modelos lo avisó.
 
 **El resultado.** La meta: un modelo nuevo trabajando en 2 meses, en lugar de 6 a 9.
 
@@ -809,18 +2247,42 @@ Hecho con: Databricks · MLOps · MLflow · Delta Lake
 
 ```mermaid
 flowchart LR
-  p0["Se actualizan las capas del lakehouse<br/>Delta Lake"]
-  p1["Un orquestador se encarga<br/>Databricks"]
-  subgraph p2["Lo que hace"]
+  subgraph z0["Algo cambia"]
     direction TB
-    p2n0["Exporta los modelos entre ambientes<br/>MLflow"]
-    p2n1["Corre las predicciones"]
+    n_s3["Llegan datos nuevos<br/>S3 + Lambda"]
   end
-  p3["Un modelo nuevo trabajando antes"]
-  p0 --> p1 --> p2 --> p3
+  subgraph z1["Orquestador"]
+    direction TB
+    n_orq["Una app para todos los modelos<br/>Databricks"]
+    n_cfg["Los ajustes de cada modelo<br/>Configuración"]
+  end
+  subgraph z2["Solo lo que cambió"]
+    direction TB
+    n_fs["Variables listas para usar<br/>Feature Store"]
+    n_inf["Califica<br/>MLflow + PySpark"]
+  end
+  subgraph z3["Entrega"]
+    direction TB
+    n_del["La última calificación<br/>Delta Lake"]
+    n_api["En línea o en archivo<br/>API Gateway + DynamoDB"]
+  end
+  n_s3 --> n_orq
+  n_cfg --> n_orq
+  n_orq --> n_fs
+  n_fs --> n_inf
+  n_inf --> n_del
+  n_del --> n_api
 ```
 
-**Por qué así.** La app se certifica una vez y se reutiliza, así cada modelo nuevo no empieza de cero.
+- **Llegan datos nuevos** (S3 + Lambda): La llegada del archivo arranca todo.
+- **Una app para todos los modelos** (Databricks): Se certifica una sola vez. Un modelo nuevo es una configuración nueva.
+- **Los ajustes de cada modelo** (Configuración): Qué tablas, qué llaves, qué variables y qué correr.
+- **Variables listas para usar** (Feature Store): Compara y actualiza solo a las personas cuyos datos cambiaron.
+- **Califica** (MLflow + PySpark): El modelo viaja con su receta: para calificar basta la lista de personas.
+- **La última calificación** (Delta Lake): Una tabla con la última de cada persona.
+- **En línea o en archivo** (API Gateway + DynamoDB): El mismo resultado alimenta las dos.
+
+**Por qué así.** Lo que tardaba meses no era el modelo sino certificar cada aplicación. Con una sola app, se certifica una vez.
 
 </details>
 
@@ -836,12 +2298,16 @@ flowchart LR
 - Pusimos la configuración de la plataforma en código.
 - Usamos Jenkins y la línea de comandos de Databricks, así cada cambio se instala solo y con los mismos pasos.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Configuración en código:** Deja ver qué cambió y quién lo cambió.
-- **Jenkins:** Corre los pasos, uno tras otro.
-- **Databricks CLI:** Aplica cada cambio en la plataforma.
-- **Databricks:** La plataforma que recibe el cambio.
+- **Una rama por ambiente**: El historial dice qué hay en cada lugar.
+- **La herramienta que ya estaba aprobada**: Jenkins ya estaba auditado. Una más nueva habría tenido que empezar de cero.
+- **Revisión de otra persona**: Antes de pruebas y antes de producción.
+
+**Qué salió mal y cómo se resolvió**
+
+- **No todo fue automático**: El primer paso, de Databricks al repositorio, se hacía a mano porque no había conexión directa.
+- **No veía los modelos**: Al usuario de despliegue le faltaba permiso de lectura. Ahora se le da al registrar un modelo.
 
 **El resultado.** Cada cambio sigue el mismo camino, sin pasos a mano.
 
@@ -851,15 +2317,111 @@ Hecho con: CI/CD · Jenkins · Databricks
 
 ```mermaid
 flowchart LR
-  p0["Alguien necesita cambiar la plataforma"]
-  p1["El cambio se escribe en código"]
-  p2["Corren siempre los mismos pasos<br/>Jenkins"]
-  p3["El cambio se aplica<br/>Databricks CLI"]
-  p4["La plataforma, al día<br/>Databricks"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z0["Desarrollo"]
+    direction TB
+    n_dev["Se escribe un cambio<br/>Databricks"]
+    n_git["Se guarda en su rama<br/>Bitbucket"]
+  end
+  subgraph z1["Revisión"]
+    direction TB
+    n_pr["Otra persona aprueba<br/>Pull request"]
+  end
+  subgraph z2["Instalación"]
+    direction TB
+    n_jen["Siempre los mismos pasos<br/>Jenkins"]
+    n_mlf["Trae el modelo probado<br/>MLflow"]
+  end
+  subgraph z3["Ambientes"]
+    direction TB
+    n_uat["Pruebas<br/>UAT"]
+    n_prod["Producción<br/>PROD"]
+  end
+  n_dev --> n_git
+  n_git --> n_pr
+  n_pr --> n_jen
+  n_jen --> n_mlf
+  n_jen --> n_uat
+  n_mlf --> n_uat
+  n_uat --> n_prod
 ```
 
-**Por qué así.** Si nadie instala a mano, a nadie se le olvida un paso.
+- **Se escribe un cambio** (Databricks): Cada ambiente vive en su propia cuenta de AWS.
+- **Se guarda en su rama** (Bitbucket): Cada rama es un ambiente: el historial dice qué hay en cada lugar.
+- **Otra persona aprueba** (Pull request): Nadie instala nada a mano en pruebas ni en producción.
+- **Siempre los mismos pasos** (Jenkins): Era la herramienta oficial y ya auditada. Copia el código.
+- **Trae el modelo probado** (MLflow): No se vuelve a entrenar: lo que se probó es lo que se usa.
+- **Pruebas** (UAT): Aquí se compara con un ejemplo guardado.
+- **Producción** (PROD): Aquí solo se llega con una segunda aprobación.
+
+**Por qué así.** Jenkins mueve el código y MLflow mueve el modelo. Con los mismos pasos cada vez, instalar deja de depender de la memoria de alguien.
+
+</details>
+
+### Base de nube de bajo costo para una tienda
+
+*Un solo servidor que se vuelve a armar solo · 2026*
+
+**El reto.** La primera versión usaba Kubernetes administrado. Para un solo servidor, administrarlo costaba más que el servidor.
+
+**Qué hice**
+
+- Preparé la cuenta y la red de producción, y la base de datos compartida.
+- Puse el acceso a la base sin abrirla a internet.
+- Hice que los cambios se instalen sin llaves guardadas y se detengan si van a borrar algo delicado.
+- El equipo pasó el sitio a un Kubernetes más ligero, en un solo servidor.
+
+**4 min** para volver solo
+
+**Qué se decidió y por qué**
+
+- **Un Kubernetes ligero en un solo servidor**: A cambio, hay unos minutos de caída si falla. Para un sitio nuevo, se aceptó.
+- **Un servidor desechable**: Todo lo importante vive afuera. Si se descompone, no se repara: se crea otro.
+
+**Qué salió mal y cómo se resolvió**
+
+- **El inicio de sesión no servía sin HTTPS**: La sesión solo viaja cifrada. Tuvo que esperar al dominio con su certificado.
+- **Fotos muy pesadas**: El equipo les cambió el formato y pasaron de unos 156 a 14 MB en total.
+
+**El resultado.** Quitamos el servidor a propósito y el sitio volvió solo en unos 4 minutos. Tuvo catálogo y contenido. El carrito y los pagos no se construyeron.
+
+**Lo que aprendí.** La cuenta de costos se hace antes del primer despliegue, no después de la primera factura.
+
+Hecho con: k3s · Amazon EC2 · Amazon RDS · Terraform · GitHub Actions · AWS Secrets Manager
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Lo que entra"]
+    direction TB
+    n_web["Las visitas<br/>HTTPS"]
+    n_gh["Cada cambio<br/>GitHub Actions"]
+  end
+  subgraph z1["Un servidor pequeño"]
+    direction TB
+    n_k3s["Kubernetes ligero<br/>k3s + EC2"]
+    n_app["La aplicación<br/>Next.js + FastAPI"]
+  end
+  subgraph z2["Datos"]
+    direction TB
+    n_pg["Base compartida<br/>Amazon RDS"]
+    n_s3["Imágenes<br/>Amazon S3"]
+  end
+  n_web --> n_k3s
+  n_gh --> n_k3s
+  n_k3s --> n_app
+  n_app --> n_pg
+  n_app --> n_s3
+```
+
+- **Las visitas** (HTTPS): Catálogo, contenido y formulario de registro.
+- **Cada cambio** (GitHub Actions): Sin llaves guardadas. Si el plan borra algo delicado, se detiene y lo revisa una persona.
+- **Kubernetes ligero** (k3s + EC2): La versión administrada costaba unos 73 dólares al mes antes de correr algo. Para un solo servidor, no tenía sentido.
+- **La aplicación** (Next.js + FastAPI): El navegador solo habla con el sitio. La API no se expone.
+- **Base compartida** (Amazon RDS): Una sola base y un espacio aparte para cada aplicación, en red privada.
+- **Imágenes** (Amazon S3): Privadas: las entrega la aplicación.
+
+**Por qué así.** Con un solo servidor, lo caro era administrarlo. Hacer la cuenta antes cambió el diseño.
 
 </details>
 
@@ -881,13 +2443,17 @@ Los números de hoy, en un solo lugar, para decidir.
 - Decidí que ese lugar fuera una cuenta del propio cliente, así la solución es suya aunque cambie de proveedor.
 - Lo ensayamos primero en un ambiente de prueba, con todo y permisos y costos.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **AWS Cost and Usage Report:** El detalle de lo que gasta cada servicio, recurso por recurso.
-- **Amazon S3:** Reúne los reportes de todas las cuentas.
-- **AWS Glue:** Ordena los reportes en tablas.
-- **Amazon Athena:** Permite preguntar por el gasto con SQL.
-- **Amazon QuickSight:** Lo muestra con los Cloud Intelligence Dashboards.
+- **Los tableros oficiales de AWS**: Los mantiene AWS. El esfuerzo se va en entender el gasto, no en dibujar gráficas.
+- **Ensayar en una cuenta propia**: Los errores de permisos salieron en casa y no en la cuenta del cliente.
+- **No prometer tiempo real**: AWS tarda cerca de un día en asentar el gasto. Prometer más habría sido falso.
+
+**Qué salió mal y cómo se resolvió**
+
+- **No había historia**: El detalle empieza el día en que se activa. Para lo anterior hay otra fuente, con menos detalle.
+- **El tablero costaba más que lo que vigilaba**: En la cuenta de pruebas, al acabar el periodo gratis. Se apagó, y de ahí salió el correo diario.
+- **El despliegue se atoraba**: Faltaba un permiso para una ruta. Se agregó, sin dar acceso de administrador.
 
 **El resultado.** La solución funcionó en un ambiente de prueba. La meta: ver el gasto en menos de 24 horas.
 
@@ -899,15 +2465,42 @@ Hecho con: FinOps · AWS Glue · Amazon Athena · Amazon QuickSight
 
 ```mermaid
 flowchart LR
-  p0["Lo que gasta cada cuenta<br/>Reporte de costos de AWS"]
-  p1["Todo llega a una cuenta del cliente<br/>Amazon S3"]
-  p2["Se ordena en tablas<br/>AWS Glue"]
-  p3["Se puede consultar<br/>Amazon Athena"]
-  p4["Tableros para decidir<br/>Amazon QuickSight"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z0["Las cuentas"]
+    direction TB
+    n_cta["Varias cuentas de AWS"]
+  end
+  subgraph z1["El detalle"]
+    direction TB
+    n_cur["Cada cargo, cada día<br/>AWS Data Exports"]
+    n_s3["En un solo lugar<br/>Amazon S3"]
+  end
+  subgraph z2["Orden"]
+    direction TB
+    n_glue["Reconoce las tablas<br/>AWS Glue"]
+    n_ath["Las preguntas, en SQL<br/>Amazon Athena"]
+  end
+  subgraph z3["Para decidir"]
+    direction TB
+    n_cudos["El equipo técnico<br/>QuickSight"]
+    n_dir["La dirección<br/>Cinco preguntas"]
+  end
+  n_cta --> n_cur
+  n_cur --> n_s3
+  n_s3 --> n_glue
+  n_glue --> n_ath
+  n_ath --> n_cudos
+  n_ath --> n_dir
 ```
 
-**Por qué así.** La meta era ver el gasto en menos de un día, cuando todavía se puede hacer algo.
+- **Varias cuentas de AWS**: Cada una gasta por su lado y nadie ve el total hasta fin de mes.
+- **Cada cargo, cada día** (AWS Data Exports): El detalle oficial de la factura: qué recurso, cuánto y con qué descuento.
+- **En un solo lugar** (Amazon S3): Solo el servicio de exportación y esas cuentas pueden escribir ahí.
+- **Reconoce las tablas** (AWS Glue): Una vez al día reconoce lo nuevo.
+- **Las preguntas, en SQL** (Amazon Athena): Vistas del marco oficial de AWS, en lugar de inventarlas.
+- **El equipo técnico** (QuickSight): Qué recurso subió y por qué.
+- **La dirección** (Cinco preguntas): Gasto del mes, ahorro, antes y después de impuestos, uso real y servicios principales.
+
+**Por qué así.** Primero ensayamos en una cuenta propia. Ahí salieron los errores de permisos, y no en la del cliente.
 
 </details>
 
@@ -924,12 +2517,17 @@ flowchart LR
 - Ordenamos los datos en tres capas: crudos, limpios y listos para analizar.
 - Conservamos los tableros que el equipo ya usaba.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Amazon S3:** Guarda las tres capas de datos.
-- **AWS Glue:** Carga y limpia los datos de forma automática.
-- **Amazon Athena:** Consulta los datos sin montar un servidor.
-- **Metabase:** Los tableros que el equipo ya conocía.
+- **Una herramienta por fuente**: Una función pequeña para la app, una copia de cambios para la base y un conector para el CRM.
+- **Pagar por consulta**: No hay un clúster que mantener prendido.
+- **Separar a quien crea de quien instala**: Los permisos altos se usan una sola vez. Después, cada cambio entra con permisos acotados.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Columnas con nombres en clave**: Y cambiaban. Se hizo una utilidad que lee la estructura y les regresa su nombre legible.
+- **Fallaba aun con los permisos correctos**: Faltaba el permiso en la segunda capa, la de los datos. No basta con tener uno.
+- **Horarios corridos**: Por la zona horaria del programador. Ahora está escrita.
 
 **El resultado.** Una sola versión de la verdad, que se carga sola.
 
@@ -939,25 +2537,57 @@ Hecho con: Amazon S3 · AWS Glue · Athena · Metabase
 
 ```mermaid
 flowchart LR
-  subgraph p0["Tres sistemas"]
+  subgraph z0["Tres sistemas"]
     direction TB
-    p0n0["La app"]
-    p0n1["Su base de datos"]
-    p0n2["El CRM"]
+    n_app["La app de ventas<br/>App sin código"]
+    n_db["Su base de datos<br/>MySQL"]
+    n_crm["Atención a clientes<br/>CRM"]
   end
-  p1["Se cargan solos<br/>AWS Glue"]
-  subgraph p2["Tres capas"]
+  subgraph z1["Cada uno a su manera"]
     direction TB
-    p2n0["Crudo"]
-    p2n1["Limpio"]
-    p2n2["Listo"]
+    n_lam["Pide página por página<br/>AWS Lambda"]
+    n_dms["Copia lo que cambió<br/>AWS DMS"]
+    n_flow["Conector listo<br/>Amazon AppFlow"]
   end
-  p3["Un solo lugar para consultar<br/>Athena"]
-  p4["Los tableros que ya usaban<br/>Metabase"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z2["Limpiar y unir"]
+    direction TB
+    n_bro["Tal como llegó<br/>Amazon S3"]
+    n_sil["Sin duplicados<br/>AWS Glue + Iceberg"]
+  end
+  subgraph z3["Una sola verdad"]
+    direction TB
+    n_gol["Un modelo de ventas<br/>Iceberg"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_ath["Consultas<br/>Amazon Athena"]
+    n_meta["Los tableros que ya conocían<br/>Metabase"]
+  end
+  n_app --> n_lam
+  n_db --> n_dms
+  n_crm --> n_flow
+  n_lam --> n_bro
+  n_dms --> n_bro
+  n_flow --> n_bro
+  n_bro --> n_sil
+  n_sil --> n_gol
+  n_gol --> n_ath
+  n_ath --> n_meta
 ```
 
-**Por qué así.** El equipo se quedó con sus tableros. Lo que cambió fue lo de abajo: una sola versión de la verdad.
+- **La app de ventas** (App sin código): Sus columnas traían nombres en clave que cambiaban. Un diccionario los regresa a nombres legibles.
+- **Su base de datos** (MySQL): Donde viven pedidos y productos.
+- **Atención a clientes** (CRM): Contactos, empresas y negocios.
+- **Pide página por página** (AWS Lambda): Dos veces al día. Controla cuántas peticiones van a la vez, reintenta y avisa por correo.
+- **Copia lo que cambió** (AWS DMS): Primero todo, y después solo los cambios.
+- **Conector listo** (Amazon AppFlow): Una vez al día, lo que cambió en las últimas 24 horas.
+- **Tal como llegó** (Amazon S3): Se guarda el original, para poder procesarlo de nuevo.
+- **Sin duplicados** (AWS Glue + Iceberg): Iceberg permite actualizar una fila y agregar columnas sin empezar de cero.
+- **Un modelo de ventas** (Iceberg): Las tres fuentes cuentan lo mismo.
+- **Consultas** (Amazon Athena): Se paga por consulta. No hay servidor que cuidar.
+- **Los tableros que ya conocían** (Metabase): El equipo no tuvo que aprender otra herramienta.
+
+**Por qué así.** Una herramienta por fuente en lugar de una para todo: cada sistema entrega sus datos de forma distinta.
 
 </details>
 
@@ -978,15 +2608,17 @@ flowchart LR
 
 **21,000+** productos listos para consultar · **~15,000** registros sanitarios oficiales cruzados
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Amazon S3:** Guarda los archivos originales y todas las capas.
-- **Registro sanitario oficial:** Fuente pública para saber qué es cada medicamento.
-- **dbt:** Transforma los datos capa por capa y corre las pruebas.
-- **Amazon Athena:** Hace las consultas sin un servidor siempre encendido.
-- **Apache Iceberg:** Formato de tabla que guarda las versiones anteriores.
-- **AWS Glue Data Catalog:** Dice qué tablas hay y qué contiene cada una.
-- **Terraform:** La infraestructura, escrita en código.
+- **Exportar un respaldo en lugar de conectarse**: No se abrió red ni se usó contraseña. Y deja una copia.
+- **Pagar por consulta, no por un clúster**: Estimamos los datos de los próximos años y eran medianos: no justificaban algo siempre prendido.
+- **Solo el catálogo al inicio**: Ventas, clientes y recetas traen obligaciones legales. Lo que nadie necesita todavía no se copia.
+
+**Qué salió mal y cómo se resolvió**
+
+- **La exportación fallaba y todo parecía bien**: Se agregó una comprobación: si no termina completa, el despliegue falla.
+- **El registro se contradecía**: Una misma sustancia salía con receta y sin receta. Gana la mayoría y, si hay empate, se pide receta.
+- **La misma marca, escrita de varias formas**: Se usa la forma más registrada.
 
 **El resultado.** Quedaron más de 21,000 productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
 
@@ -996,24 +2628,123 @@ Hecho con: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Te
 
 ```mermaid
 flowchart LR
-  subgraph p0["Dos fuentes"]
+  subgraph z0["Fuentes"]
     direction TB
-    p0n0["Los productos de la farmacia"]
-    p0n1["El registro sanitario oficial"]
+    n_erp["Copia del sistema de operación<br/>RDS Snapshot Export"]
+    n_reg["Registro sanitario oficial<br/>Archivo público"]
+    n_suc["Sucursales<br/>Amazon Location"]
   end
-  p1["El original, sin tocar<br/>Amazon S3"]
-  subgraph p2["Tres capas"]
+  subgraph z1["Tal como llegó"]
     direction TB
-    p2n0["Crudo"]
-    p2n1["Limpio y cruzado"]
-    p2n2["Listo"]
+    n_land["Cada lote, sin tocar<br/>Amazon S3"]
   end
-  p3["Pruebas antes de publicar<br/>dbt · Athena"]
-  p4["El catálogo que consulta el agente<br/>WhatsApp"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z2["Limpieza"]
+    direction TB
+    n_bro["Bronze: con su historia<br/>Iceberg + Athena"]
+    n_sil["Silver: producto limpio<br/>dbt"]
+  end
+  subgraph z3["Entrega"]
+    direction TB
+    n_gol["Gold: solo lo que se sirve<br/>Iceberg"]
+    n_pub["Publica sin sustos<br/>Python"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_ag["El agente de IA<br/>WhatsApp"]
+    n_ana["Los analistas<br/>Amazon Athena"]
+  end
+  n_erp --> n_land
+  n_reg --> n_land
+  n_suc --> n_land
+  n_land --> n_bro
+  n_bro --> n_sil
+  n_sil --> n_gol
+  n_gol --> n_pub
+  n_pub --> n_ag
+  n_gol --> n_ana
 ```
 
-**Por qué así.** El agente lee una copia ya revisada de los productos, y solo cuando está completa. El sistema de la farmacia no se toca.
+- **Copia del sistema de operación** (RDS Snapshot Export): Se exporta desde un respaldo: sin tocar la base viva y sin usar su contraseña.
+- **Registro sanitario oficial** (Archivo público): Dice qué contiene cada medicina y si pide receta.
+- **Sucursales** (Amazon Location): Cada dirección se vuelve coordenadas para encontrar la más cercana.
+- **Cada lote, sin tocar** (Amazon S3): Con su origen, fecha y huella. Todo se puede volver a procesar.
+- **Bronze: con su historia** (Iceberg + Athena): Todos los lotes, y de dónde salió cada fila.
+- **Silver: producto limpio** (dbt): Sustancia, marca y receta. Cuando dos fuentes no coinciden, gana la opción más segura.
+- **Gold: solo lo que se sirve** (Iceberg): Productos activos, sin precios ni existencias: lo que no hace falta no viaja.
+- **Publica sin sustos** (Python): Sube el lote nuevo y solo al final cambia el puntero. Si algo falla, se queda el anterior.
+- **El agente de IA** (WhatsApp): Comprueba la huella y se actualiza solo en menos de una hora.
+- **Los analistas** (Amazon Athena): Con un tope de cuánto puede leer cada consulta.
+
+**Por qué así.** Empezamos por el dato que alguien necesitaba ya. El catálogo sirvió desde el primer día, y las respuestas sin respaldo del agente bajaron de cerca de 20 % a 11 %.
+
+</details>
+
+### Data warehouse de ventas
+
+*De Excel a mano a un reporte ya hecho · DataKnow*
+
+**El reto.** Con las reglas en el Excel de cada quien, dos personas podían dar dos números distintos. Y armar cada reporte se llevaba buena parte del día.
+
+**Qué hice**
+
+- Hice el mapeo y la migración de los datos.
+- Escribí las reglas en SQL, dentro del almacén.
+- Junté cientos de tablas en unas pocas, para agrupar clientes y vendedores.
+- Conecté el almacén con Power BI.
+
+**Qué se decidió y por qué**
+
+- **Las reglas, dentro del almacén**: Y no en el reporte. Así, cualquier herramienta ve el mismo número.
+- **Revisar antes de cargar**: Un archivo malo no entra.
+- **Pocas tablas anchas**: Cientos de tablas son difíciles de usar para quien solo quiere contestar una pregunta.
+
+**El resultado.** Los reportes dejaron de hacerse a mano y todos ven el mismo número.
+
+Hecho con: Amazon Redshift · AWS Step Functions · AWS Lambda · Amazon SQS · Amazon S3 · SQL · Power BI
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Origen"]
+    direction TB
+    n_crm["Los datos de ventas<br/>Salesforce"]
+  end
+  subgraph z1["Entrada"]
+    direction TB
+    n_s3["Llegan los archivos<br/>Amazon S3"]
+    n_val["Se revisan antes de cargar<br/>AWS Lambda"]
+  end
+  subgraph z2["Proceso"]
+    direction TB
+    n_cola["Esperan su turno<br/>Amazon SQS"]
+    n_step["Un paso tras otro<br/>Step Functions"]
+  end
+  subgraph z3["Almacén"]
+    direction TB
+    n_rs["Cientos de tablas, en unas pocas<br/>Amazon Redshift"]
+  end
+  subgraph z4["Uso"]
+    direction TB
+    n_bi["El reporte ya está hecho<br/>Power BI"]
+  end
+  n_crm --> n_s3
+  n_s3 --> n_val
+  n_val --> n_cola
+  n_cola --> n_step
+  n_step --> n_rs
+  n_rs --> n_bi
+```
+
+- **Los datos de ventas** (Salesforce): Cada analista bajaba archivos y los transformaba a mano en Excel.
+- **Llegan los archivos** (Amazon S3): En un solo lugar y con su historia.
+- **Se revisan antes de cargar** (AWS Lambda): Un archivo malo no entra, y avisa.
+- **Esperan su turno** (Amazon SQS): La fila guarda qué falta procesar.
+- **Un paso tras otro** (Step Functions): Si uno falla, el siguiente no arranca.
+- **Cientos de tablas, en unas pocas** (Amazon Redshift): Las reglas viven aquí, en procedimientos almacenados, y no en el Excel de cada quien.
+- **El reporte ya está hecho** (Power BI): Recibe los datos ya listos.
+
+**Por qué así.** Con las reglas en un solo lugar, dos personas que preguntan lo mismo reciben el mismo número.
 
 </details>
 
@@ -1023,27 +2754,29 @@ Que cada quien vea solo lo que le toca, y que quede registro.
 
 ### API de scoring con datos cifrados
 
-*Datos de crédito cifrados desde que llegan · DataKnow*
+*La calificación está lista antes de que alguien la pida · DataKnow*
 
 **El reto.** Los datos de crédito son delicados: hay que usarlos para calcular una calificación sin dejarlos expuestos.
 
 **Qué hice**
 
-- Ayudé a construir los servicios que reciben los datos, calculan la calificación y la entregan.
-- Recibimos los datos comprimidos y cifrados, así nadie puede leerlos sin la llave.
-- Unimos la preparación de los datos y el modelo en el mismo flujo.
-- Entregamos cada calificación por una API REST, una puerta que solo se abre con permiso.
+- Ayudé a construir el servicio que entrega las calificaciones, junto con el equipo.
+- Calculamos las calificaciones antes, en Databricks, y las dejamos listas para consultar.
+- Guardamos los datos cifrados.
+- Entregamos cada calificación por una API REST privada, solo para sistemas dentro de la red.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **Amazon S3:** Recibe los archivos.
-- **AWS KMS:** Guarda las llaves que cifran los datos.
-- **AWS Glue + Databricks:** Preparan los datos para el modelo.
-- **AWS Lambda:** Corre cada paso, sin servidores que cuidar.
-- **Amazon DynamoDB:** Guarda lo que se tiene que consultar rápido.
-- **Amazon API Gateway:** La puerta por la que cada cliente recibe la suya.
+- **Calcular antes, no al preguntar**: Los datos base no cambian cada minuto. Así, contestar es solo una lectura rápida.
+- **Una API privada**: Solo la usan sistemas dentro de la red.
+- **Decir por qué no hay calificación**: Si a alguien no se le puede calificar, la respuesta dice la razón en lugar de regresar vacía.
 
-**El resultado.** Cada cliente recibe su calificación, y los datos llegan y se guardan cifrados.
+**Qué salió mal y cómo se resolvió**
+
+- **Llegar a los sistemas de la empresa desde la nube**: Tomó semanas de reglas de red en cada ambiente. Es lo que más se subestima.
+- **Cobrar lo que no toca**: Una revisión automática podía generar un cobro. Ahora solo se factura si quien pregunta está dado de alta.
+
+**El resultado.** Cada cliente recibe la calificación de quien consulta, y los datos se guardan cifrados.
 
 Hecho con: AWS KMS · AWS Lambda · Amazon API Gateway · REST APIs
 
@@ -1051,15 +2784,45 @@ Hecho con: AWS KMS · AWS Lambda · Amazon API Gateway · REST APIs
 
 ```mermaid
 flowchart LR
-  p0["Los datos llegan comprimidos y cifrados<br/>S3 + KMS"]
-  p1["Se preparan<br/>AWS Glue"]
-  p2["Se calcula la calificación<br/>AWS Lambda"]
-  p3["Una sola puerta, solo con permiso<br/>API Gateway"]
-  p4["Cada cliente recibe la suya"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z0["Antes de que pregunten"]
+    direction TB
+    n_s3["Llegan datos nuevos<br/>Amazon S3"]
+    n_dbx["Calcula la calificación<br/>Databricks"]
+  end
+  subgraph z1["Listo para consultar"]
+    direction TB
+    n_glue["Lo ordena por persona<br/>AWS Glue"]
+    n_ddb["La encuentra al instante<br/>DynamoDB"]
+  end
+  subgraph z2["El servicio"]
+    direction TB
+    n_lam["Busca y contesta<br/>AWS Lambda"]
+    n_gw["API privada<br/>API Gateway"]
+  end
+  subgraph z3["Quién la usa"]
+    direction TB
+    n_ins["Las instituciones"]
+    n_fac["El cobro, aparte<br/>Asíncrono"]
+  end
+  n_s3 --> n_dbx
+  n_dbx --> n_glue
+  n_glue --> n_ddb
+  n_ddb --> n_lam
+  n_lam --> n_gw
+  n_gw --> n_ins
+  n_lam --> n_fac
 ```
 
-**Por qué así.** Los datos de crédito son delicados, por eso llegan y se guardan cifrados.
+- **Llegan datos nuevos** (Amazon S3): El propio archivo arranca el proceso.
+- **Calcula la calificación** (Databricks): Para todos, por adelantado. Los datos base no cambian cada minuto.
+- **Lo ordena por persona** (AWS Glue): Arma las llaves con las que se busca.
+- **La encuentra al instante** (DynamoDB): Siempre se busca por documento. La misma tabla sirve para más países y más calificaciones.
+- **Busca y contesta** (AWS Lambda): Da la calificación, o la razón de que no haya.
+- **API privada** (API Gateway): Solo se llega desde dentro de la red.
+- **Las instituciones**: Una persona a la vez o un archivo con muchas.
+- **El cobro, aparte** (Asíncrono): Si el cobro tarda, la respuesta no se atora.
+
+**Por qué así.** La calificación se calcula antes y la API solo la busca: es más rápido y más barato. Si el cálculo falla, la API sigue contestando con la última.
 
 </details>
 
@@ -1077,13 +2840,17 @@ flowchart LR
 - Construí la base de las cuentas de prueba, donde los recursos nuevos de los servicios principales reciben en segundos una etiqueta con quién los creó.
 - Protegí las cuentas contra el borrado, porque un cambio que parecía inofensivo pudo reemplazar una completa.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **AWS Organizations:** Agrupa las cuentas y las mantiene separadas entre sí.
-- **Terraform:** Escribe cada ajuste como código que se puede revisar.
-- **Roles temporales:** Dan acceso solo a las personas de la lista, y se vence.
-- **Amazon EventBridge + AWS Lambda:** Detectan cada recurso nuevo y lo etiquetan.
-- **Cola y alarmas:** Si falla la etiqueta, el caso se guarda y sale un aviso.
+- **Llaves temporales para instalar**: GitHub pide acceso para cada cambio. No hay una llave guardada que se puedan robar.
+- **Un túnel en lugar de una puerta abierta**: Empezamos con una base limitada por dirección y la cambiamos: mismo costo, sin exponerla.
+- **Etiquetar después de crear, no bloquear**: No frena a nadie, y se sabe quién creó cada cosa.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Un cambio que habría reemplazado una cuenta**: Cambiar su correo en el código significaba crearla de nuevo. La protección contra el borrado lo frenó.
+- **Cuentas nuevas con servicios apagados**: Algunos tardan días en activarse. Quedó una guía con qué revisar.
+- **La función de etiquetas se disparaba sola**: Etiquetaba, eso generaba un evento y volvía a empezar. Lo resolvió un filtro por identidad.
 
 **El resultado.** Ningún cambio se aplica sin revisión, y en las cuentas de prueba se sabe quién creó cada recurso. El sistema de etiquetas cuesta menos de un dólar al mes.
 
@@ -1095,20 +2862,49 @@ Hecho con: AWS Organizations · Terraform · Amazon EventBridge · AWS Lambda
 
 ```mermaid
 flowchart LR
-  p0["Cada ajuste, escrito en código<br/>Terraform"]
-  p1["Una organización, cuentas separadas<br/>AWS Organizations"]
-  subgraph p2["Cómo nace cada cuenta"]
+  subgraph z0["Quién entra"]
     direction TB
-    p2n0["Usuario raíz sin credenciales"]
-    p2n1["Accesos que se vencen"]
-    p2n2["Protegida contra el borrado"]
+    n_per["Personas<br/>Rol por tiempo limitado"]
+    n_git["Despliegue automático<br/>GitHub Actions + OIDC"]
   end
-  p3["En las de prueba, cada recurso nuevo recibe su etiqueta<br/>EventBridge + Lambda"]
-  p4["Si algo falla, sale un aviso"]
-  p0 --> p1 --> p2 --> p3 --> p4
+  subgraph z1["Gestión"]
+    direction TB
+    n_ges["Una cuenta central<br/>AWS Organizations"]
+  end
+  subgraph z2["Cuentas separadas"]
+    direction TB
+    n_dev["Desarrollo"]
+    n_prod["Producción"]
+    n_sand["Pruebas"]
+  end
+  subgraph z3["Base de cada cuenta"]
+    direction TB
+    n_red["Su propia red<br/>VPC"]
+    n_tun["Acceso sin puertas abiertas<br/>Session Manager"]
+    n_tag["Etiqueta de quién lo creó<br/>EventBridge + Lambda"]
+  end
+  n_per --> n_ges
+  n_git --> n_ges
+  n_ges --> n_dev
+  n_ges --> n_prod
+  n_ges --> n_sand
+  n_dev --> n_red
+  n_prod --> n_red
+  n_prod --> n_tun
+  n_sand --> n_tag
 ```
 
-**Por qué así.** La etiqueta se pone cuando nace el recurso. Buscar a su dueño meses después es más lento y más caro.
+- **Personas** (Rol por tiempo limitado): Cada persona entra con su nombre. El acceso se vence solo.
+- **Despliegue automático** (GitHub Actions + OIDC): Sin llaves guardadas. Cada rol acepta un solo repositorio y una sola rama.
+- **Una cuenta central** (AWS Organizations): Abre, agrupa y cierra a las demás, y recibe una sola factura.
+- **Desarrollo**: Un error aquí no llega a lo que usa la gente.
+- **Producción**: Lo que usa la gente. Borrar algo importante pide a una persona.
+- **Pruebas**: Para experimentar, con aviso de costo.
+- **Su propia red** (VPC): Con rangos que no chocan y la base de datos sin entrada desde internet.
+- **Acceso sin puertas abiertas** (Session Manager): Para llegar a la base se abre un túnel temporal. No hay puertos ni llaves SSH.
+- **Etiqueta de quién lo creó** (EventBridge + Lambda): Cada recurso nuevo queda etiquetado en menos de un minuto. Así ningún gasto se queda sin dueño.
+
+**Por qué así.** Con cuentas separadas, un error o un gasto no se contagia. Y como todo es código, abrir y cerrar una se puede repetir: ya hice el ciclo completo.
 
 </details>
 
@@ -1122,20 +2918,23 @@ flowchart LR
 
 - Lideré el proyecto.
 - Hicimos un catálogo de cada tabla.
-- Agregamos un aviso automático cuando cambia la estructura de los datos.
+- Describimos cada día la estructura de cada tabla, así un cambio se puede ver.
 - Escribimos reglas de calidad que corren solas y dejan un registro que se puede auditar.
-- Separamos cargar, revisar y usar los datos, así un problema se detiene antes de llegar al negocio.
+- Hicimos que observe sin detener nada: primero se aprende qué reglas sirven.
 - Diseñé la siguiente fase, para que los equipos de negocio encontraran los datos por su cuenta.
 
-**Componentes**
+**Qué se decidió y por qué**
 
-- **AWS Glue Data Catalog:** Dice qué tablas hay y qué tiene cada una.
-- **AWS Glue Data Quality:** Corre las reglas de calidad en cada carga.
-- **Detector de cambios:** Avisa cuando una tabla llega con otra forma.
-- **Registro para auditoría:** Guarda qué se revisó y qué salió.
-- **Pulumi:** Deja la infraestructura en código, para volver a armarla igual.
+- **Observar sin detener**: Primero se aprende qué reglas sirven. Detener una carga viene después.
+- **Reglas con historia**: Viven en archivos con versiones, así se sabe quién cambió qué.
+- **Una lista escrita de tablas críticas**: Cuáles importan lo decide el negocio, no el sistema.
 
-**El resultado.** Los datos se revisan solos y cada revisión deja un registro que se puede auditar.
+**Qué salió mal y cómo se resolvió**
+
+- **El servicio pide un juego de reglas por tabla**: Escribimos reglas generales que se expanden solas al instalar.
+- **El orden importa**: Una regla no se puede crear si su tabla aún no está en el catálogo. Se fijó la secuencia: catálogo, reglas, evaluación.
+
+**El resultado.** Funcionó en un ambiente de prueba: los datos se revisan solos y cada revisión deja un registro que se puede auditar. Los avisos automáticos quedaron para la siguiente fase.
 
 **Lo que aprendí.** Los datos buenos no bastan si el negocio no los encuentra.
 
@@ -1145,18 +2944,186 @@ Hecho con: AWS Glue · Data Quality · Pulumi
 
 ```mermaid
 flowchart LR
-  p0["Llegan los datos de préstamos<br/>AWS Glue"]
-  subgraph p1["Tres revisiones"]
+  subgraph z0["El lago que ya existía"]
     direction TB
-    p1n0["Un catálogo de cada tabla"]
-    p1n1["Cambios de estructura"]
-    p1n2["Reglas de calidad"]
+    n_s3["Los datos de préstamos<br/>Amazon S3"]
   end
-  p2["Un registro que se puede auditar"]
-  p3["Datos listos para usar"]
-  p0 --> p1 --> p2 --> p3
+  subgraph z1["Catálogo"]
+    direction TB
+    n_craw["Mira cada tabla<br/>Glue Crawler"]
+    n_cat["Qué hay y qué forma tiene<br/>Glue Data Catalog"]
+  end
+  subgraph z2["Calidad"]
+    direction TB
+    n_reg["Las reglas, como código<br/>JSON"]
+    n_eva["Las aplica a cada tabla<br/>Glue Data Quality"]
+  end
+  subgraph z3["Registro"]
+    direction TB
+    n_log["Qué se revisó y qué salió<br/>CloudWatch"]
+  end
+  n_s3 --> n_craw
+  n_craw --> n_cat
+  n_cat --> n_eva
+  n_reg --> n_eva
+  n_eva --> n_log
 ```
 
-**Por qué así.** Cargar, revisar y usar los datos son pasos separados, así un problema se detiene antes de llegar al negocio.
+- **Los datos de préstamos** (Amazon S3): Ya llegaban cada día. No se mueven ni se copian: se revisan donde están.
+- **Mira cada tabla** (Glue Crawler): Uno por tabla. Si uno falla, los demás siguen.
+- **Qué hay y qué forma tiene** (Glue Data Catalog): Si cambia una columna, aquí se ve. Nunca borra lo que ya estaba descrito.
+- **Las reglas, como código** (JSON): Con versiones y revisión. Una regla se reutiliza en muchas tablas.
+- **Las aplica a cada tabla** (Glue Data Quality): A una lista explícita de tablas críticas. El sistema no adivina cuáles importan.
+- **Qué se revisó y qué salió** (CloudWatch): Tabla, reglas, resultado y error de cada corrida.
+
+**Por qué así.** Primero observa, sin detener nada. Una regla nueva puede estar mal, y parar la operación por ella costaría más que el error que busca.
+
+</details>
+
+### Agentes para una empresa de ciberseguridad
+
+*Muchos clientes, sin mezclar sus datos · 2025*
+
+**El reto.** La misma alerta se explica de una forma a la dirección y de otra a un técnico, y ningún cliente puede ver algo de otro.
+
+**Qué hice**
+
+- Lideré el proyecto: arquitectura y acompañamiento al equipo del cliente.
+- Separamos el trabajo entre especialistas: alertas, puntaje y cumplimiento.
+- Pusimos los permisos y el tono como ajustes, fuera del prompt.
+- Dejamos módulos de infraestructura reutilizables, para que siguieran por su cuenta.
+
+**Qué se decidió y por qué**
+
+- **Especialistas en lugar de uno que hace todo**: Cada uno se prueba y se mejora por separado.
+- **Permisos y tono, fuera del prompt**: Se cambian sin tocar al agente.
+
+**El resultado.** El diseño, la demostración y el manual se entregaron y se aceptaron. La demostración usó datos de ejemplo: no es un sistema en producción.
+
+**Lo que aprendí.** Qué datos se pueden ver se decide antes de la IA, nunca lo decide la IA.
+
+Hecho con: Strands Agents · Amazon Bedrock AgentCore · Terraform · AWS Lambda
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Quién pregunta"]
+    direction TB
+    n_emp["Cada empresa cliente"]
+  end
+  subgraph z1["Antes de la IA"]
+    direction TB
+    n_pol["De qué empresa es<br/>AWS Lambda"]
+    n_ton["Cómo hablarle<br/>Idioma y nivel"]
+  end
+  subgraph z2["Un especialista"]
+    direction TB
+    n_ale["Alertas<br/>Strands"]
+    n_pun["Puntaje<br/>Strands"]
+    n_cum["Cumplimiento<br/>Strands"]
+  end
+  subgraph z3["Lo que consulta"]
+    direction TB
+    n_dat["Solo los datos de esa empresa<br/>Separados por cliente"]
+    n_doc["Las guías<br/>RAG"]
+  end
+  n_emp --> n_pol
+  n_pol --> n_ton
+  n_ton --> n_ale
+  n_ton --> n_pun
+  n_ton --> n_cum
+  n_ale --> n_dat
+  n_pun --> n_dat
+  n_cum --> n_doc
+```
+
+- **Cada empresa cliente**: Pregunta por sus alertas, su puntaje o su cumplimiento.
+- **De qué empresa es** (AWS Lambda): Se decide aquí, en código. El modelo no elige qué datos abre.
+- **Cómo hablarle** (Idioma y nivel): Dirección y técnicos necesitan respuestas distintas. Es un ajuste, no un texto en el prompt.
+- **Alertas** (Strands): Explica qué pasó y qué tan grave es.
+- **Puntaje** (Strands): Explica por qué subió o bajó.
+- **Cumplimiento** (Strands): Explica qué falta.
+- **Solo los datos de esa empresa** (Separados por cliente): Llegan ya filtrados.
+- **Las guías** (RAG): Para explicar con la fuente correcta.
+
+**Por qué así.** Con muchos clientes en el mismo sistema, el error grave es mezclarlos. Por eso la identidad se resuelve antes de la IA.
+
+</details>
+
+### Agente de quejas para una fintech regulada
+
+*Un diseño: la seguridad fue primero · 2026 · Diseño, no construido*
+
+**El reto.** Llegaban mezcladas las quejas de personas y de empresas, con reglas distintas. Un chatbot sin controles no era opción.
+
+**Qué hice**
+
+- Diseñé la arquitectura, la seguridad, el plan y la propuesta.
+- Quité los datos personales antes del modelo: lo que no entra no se filtra.
+- Calculé la confianza en código, para que el modelo no decida si se cree a sí mismo.
+- Agregué un interruptor que manda todo a personas si algo sale mal, y un tope de gasto.
+
+**Qué se decidió y por qué**
+
+- **Un agente con cuatro herramientas**: El flujo es corto. Varios agentes habrían sido más difíciles de auditar.
+- **Más exigencia con empresas**: Ahí un error cuesta más, así que pasa antes a una persona.
+- **Partes que se pueden quitar**: El cliente ajusta el alcance sin romper la base.
+
+**El resultado.** Llegó hasta propuesta, con análisis de amenazas y manual de incidentes. No hay resultados, porque no se construyó.
+
+**Lo que aprendí.** En un sector regulado, la seguridad se diseña primero y con el equipo de seguridad del cliente en la mesa.
+
+Hecho con: Amazon Bedrock AgentCore · Bedrock Guardrails · Amazon Comprehend · MCP · Terraform
+
+<details><summary>Cómo está construido</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Entrada segura"]
+    direction TB
+    n_mesa["Un ticket nuevo<br/>Mesa de ayuda"]
+    n_waf["Revisa quién llama<br/>WAF + API Gateway"]
+  end
+  subgraph z1["Antes de la IA"]
+    direction TB
+    n_pii["Tapa los datos personales<br/>Amazon Comprehend"]
+    n_cola["Fila<br/>Amazon SQS"]
+  end
+  subgraph z2["Agente"]
+    direction TB
+    n_ag["Clasifica y responde<br/>Strands + AgentCore"]
+    n_kb["Busca en lo oficial<br/>Bedrock Knowledge Base"]
+  end
+  subgraph z3["¿Qué tan seguro está?"]
+    direction TB
+    n_conf["Lo decide el código<br/>Confianza en código"]
+  end
+  subgraph z4["Dos salidas"]
+    direction TB
+    n_resp["Responde<br/>Guardrails"]
+    n_per["Lo pasa a una persona"]
+  end
+  n_mesa --> n_waf
+  n_waf --> n_pii
+  n_pii --> n_cola
+  n_cola --> n_ag
+  n_ag --> n_kb
+  n_ag --> n_conf
+  n_conf --> n_resp
+  n_conf --> n_per
+```
+
+- **Un ticket nuevo** (Mesa de ayuda): Quejas y solicitudes de personas y de empresas, todas mezcladas.
+- **Revisa quién llama** (WAF + API Gateway): Comprueba la firma y rechaza los mensajes viejos.
+- **Tapa los datos personales** (Amazon Comprehend): Tarjeta, identificación y teléfono se cambian por una marca. Lo que no entra no se filtra.
+- **Fila** (Amazon SQS): Si algo falla, el ticket no se pierde.
+- **Clasifica y responde** (Strands + AgentCore): Cuatro herramientas: clasificar, buscar, responder y escalar.
+- **Busca en lo oficial** (Bedrock Knowledge Base): Con un filtro, para que a una persona no le toque una regla de empresas.
+- **Lo decide el código** (Confianza en código): El modelo no decide si se cree a sí mismo. Con empresas, la vara es más alta.
+- **Responde** (Guardrails): La respuesta se revisa una vez más antes de salir.
+- **Lo pasa a una persona**: Con un resumen, para que no empiece de cero.
+
+**Por qué así.** En una empresa regulada, la seguridad se diseña primero y con el equipo de seguridad en la mesa.
 
 </details>

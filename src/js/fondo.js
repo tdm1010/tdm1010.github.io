@@ -1,0 +1,209 @@
+// El fondo de cada proyecto: qué se eligió y contra qué (d) y qué salió mal y cómo se resolvió (p). Lo usan la ficha y las notas del chat.
+// Cada renglón: [[título en, es], [explicación en, es]]. Solo lo que se puede sostener; sin clientes, montos de nadie ni debilidades de seguridad.
+(g => {
+const F = {
+ health:{d:[
+  [['One small model, chosen by testing','Un modelo pequeño, elegido con pruebas'],['We compared several in our own test. The open model that won got 91% of the points at a fraction of a cent per answer. The others cost 4 to 19 times more and scored lower.','Comparamos varios en una prueba propia. El modelo abierto que ganó sacó 91 % de los puntos por una fracción de centavo por respuesta. Los otros costaban de 4 a 19 veces más y sacaron menos.']],
+  [['Guide first, sell later','Orientar primero, vender después'],['The delicate part was tested first. Selling and paying stayed as a design.','Primero se probó lo delicado. Vender y cobrar se quedaron en diseño.']],
+  [['Permissions per person, in AWS','Permisos por persona, en AWS'],['The model can’t mix two people because it can’t read what AWS doesn’t give it.','El modelo no puede mezclar a dos personas porque no puede leer lo que AWS no le da.']],
+  [['The catalog as a file and not as a database','El catálogo como archivo y no como base'],['People write with typos, and you have to search for what is similar, not what is identical.','La gente escribe con errores, y hay que buscar lo parecido, no lo idéntico.']]],
+ p:[
+  [['It made up brands','Inventó marcas'],['It had no catalog. We connected it, and now the code blocks any brand that isn’t in it.','No tenía catálogo. Se conectó, y ahora el código bloquea cualquier marca que no esté ahí.']],
+  [['The right document didn’t show up','El documento correcto no aparecía'],['A general summary covered it. It came up in 23% of the test questions. With a second search, only on our own notes, it rose to about 80%.','Un resumen general lo tapaba. Salía en 23 % de las preguntas de prueba. Con una segunda búsqueda, solo en las fichas propias, subió a cerca de 80 %.']],
+  [['It got alarmed too much','Se alarmaba de más'],['Some doubts set off an emergency that wasn’t one. We graded the alarms, and the emergency message is now set by the code.','Algunas dudas disparaban una urgencia que no era. Se graduaron las alarmas, y el mensaje de urgencia lo pone el código.']],
+  [['A retry lost messages','Un reintento perdía mensajes'],['They were marked as seen at the start. Now there are two steps: in progress and done.','Se marcaban como vistos al empezar. Ahora hay dos pasos: en curso y hecho.']]]},
+ pharmacy:{d:[
+  [['Export a backup instead of connecting','Exportar un respaldo en lugar de conectarse'],['No network was opened and no password was used. And it leaves a copy.','No se abrió red ni se usó contraseña. Y deja una copia.']],
+  [['Pay per query, not for a cluster','Pagar por consulta, no por un clúster'],['We estimated the data for the next few years, and it was medium-sized: it didn’t justify something always on.','Estimamos los datos de los próximos años y eran medianos: no justificaban algo siempre prendido.']],
+  [['Only the catalog at the start','Solo el catálogo al inicio'],['Sales, customers and prescriptions bring legal obligations. What nobody needs yet doesn’t get copied.','Ventas, clientes y recetas traen obligaciones legales. Lo que nadie necesita todavía no se copia.']]],
+ p:[
+  [['The export failed and everything looked fine','La exportación fallaba y todo parecía bien'],['We added a check: if it doesn’t finish completely, the deployment fails.','Se agregó una comprobación: si no termina completa, el despliegue falla.']],
+  [['The registry contradicted itself','El registro se contradecía'],['The same substance appeared with and without a prescription. The majority wins, and if there is a tie, it asks for a prescription.','Una misma sustancia salía con receta y sin receta. Gana la mayoría y, si hay empate, se pide receta.']],
+  [['The same brand, written in several ways','La misma marca, escrita de varias formas'],['The most registered form is used.','Se usa la forma más registrada.']]]},
+ analyst:{d:[
+  [['One adapter per channel','Un adaptador por canal'],['The agent never knows whether it is being spoken to from Teams or WhatsApp. Adding a channel doesn’t touch it.','El agente nunca sabe si le hablan por Teams o por WhatsApp. Sumar un canal no lo toca.']],
+  [['Permissions by labels','Permisos por etiquetas'],['Three rules replace more than 18, and a new table only needs its label.','Tres reglas reemplazan más de 18, y una tabla nueva solo necesita su etiqueta.']],
+  [['One database per company','Una base por empresa'],['It is easier to understand and audit than a shared table with a filter.','Es más fácil de entender y de auditar que una tabla compartida con un filtro.']],
+  [['Buttons that don’t call the AI','Botones que no llaman a la IA'],['Sorting or changing page uses what was already queried. It costs almost nothing.','Ordenar o cambiar de página usa lo ya consultado. Cuesta casi nada.']]],
+ p:[
+  [['The permissions weren’t being applied','Los permisos no se estaban aplicando'],['The service comes with an inherited permission that lets everyone through. It was removed from every database and table, and then tested case by case.','El servicio trae un permiso heredado que deja pasar a todos. Se quitó de cada base y cada tabla, y después se probó caso por caso.']],
+  [['The AI made up calls to its tools','La IA inventaba llamadas a sus herramientas'],['They were declared in a way the framework didn’t recognize. The declaration was corrected.','Estaban declaradas de una forma que el framework no reconocía. Se corrigió la declaración.']],
+  [['Slow queries','Consultas lentas'],['We gave it the valid ways of joining the tables, so it doesn’t have to guess them.','Se le dieron las formas válidas de unir las tablas, para que no las adivine.']]]},
+ voice:{d:[
+  [['A copy of the real product','Una copia del producto real'],['With its code and its prompts. Testing the model on its own says little about how it will do in the product.','Con su código y sus prompts. Probar el modelo solo dice poco de cómo le irá en el producto.']],
+  [['Two rounds','Dos rondas'],['40 conversations for all five and 700 for the finalists: you spend only where there is doubt.','40 conversaciones para los cinco y 700 para los finalistas: solo se gasta donde hay duda.']],
+  [['Measure hits and misses separately','Medir aciertos y fallas por separado'],['A single average hid that the cheaper model detected fewer mistakes.','Un solo promedio escondía que el modelo más barato detectaba menos errores.']]],
+ p:[
+  [['The times came out inflated','Los tiempos salían inflados'],['The limit on simultaneous requests was applied in the wrong place. It was corrected and measured again.','El límite de peticiones a la vez se aplicaba en el lugar equivocado. Se corrigió y se volvió a medir.']],
+  [['The product changed models without warning','El producto cambiaba de modelo sin avisar'],['After three failures it jumped to another one. In the test it was turned off, and we reported it.','Tras tres fallas saltaba a otro. En la prueba se apagó, y lo reportamos.']],
+  [['The first savings figure was too optimistic','La primera cifra de ahorro era muy optimista'],['It included the usage of another product. We corrected it before delivering.','Incluía el consumo de otro producto. La corregimos antes de entregar.']]]},
+ checkup:{d:[
+  [['History in the clean layer','La historia, en la capa limpia'],['An auditor needs understandable data with all its changes, not the raw file.','A un auditor le sirve el dato entendible y con todos sus cambios, no el archivo crudo.']],
+  [['Pay per query instead of a warehouse','Pagar por consulta en lugar de un almacén'],['There were few users. The other option stayed open for when they grow.','Había pocos usuarios. La otra opción quedó abierta para cuando crezcan.']],
+  [['The one that costs less to maintain','La que cuesta menos mantener'],['For documents I first recommended the cheapest option. We ended up with the connector, because it needs less looking after.','Para los documentos recomendé primero la opción más barata. Quedó el conector, porque pide menos cuidado.']]],
+ p:[
+  [['There were no volumes','No había volúmenes'],['Instead of making them up, I left three scenarios that can be edited.','En lugar de inventarlos, dejé tres escenarios que se pueden editar.']],
+  [['The plan didn’t fit','El plan no cabía'],['In 20 weeks the team was over 100% of its capacity. By crossing the plan with the document, it went to 22.','En 20 semanas el equipo pasaba de 100 % de su capacidad. Al cruzar el plan con el documento, quedó en 22.']],
+  [['Two documents contradicted each other','Dos documentos se contradecían'],['I delivered an appendix with each difference and the change it needed.','Entregué un anexo con cada diferencia y el cambio que pedía.']]]},
+ accounts:{d:[
+  [['Temporary keys for deploying','Llaves temporales para instalar'],['GitHub asks for access for each change. There is no stored key that can be stolen.','GitHub pide acceso para cada cambio. No hay una llave guardada que se puedan robar.']],
+  [['A tunnel instead of an open door','Un túnel en lugar de una puerta abierta'],['We started with a database limited by address and changed it: same cost, with no exposure.','Empezamos con una base limitada por dirección y la cambiamos: mismo costo, sin exponerla.']],
+  [['Label after creating, not block','Etiquetar después de crear, no bloquear'],['It doesn’t slow anyone down, and you know who created each thing.','No frena a nadie, y se sabe quién creó cada cosa.']]],
+ p:[
+  [['A change that would have replaced an account','Un cambio que habría reemplazado una cuenta'],['Changing its email in the code meant creating it again. The protection against deletion stopped it.','Cambiar su correo en el código significaba crearla de nuevo. La protección contra el borrado lo frenó.']],
+  [['New accounts with services turned off','Cuentas nuevas con servicios apagados'],['Some take days to activate. We left a guide with what to check.','Algunos tardan días en activarse. Quedó una guía con qué revisar.']],
+  [['The labeling function triggered itself','La función de etiquetas se disparaba sola'],['It labeled, that generated an event, and it started again. A filter by identity solved it.','Etiquetaba, eso generaba un evento y volvía a empezar. Lo resolvió un filtro por identidad.']]]},
+ costs:{d:[
+  [['The official AWS dashboards','Los tableros oficiales de AWS'],['They are maintained by AWS. The effort goes into understanding the spending, not into drawing charts.','Los mantiene AWS. El esfuerzo se va en entender el gasto, no en dibujar gráficas.']],
+  [['Rehearse in our own account','Ensayar en una cuenta propia'],['The permission errors came up at home and not in the client’s account.','Los errores de permisos salieron en casa y no en la cuenta del cliente.']],
+  [['Don’t promise real time','No prometer tiempo real'],['AWS takes about a day to settle the spending. Promising more would have been false.','AWS tarda cerca de un día en asentar el gasto. Prometer más habría sido falso.']]],
+ p:[
+  [['There was no history','No había historia'],['The detail starts on the day it is activated. For the past, there is another source with less detail.','El detalle empieza el día en que se activa. Para lo anterior hay otra fuente, con menos detalle.']],
+  [['The dashboard cost more than what it watched','El tablero costaba más que lo que vigilaba'],['In the test account, when the free period ended. We turned it off, and that is where the daily email came from.','En la cuenta de pruebas, al acabar el periodo gratis. Se apagó, y de ahí salió el correo diario.']],
+  [['The deployment got stuck','El despliegue se atoraba'],['A permission was missing for one path. It was added, without giving administrator access.','Faltaba un permiso para una ruta. Se agregó, sin dar acceso de administrador.']]]},
+ ecommerce:{d:[
+  [['One tool per source','Una herramienta por fuente'],['A small function for the app, a copy of changes for the database and a connector for the CRM.','Una función pequeña para la app, una copia de cambios para la base y un conector para el CRM.']],
+  [['Pay per query','Pagar por consulta'],['There is no cluster to keep on.','No hay un clúster que mantener prendido.']],
+  [['Separate who creates from who deploys','Separar a quien crea de quien instala'],['The high permissions are used only once. After that, each change goes in with limited ones.','Los permisos altos se usan una sola vez. Después, cada cambio entra con permisos acotados.']]],
+ p:[
+  [['Columns with coded names','Columnas con nombres en clave'],['And they changed. We made a tool that reads the structure and gives them back their readable name.','Y cambiaban. Se hizo una utilidad que lee la estructura y les regresa su nombre legible.']],
+  [['It failed even with the right permissions','Fallaba aun con los permisos correctos'],['Permission was missing in the second layer, the one for the data. Having one isn’t enough.','Faltaba el permiso en la segunda capa, la de los datos. No basta con tener uno.']],
+  [['Schedules out of step','Horarios corridos'],['Because of the scheduler’s time zone. It is now written explicitly.','Por la zona horaria del programador. Ahora está escrita.']]]},
+ fintech:{d:[
+  [['Observe without stopping','Observar sin detener'],['First you learn which rules are good. Stopping a load comes later.','Primero se aprende qué reglas sirven. Detener una carga viene después.']],
+  [['Rules with history','Reglas con historia'],['They live in files with versions, so you know who changed what.','Viven en archivos con versiones, así se sabe quién cambió qué.']],
+  [['A written list of critical tables','Una lista escrita de tablas críticas'],['The business decides which ones matter, not the system.','Cuáles importan lo decide el negocio, no el sistema.']]],
+ p:[
+  [['The service asks for one set of rules per table','El servicio pide un juego de reglas por tabla'],['We wrote general rules that expand on their own when deploying.','Escribimos reglas generales que se expanden solas al instalar.']],
+  [['Order matters','El orden importa'],['A rule can’t be created if its table isn’t in the catalog yet. The sequence was fixed: catalog, rules, evaluation.','Una regla no se puede crear si su tabla aún no está en el catálogo. Se fijó la secuencia: catálogo, reglas, evaluación.']]]},
+ scoring:{d:[
+  [['Data in motion, not by files','Datos en movimiento, no por archivos'],['The person is waiting. The limit was 10 minutes.','La persona está esperando. El límite era de 10 minutos.']],
+  [['Two separate paths','Dos caminos separados'],['One for a single person and another for large lists: they have different times.','Uno para una sola persona y otro para listas grandes: tienen tiempos distintos.']],
+  [['Charging apart from scoring','Cobrar aparte de calificar'],['If billing is slow, the answer doesn’t wait.','Si la facturación tarda, la respuesta no espera.']],
+  [['Also keep the original data','Guardar también el dato original'],['If the model changes, it can be calculated again.','Si cambia el modelo, se puede volver a calcular.']]],
+ p:[
+  [['Computing power almost instantly','Cómputo casi al instante'],['The hard part was having enough within the limit. It was solved with entry by events and machines that grow on their own.','Lo difícil era tenerlo dentro del límite. Se resolvió con entrada por eventos y máquinas que crecen solas.']],
+  [['Very delicate data','Datos muy delicados'],['They are encrypted from the phone and stay encrypted.','Van cifrados desde el teléfono y se quedan cifrados.']]]},
+ credit:{d:[
+  [['Calculate before, not when asked','Calcular antes, no al preguntar'],['The base data doesn’t change every minute. This way, answering is only a quick read.','Los datos base no cambian cada minuto. Así, contestar es solo una lectura rápida.']],
+  [['A private API','Una API privada'],['It is only used by systems inside the network.','Solo la usan sistemas dentro de la red.']],
+  [['Say why there is no score','Decir por qué no hay calificación'],['If someone can’t be scored, the answer explains the reason instead of returning empty.','Si a alguien no se le puede calificar, la respuesta dice la razón en lugar de regresar vacía.']]],
+ p:[
+  [['Reaching the company’s systems from the cloud','Llegar a los sistemas de la empresa desde la nube'],['It took weeks of network rules in each environment. It is what is most underestimated.','Tomó semanas de reglas de red en cada ambiente. Es lo que más se subestima.']],
+  [['Charging what shouldn’t be charged','Cobrar lo que no toca'],['An automatic check could generate a charge. Now it is billed only if the one asking is registered.','Una revisión automática podía generar un cobro. Ahora solo se factura si quien pregunta está dado de alta.']]]},
+ mlops:{d:[
+  [['Move the model, not train it again','Mover el modelo, no volver a entrenarlo'],['What was tested is what gets used.','Lo que se probó es lo que se usa.']],
+  [['Settings instead of code','Ajustes en lugar de código'],['Adding a model means declaring its tables and variables.','Agregar un modelo es declarar sus tablas y sus variables.']],
+  [['Process only what changed','Procesar solo lo que cambió'],['There are tens of millions of people: recalculating everyone every time doesn’t make sense.','Son decenas de millones de personas: no tiene sentido recalcular a todas cada vez.']]],
+ p:[
+  [['Empty values hid changes','Los valores vacíos escondían cambios'],['The comparison didn’t treat two empty values as equal. Another way of comparing was used.','La comparación no trataba dos vacíos como iguales. Se cambió la forma de comparar.']],
+  [['Libraries that didn’t match','Librerías que no coincidían'],['Between training and use. The model registry warned about it.','Entre el entrenamiento y el uso. El registro de modelos lo avisó.']]]},
+ cicd:{d:[
+  [['One branch per environment','Una rama por ambiente'],['The history says what is in each place.','El historial dice qué hay en cada lugar.']],
+  [['The tool that was already approved','La herramienta que ya estaba aprobada'],['Jenkins had already been audited. A newer one would have needed to start over.','Jenkins ya estaba auditado. Una más nueva habría tenido que empezar de cero.']],
+  [['Review by another person','Revisión de otra persona'],['Before testing and before production.','Antes de pruebas y antes de producción.']]],
+ p:[
+  [['Not everything was automatic','No todo fue automático'],['The first step, from Databricks to the repository, was done by hand because the direct connection wasn’t available.','El primer paso, de Databricks al repositorio, se hacía a mano porque no había conexión directa.']],
+  [['It couldn’t see the models','No veía los modelos'],['The deployment user was missing read permission. It is now granted when a model is registered.','Al usuario de despliegue le faltaba permiso de lectura. Ahora se le da al registrar un modelo.']]]},
+ fast:{d:[
+  [['Rewrite and not just move','Reescribir y no solo mover'],['The same code in the cloud would still use a single machine.','El mismo código en la nube seguiría usando una sola máquina.']],
+  [['Migrate in stages','Migrar por etapas'],['In the order of the analysis: load, one variable at a time, all together and groups.','En el orden del análisis: carga, una variable a la vez, todas juntas y grupos.']]]},
+ forecast:{d:[
+  [['Not only the past','No solo el pasado'],['Prices and contracts explain a good part of the movement, so the models look at them too.','Precios y contratos explican buena parte del movimiento, así que los modelos también los miran.']],
+  [['Several futures instead of one number','Varios futuros en lugar de un número'],['What matters is the risk of going over the limit.','Lo que importa es el riesgo de pasar el límite.']]]},
+ qa:{d:[
+  [['A fixed format instead of free text','Un formato fijo en lugar de texto libre'],['The same test can be repeated tomorrow and compared.','La misma prueba se puede repetir mañana y comparar.']],
+  [['A single sign-in attempt','Un solo intento de entrada'],['So as not to lock a real account by insisting.','Para no bloquear una cuenta real por insistir.']],
+  [['One adjustment at a time','Un ajuste a la vez'],['If two are changed together, you don’t know which one helped.','Si se cambian dos juntas, no se sabe cuál ayudó.']]]},
+ costbot:{d:[
+  [['Report the day from two days ago','Reportar el día de hace dos'],['AWS takes 24 to 48 hours to settle the spending. Yesterday’s would come out incomplete.','AWS tarda de 24 a 48 horas en asentar el gasto. El de ayer saldría incompleto.']],
+  [['An email and not a dashboard','Un correo y no un tablero'],['The dashboard cost more than the account it watched.','El tablero costaba más que la cuenta que vigilaba.']],
+  [['Alert only if it really matters','Avisar solo si de verdad importa'],['It has to rise a lot compared to the average and also be more than one dollar. Otherwise, everything is noise.','Tiene que subir mucho contra el promedio y además pasar de un dólar. Si no, todo es ruido.']]],
+ p:[
+  [['The AI model was retired','Retiraron el modelo de IA'],['And that day there was no report. Now I know how to change it and test it in minutes.','Y ese día no hubo reporte. Quedó escrito cómo cambiarlo y probarlo en minutos.']],
+  [['New accounts didn’t appear','Las cuentas nuevas no aparecían'],['With no spending, they weren’t in the bill. Now the list comes from the organization.','Sin gasto, no salían en la factura. Ahora la lista viene de la organización.']]]},
+ soil:{d:[
+  [['The database they had, with vectors','La base de datos de siempre, con vectores'],['It was compared with a separate search engine, in cost and performance.','Se comparó con un buscador aparte, en costo y desempeño.']],
+  [['Without training a model of their own','Sin entrenar un modelo propio'],['First you have to find out whether good context is enough.','Primero hay que saber si basta con un buen contexto.']]]},
+ kids:{d:[
+  [['Try before choosing','Probar antes de elegir'],['Open source models and managed services, with the same case.','Modelos de código abierto y servicios administrados, con el mismo caso.']],
+  [['Move the platform without touching the medical part','Mover la plataforma sin tocar lo médico'],['That way it isn’t necessary to validate everything again.','Así no hace falta validar todo otra vez.']],
+  [['Its own metrics','Métricas propias'],['The ones from the service say whether it is on. Ours say whether it is answering.','Las del servicio dicen si está prendido. Las propias dicen si está contestando.']]]},
+ search:{d:[
+  [['Two searches instead of one','Dos búsquedas en lugar de una'],['By meaning and by exact word, and then a single list.','Por significado y por palabra exacta, y después una sola lista.']],
+  [['Filter before searching','Filtrar antes de buscar'],['By course, so that a similar text from another topic can’t appear.','Por curso, para que no pueda salir un texto parecido de otro tema.']]],
+ p:[
+  [['The slow part wasn’t where they thought','Lo lento no estaba donde creían'],['Opening a new connection for each question took more time than the search.','Abrir una conexión nueva por pregunta tardaba más que la búsqueda.']]]},
+ store:{d:[
+  [['A light Kubernetes on a single server','Un Kubernetes ligero en un solo servidor'],['In exchange, there are a few minutes of downtime if it fails. For a new site, it was accepted.','A cambio, hay unos minutos de caída si falla. Para un sitio nuevo, se aceptó.']],
+  [['A disposable server','Un servidor desechable'],['Everything important lives outside. If it breaks, it isn’t repaired: another one is created.','Todo lo importante vive afuera. Si se descompone, no se repara: se crea otro.']]],
+ p:[
+  [['Signing in didn’t work without HTTPS','El inicio de sesión no servía sin HTTPS'],['The session only travels encrypted. It had to wait for the domain and its certificate.','La sesión solo viaja cifrada. Tuvo que esperar al dominio con su certificado.']],
+  [['Very heavy photos','Fotos muy pesadas'],['The team changed their format, and they went from about 156 to 14 MB in total.','El equipo les cambió el formato y pasaron de unos 156 a 14 MB en total.']]]},
+ closing:{d:[
+  [['Change the address before turning off','Cambiar la dirección antes de apagar'],['So that no visitor finds an error.','Para que ninguna visita se encuentre un error.']],
+  [['Remove with code, not by hand','Quitar con código, no a mano'],['By hand, something always stays on.','A mano, siempre se queda algo prendido.']]],
+ p:[
+  [['We turned off a server and another one appeared','Apagamos un servidor y apareció otro'],['The system replaced it, as it was designed to do. The number of servers had to be set to zero.','El sistema lo repuso, como estaba diseñado. Hubo que poner en cero la cantidad de servidores.']],
+  [['Everything depends on something','Todo depende de algo'],['The site read data from the database. That forced the order: first the site, then the data and at the end the account.','El sitio leía datos de la base. Eso obligó al orden: primero el sitio, luego los datos y al final la cuenta.']]]},
+ callcenter:{d:[
+  [['Twice a day, not in real time','Dos veces al día, no en tiempo real'],['It was enough to run the operation, and it costs much less.','Bastaba para llevar la operación, y cuesta mucho menos.']],
+  [['Tables that accept changes','Tablas que aceptan cambios'],['A call is corrected or deleted at its source, and here too.','Una llamada se corrige o se borra en su origen, y aquí también.']],
+  [['Move forward only if it finished well','Avanzar solo si terminó bien'],['If a batch fails, it is repeated. Nothing is lost.','Si un lote falla, se repite. No se pierde nada.']]],
+ p:[
+  [['A process said “success” without having written anything','Un proceso decía «éxito» sin haber escrito nada'],['Now it tells apart “I couldn’t read” from “it was empty”.','Ahora distingue «no pude leer» de «venía vacío».']],
+  [['Two dashboards were left without data','Dos tableros se quedaron sin datos'],['Because of a security rule that also applied to those who had no label. We went back and changed how the filter is applied.','Por una regla de seguridad que también aplicaba a quien no tenía etiqueta. Se regresó y se cambió la forma de filtrar.']],
+  [['Thousands of tiny files','Miles de archivos pequeños'],['Reading them one by one was slow. They were grouped into larger batches.','Leerlos uno por uno era lento. Se agruparon en lotes más grandes.']],
+  [['Two definitions of “contacted”','Dos definiciones de «contactado»'],['The business has to define it before the code. It was agreed on and written in a single place.','El negocio lo tiene que definir antes que el código. Se acordó y quedó escrito en un solo lugar.']]]},
+ warehouse:{d:[
+  [['The rules inside the warehouse','Las reglas, dentro del almacén'],['And not in the report. That way, any tool sees the same number.','Y no en el reporte. Así, cualquier herramienta ve el mismo número.']],
+  [['Review before loading','Revisar antes de cargar'],['A bad file doesn’t get in.','Un archivo malo no entra.']],
+  [['A few wide tables','Pocas tablas anchas'],['Hundreds of tables are hard to use for someone who only wants to answer a question.','Cientos de tablas son difíciles de usar para quien solo quiere contestar una pregunta.']]]},
+ market:{d:[
+  [['A database of our own, and not only files','Una base propia, y no solo archivos'],['It gives you history, and with history you can report and forecast.','Da historia, y con historia se puede reportar y pronosticar.']]]},
+ solar:{d:[
+  [['Four models and not one','Cuatro modelos y no uno'],['Each question of the business has its own answer.','Cada pregunta del negocio tiene su propia respuesta.']],
+  [['Uploading a file is the button','Subir un archivo es el botón'],['The team doesn’t have to learn a machine learning console.','El equipo no tiene que aprender una consola de machine learning.']],
+  [['A person approves','Una persona aprueba'],['A process that ends well can still give a bad model.','Un proceso que termina bien puede dar un modelo malo.']]],
+ p:[
+  [['The model approved too much','El modelo aprobaba de más'],['It had learned almost only from good cases. We added about 280 rejected applications and trained it again.','Había aprendido casi solo de casos buenos. Agregamos unas 280 solicitudes rechazadas y se volvió a entrenar.']],
+  [['Training failed at 7 minutes','El entrenamiento fallaba a los 7 minutos'],['Time ran out installing libraries. We used an image that already has them.','Se acababa el tiempo instalando librerías. Se usó una imagen que ya las trae.']],
+  [['The file arrived and nothing happened','El archivo llegaba y no pasaba nada'],['The storage didn’t have permission to notify the function.','Al almacén le faltaba permiso para avisarle a la función.']]]},
+ audio:{d:[
+  [['Two copies and not three','Dos copias y no tres'],['With three, the memory ran out.','Con tres se acababa la memoria.']],
+  [['To grow, more machines','Para crecer, más máquinas'],['And not more copies in the same one.','Y no más copias en la misma.']],
+  [['Long audios, on their own','Los audios largos, solos'],['The memory they use depends on their duration.','La memoria que usan depende de su duración.']]],
+ p:[
+  [['The problem wasn’t the calculation','El problema no era el cálculo'],['A good part of the time went into reading and loading, with the card waiting.','Buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando.']]]},
+ collect:{d:[
+  [['Four models and not one','Cuatro modelos y no uno'],['One for each stage of the delay.','Uno para cada etapa del atraso.']],
+  [['By files, not calculated in advance','Por archivos, no calculado por adelantado'],['The result depends on which institution asks.','El resultado depende de qué entidad pregunta.']],
+  [['Return the client’s columns','Regresar las columnas del cliente'],['That way they don’t have to join two files.','Así no tiene que unir dos archivos.']]],
+ p:[
+  [['The model didn’t speak the same language as the platform','El modelo no hablaba el idioma de la plataforma'],['It had to be rewritten. We compared the two versions before switching.','Hubo que reescribirlo. Comparamos las dos versiones antes de cambiar.']]]},
+ cargo:{d:[
+  [['Text reader plus AI','Lector de texto más IA'],['The formats change: one reads and the other understands.','Los formatos cambian: uno lee y la otra entiende.']],
+  [['Empty rather than guessed','Vacío antes que adivinado'],['At customs, a made-up figure costs more than a missing one.','En la aduana, un dato inventado cuesta más que uno que falta.']],
+  [['No new screen','Sin pantalla nueva'],['The team already works with email and Excel.','El equipo ya trabaja con correo y Excel.']]],
+ p:[
+  [['The volume was misunderstood','El volumen estaba mal entendido'],['When we clarified it, the estimated cost doubled. Now I ask for volumes in writing.','Al aclararlo, el costo estimado se duplicó. Desde entonces pido los volúmenes por escrito.']]]},
+ orders:{d:[
+  [['Rules and not machine learning','Reglas y no machine learning'],['If it can be explained with a rule, it is safer.','Si se puede explicar con una regla, es más seguro.']],
+  [['Read the changes, without touching the systems','Leer los cambios, sin tocar los sistemas'],['So as not to slow down the ones that sell.','Para no frenar a los que venden.']],
+  [['Watch the watcher','Vigilar al vigilante'],['The most important alarm is the one that says the copy stopped.','La alarma más importante es la que dice que la copia se detuvo.']]],
+ p:[
+  [['The first design revolved around the chat','El primer diseño giraba alrededor del chat'],['In the third version I turned it around: first the alert.','En la tercera versión lo volteé: primero el aviso.']]]},
+ tickets:{d:[
+  [['One agent with four tools','Un agente con cuatro herramientas'],['The flow is short. Several agents would have been harder to audit.','El flujo es corto. Varios agentes habrían sido más difíciles de auditar.']],
+  [['Higher demands for companies','Más exigencia con empresas'],['There, a mistake costs more, so it passes to a person sooner.','Ahí un error cuesta más, así que pasa antes a una persona.']],
+  [['Modules that can be removed','Partes que se pueden quitar'],['The client adjusts the scope without breaking the base.','El cliente ajusta el alcance sin romper la base.']]]},
+ pos:{d:[
+  [['A server in each store','Un servidor en cada tienda'],['The accepted risk: if it fails, it affects the whole store. It is offset with a battery and continuous backup.','El riesgo aceptado: si falla, afecta a toda la tienda. Se compensa con batería y respaldo continuo.']],
+  [['The store never changes the main catalogs','La tienda nunca cambia los catálogos'],['That way there are no conflicts when syncing.','Así no hay choques al sincronizar.']],
+  [['Buy the invoicing and the card terminal','Comprar la facturación y la terminal'],['Not everything is worth building.','No todo conviene construirlo.']]]},
+ cyber:{d:[
+  [['Specialists instead of one that does everything','Especialistas en lugar de uno que hace todo'],['Each one is tested and improved separately.','Cada uno se prueba y se mejora por separado.']],
+  [['Permissions and tone outside the prompt','Permisos y tono, fuera del prompt'],['They change without touching the agent.','Se cambian sin tocar al agente.']]]}
+};
+g.DATOS.FONDO = F;
+})(globalThis);
