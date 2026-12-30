@@ -786,7 +786,7 @@ flowchart LR
 - I wrote the safety rules in code, allergies included.
 - I prepared 102 test cases that check its answers before every change.
 
-**102** test cases · **21,000** products · **1,000+** medical documents
+**102** test cases · **1,000+** medical documents
 
 **What was decided and why**
 
@@ -3114,7 +3114,7 @@ flowchart LR
 - I publish the catalog by versions: the agent only moves to a new one when it is complete.
 - I added the branch directory, with the location of each one on the map.
 
-**21,000+** products ready to search · **~15,000** official drug registrations matched
+**~15,000** official drug registrations matched
 
 **What was decided and why**
 
@@ -3128,7 +3128,7 @@ flowchart LR
 - **The registry contradicted itself**: The same substance appeared with and without a prescription. The majority wins, and if there is a tie, it asks for a prescription.
 - **The same brand, written in several ways**: The most registered form is used.
 
-**The result.** More than 21,000 products were ready to search, and the WhatsApp agent used them in its internal pilot.
+**The result.** Thousands of products were ready to search, and the WhatsApp agent used them in its internal pilot.
 
 Built with: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 

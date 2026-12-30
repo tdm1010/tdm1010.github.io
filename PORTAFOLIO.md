@@ -786,7 +786,7 @@ flowchart LR
 - Escribí las reglas de seguridad en código, incluidas las alergias.
 - Preparé 102 casos de prueba que revisan sus respuestas antes de cada cambio.
 
-**102** casos de prueba · **21,000** productos · **1,000+** documentos médicos
+**102** casos de prueba · **1,000+** documentos médicos
 
 **Qué se decidió y por qué**
 
@@ -3114,7 +3114,7 @@ flowchart LR
 - Publico el catálogo por versiones: el agente solo pasa a uno nuevo cuando está completo.
 - Sumé el directorio de sucursales, con la ubicación de cada una en el mapa.
 
-**21,000+** productos listos para consultar · **~15,000** registros sanitarios oficiales cruzados
+**~15,000** registros sanitarios oficiales cruzados
 
 **Qué se decidió y por qué**
 
@@ -3128,7 +3128,7 @@ flowchart LR
 - **El registro se contradecía**: Una misma sustancia salía con receta y sin receta. Gana la mayoría y, si hay empate, se pide receta.
 - **La misma marca, escrita de varias formas**: Se usa la forma más registrada.
 
-**El resultado.** Quedaron más de 21,000 productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
+**El resultado.** Quedaron miles de productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
 
 Hecho con: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
