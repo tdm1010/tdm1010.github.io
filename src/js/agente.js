@@ -4,10 +4,10 @@
 APPS.ask = (() => {
 const {el, ic, tx, boton, enlace, foto, forma, cuadro, espera, lengua, pon, quieto} = X, {P, LI} = DATOS, POR = CHAT.POR, {local, dibuja} = PIEZAS;
 const PREGUNTAS = [
-  ['Explain one of your architectures','Explícame una de tus arquitecturas'],
-  ['What would you do with my company’s data?','¿Qué harías con los datos de mi empresa?'],
-  ['How do you keep AI from making things up?','¿Cómo evitas que la IA invente cosas?'],
-  ['Which project was the hardest?','¿Cuál fue tu proyecto más difícil?']
+  ['What kinds of agents has he built?','¿Qué tipos de agentes ha hecho?'],
+  ['Explain one of his architectures','Explícame una de sus arquitecturas'],
+  ['What would he do with my company’s data?','¿Qué haría con los datos de mi empresa?'],
+  ['Which project was the hardest?','¿Cuál fue su proyecto más difícil?']
 ];
 const TEMAS = [['agentes',['AI agents','Agentes de IA']], ['data',['Data','Datos']], ['nube',['Cloud','Nube']], ['pharma',['Health and pharma','Salud y farma']], ['energy',['Energy','Energía']], ['credito',['Credit and finance','Crédito y finanzas']]];
 const campoDe = () => forma('cuadro', ['Ask your question','Escribe tu pregunta'], {max:600});
@@ -15,8 +15,8 @@ const campoDe = () => forma('cuadro', ['Ask your question','Escribe tu pregunta'
 // Lo primero que se ve: qué se puede preguntar aquí. En la portada de la página va sin el mapa y sin los temas
 function inicio(va, corto) {
   const d = el('div', 'i-ini' + (corto ? ' corto' : '')), t = el('div', 'i-txt'), u = el('ul', 'i-pre');
-  if (!corto) t.append(el('h3', '', ['Ask me the hard questions.','Hazme las preguntas difíciles.']));
-  t.append(el('p', '', ['What I’ve built, why I built it that way and what went wrong along the way.','Qué he construido, por qué lo hice así y qué salió mal en el camino.']));
+  if (!corto) t.append(el('h3', '', ['Ask my agent','Pregúntale a mi agente']));
+  t.append(el('p', '', [`It knows my ${Object.keys(P).length} projects: what I did in each one, how it works and how it ended.`,`Conoce mis ${Object.keys(P).length} proyectos: qué hice en cada uno, cómo funciona y en qué quedó.`]));
   PREGUNTAS.forEach(q => { const l = el('li'); l.append(boton('', q, () => va(q), 'sig')); u.append(l); }); t.append(u);
   if (!corto) {
     const m = el('div', 'i-temas'); m.append(el('span', '', ['Or by topic','O por tema'])); TEMAS.forEach(([id, x]) => m.append(boton('', x, () => va(POR[id].q, POR[id])))); t.append(m);
@@ -41,9 +41,9 @@ function aparte(r, piezas, vistas) {
   if (r?.gh || r?.yo) z.push({k:'aparte', v:'codigo'}); if (r?.li) z.push({k:'aparte', v:'escribe'}); return z;
 }
 const MOTIVO = {
-  tope:e => [`My agent has a daily limit per person, and you’ve reached it. It’s back ${IA.falta(e)[0]}. This is what I left written:`, `Mi agente tiene un tope diario por persona y ya llegaste. Vuelve ${IA.falta(e)[1]}. Esto lo dejé escrito:`],
-  espera:e => [`Too many questions in a row. My agent is back ${IA.falta(e)[0]}. This is what I left written:`, `Van muchas preguntas seguidas. Mi agente vuelve ${IA.falta(e)[1]}. Esto lo dejé escrito:`],
-  otro:() => ['My agent couldn’t answer right now. This is what I left written:','Mi agente no pudo contestar en este momento. Esto lo dejé escrito:']
+  tope:e => [`The agent has a daily limit per person, and you’ve reached it. It’s back ${IA.falta(e)[0]}. This is what Tomás left written:`, `El agente tiene un tope diario por persona y ya llegaste. Vuelve ${IA.falta(e)[1]}. Esto lo dejó escrito Tomás:`],
+  espera:e => [`Too many questions in a row. The agent is back ${IA.falta(e)[0]}. This is what Tomás left written:`, `Van muchas preguntas seguidas. El agente vuelve ${IA.falta(e)[1]}. Esto lo dejó escrito Tomás:`],
+  otro:() => ['The agent couldn’t answer right now. This is what Tomás left written:','El agente no pudo contestar en este momento. Esto lo dejó escrito Tomás:']
 };
 
 const crea = () => {
@@ -58,7 +58,7 @@ const crea = () => {
   // ---- A un lado: volver, empezar otra y las pláticas de antes ----
   const lista = el('ul', 'g-his'), vacio = el('p', 'g-vacio', ['Your chats will show up here.','Aquí van a quedar tus pláticas.']), deshace = el('div', 'g-des'), fin = el('div', 'g-pie'), redes = el('div', 'g-redes');
   redes.append(enlace('', 'LinkedIn', LI, X.marca(17)), enlace('', 'GitHub', 'https://github.com/tdm1010', X.gato(17)), boton('', ['Español','English'], () => document.querySelector('#idioma').click()));
-  fin.append(el('p', '', ['Your chats stay only in this browser, for 30 days.','Tus pláticas se quedan solo en este navegador, por 30 días.']), redes);
+  fin.append(el('p', '', ['Your chats stay in this browser for 30 days. I keep a copy of the questions and answers, without your name, for 90 days, to improve the agent.','Tus pláticas se quedan en este navegador por 30 días. Yo guardo copia de las preguntas y respuestas, sin tu nombre, por 90 días, para mejorar el agente.']), redes);
   lado.append(cerebro('g-l'), boton('g-l', ['New chat','Nueva plática'], () => { empieza(); cajon(false); c.foco(); }, 'mas'), el('h2', '', ['Your chats','Tus pláticas']), lista, vacio, deshace, fin);
   const ancho = matchMedia('(min-width:1101px)');
   function cajon(si) {
@@ -100,10 +100,10 @@ const crea = () => {
   const pregunta = q => { const e = el('p', 'e-q'); e.append(el('span', '', q)); return e; };
   function comoSeArmo(t) {
     const d = el('div', 'e-pie'), r = t.r; d.append(CHARLA.copia('a-ib', () => PIEZAS.plano(t.P)));
-    if (t.m) { d.append(el('p', '', ['Written by me beforehand','Lo dejé escrito yo'])); return d; }
+    if (t.m) { d.append(el('p', '', ['Written by Tomás beforehand','Lo dejó escrito Tomás'])); return d; }
     if (!r) return d;
     const x = el('details'), y = el('summary'), z = el('div'), L = r.ids.filter(id => P[id]), n1 = r.notas || L.length, partes = i => [n1 && [`${n1} ${n1 > 1 ? 'notes' : 'note'} read`, `${n1} ${n1 > 1 ? 'notas leídas' : 'nota leída'}`][i], r.cifras && [`${r.cifras} ${r.cifras > 1 ? 'figures' : 'figure'} checked`, `${r.cifras} ${r.cifras > 1 ? 'cifras revisadas' : 'cifra revisada'}`][i], r.seg && `${r.seg} s`].filter(Boolean).join(' · ');
-    y.append(el('span', '', [partes(0), partes(1)]), ic('sig', 16)); z.append(el('p', '', ['Before it goes out, code compares every figure and every project with my notes. What isn’t there doesn’t get said.','Antes de salir, un programa compara cada cifra y cada proyecto con mis notas. Lo que no está ahí, no se dice.']));
+    y.append(el('span', '', [partes(0), partes(1)]), ic('sig', 16)); z.append(el('p', '', ['Before it goes out, code compares every figure and every project with Tomás’s notes. What isn’t there doesn’t get said.','Antes de salir, un programa compara cada cifra y cada proyecto con las notas de Tomás. Lo que no está ahí, no se dice.']));
     if (r.quitadas) z.append(el('p', '', r.quitadas > 1 ? [`This time it removed ${r.quitadas} things.`, `Esta vez quitó ${r.quitadas} cosas.`] : ['This time it removed one thing.','Esta vez quitó una cosa.']));
     if (L.length) { const u = el('ul'); L.forEach(id => { const l = el('li'); l.append(boton('', X.par(P[id].t), () => proyecto(id))); u.append(l); }); z.append(u); }
     x.append(y, z); x.addEventListener('toggle', () => lee.mira()); d.append(x); return d;
@@ -126,7 +126,7 @@ const crea = () => {
     const par = Array.isArray(txt) ? txt : null, q = par ? tx(par) : txt.trim(); if (!q) return; deja();
     const mio = turno, corta = new AbortController(), sesion = s, l = par ? X.L : lengua(q); if (l !== X.L) X.idioma(l); // quien escribe en inglés ve en inglés también los visuales y lo demás
     col.querySelector('.i-ini')?.remove(); col.querySelectorAll('.e-sig').forEach(x => x.remove());
-    const g = el('article', 'a-turno'), res = el('div', 'a-res'), esp = el('div', 'e-espera', null, {role:'status'}), que = el('p', '', ['Looking through my notes','Buscando en mis notas']), chico = el('canvas', '', null, {'aria-hidden':'true'}); esp.append(chico, que); res.append(esp); g.append(pregunta(par || q), res); col.append(g); pinta(); sube(g);
+    const g = el('article', 'a-turno'), res = el('div', 'a-res'), esp = el('div', 'e-espera', null, {role:'status'}), que = el('p', '', ['Looking through Tomás’s notes','Buscando en las notas de Tomás']), chico = el('canvas', '', null, {'aria-hidden':'true'}); esp.append(chico, que); res.append(esp); g.append(pregunta(par || q), res); col.append(g); pinta(); sube(g);
     const mapita = CONSTELA(chico), leidas = new Set(); let nLee = 0;
     // Lo que va leyendo se enciende en el mapa y se dice por su nombre
     const enciende = ids => { const L = ids.map(local).filter(Boolean); if (!L.length) return; L.forEach(id => leidas.add(id)); mapa.lee(L); mapita.lee(L); let k = 0; const yo = ++nLee, di = () => { if (yo !== nLee || !que.isConnected) return; const t = X.par(P[L[k++ % L.length]].t); que.classList.remove('nv'); void que.offsetWidth; que.classList.add('nv'); pon(que, ['Reading ' + t[0], 'Leyendo ' + t[1]]); setTimeout(di, 1200); }; di(); pon(leyenda, nombres(L)); };
@@ -141,7 +141,7 @@ const crea = () => {
 
     const r = fija || CHAT.responder(q, previa, previa), platica = s.T.slice(-8).map(t => ({q:tx(t.q), ...(t.s && {a:t.s.a, f:t.s.f})}));
     await Promise.race([IA.lista, espera(3000)]); if (mio !== turno) return;
-    const x = IA.puede ? await IA.corre('agente', {idioma:X.L, pregunta:q, nota:fija && P[fija.id] ? CHAT.nota(fija.id) : null, platica}, {entera:true, pieza:mete, borra, paso(p) { if (p.k === 'lee' && p.ids) enciende(p.ids); if (p.k === 'busca' && p.q) { nLee++; pon(que, [`Looking for “${p.q}” in my notes`, `Buscando «${p.q}» en mis notas`]); } }}, corta.signal) : {fallo:'ia', piezas:[]};
+    const x = IA.puede ? await IA.corre('agente', {idioma:X.L, pregunta:q, nota:fija && P[fija.id] ? CHAT.nota(fija.id) : null, platica}, {entera:true, pieza:mete, borra, paso(p) { if (p.k === 'lee' && p.ids) enciende(p.ids); if (p.k === 'busca' && p.q) { nLee++; pon(que, [`Looking for “${p.q}” in the notes`, `Buscando «${p.q}» en las notas`]); } }}, corta.signal) : {fallo:'ia', piezas:[]};
     if (mio !== turno) return;
     const hayAlgo = () => T.P.concat(cola).some(p => !['de', 'sigue'].includes(p.k));
     if (para) { cola.length = 0; clearTimeout(sale); if (!hayAlgo()) { g.remove(); frena = null; c.ocupa(null); mapa.lee([]); if (!par) { c.campo.value = q; c.mide(); } if (!s.T.length) empieza(); else { pinta(); } return; } }

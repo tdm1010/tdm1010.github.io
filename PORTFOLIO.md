@@ -1249,7 +1249,7 @@ flowchart LR
   end
   subgraph z1["The design"]
     direction TB
-    n_dis["I design the solution<br/>Data architecture"]
+    n_dis["He designs the solution<br/>Data architecture"]
     n_dec["Each decision, in writing<br/>With its reason"]
   end
   subgraph z2["The team"]
@@ -1269,12 +1269,12 @@ flowchart LR
   n_pai --> n_rev
 ```
 
-- **The business explains what it needs**: I start by understanding what decision or process depends on that data.
-- **I design the solution** (Data architecture): What pieces there are, how they fit and where each piece of data lives.
+- **The business explains what it needs**: He starts by understanding what decision or process depends on that data.
+- **He designs the solution** (Data architecture): What pieces there are, how they fit and where each piece of data lives.
 - **Each decision, in writing** (With its reason): What was chosen, what was ruled out and why. That way nobody has to guess months later.
-- **6 developers build it**: I also help build it, and solve the doubts of the team.
+- **6 developers build it**: He also helps build it, and solves the doubts of the team.
 - **Colleagues in the US and India**: With different time zones, what is written down matters even more.
-- **It follows the design** (AWS): I review what was built before it moves forward. If reality changed, the decision is updated.
+- **It follows the design** (AWS): He reviews what was built before it moves forward. If reality changed, the decision is updated.
 
 **Why this way.** With the reasons in writing, everyone builds the same design, even from different countries.
 
@@ -1906,7 +1906,7 @@ flowchart LR
 - **One process for every market** (Databricks): It reads what to run and in what order. One process does the work of many made to measure.
 - **Each market’s settings** (Metadata): A new market is a new configuration, not new code.
 - **Clean data** (Silver · PySpark): The same names and formats for all markets.
-- **Ready for finance** (Gold · PySpark): Sales, cost of sales and operating expenses. The reconciliation from silver to gold was my part.
+- **Ready for finance** (Gold · PySpark): Sales, cost of sales and operating expenses. The reconciliation from silver to gold was Tomás’s part.
 - **Before and after, compared** (A/B validation): The old process and the new one run with the same data, and every difference is explained.
 - **Identical numbers**: Only then is the old one turned off.
 
@@ -2642,7 +2642,7 @@ flowchart LR
 - **Movement** (IMU): It feels acceleration and turning.
 - **Heartbeat** (Heart rate): Beats per minute.
 - **Temperature**: Of the skin, throughout the day.
-- **Reads the three signals** (Microcontroller): It decides when to read each sensor. I designed the circuit and its physical shape.
+- **Reads the three signals** (Microcontroller): It decides when to read each sensor. Tomás designed the circuit and its physical shape.
 - **Counts steps**: It looks for the pattern of a step within the movement.
 - **Quality of sleep**: It joins stillness, heartbeat and temperature.
 - **A study on diabetes**: To know how active the people in the study are.
@@ -2713,7 +2713,7 @@ flowchart LR
 
 - **One task after another** (Company’s own servers): Each cycle took about four weeks. If something failed, it had to start over.
 - **The files, in the cloud** (Amazon S3): First we chose which history was needed, so as not to move everything.
-- **Many machines at once** (Databricks + PySpark): I rewrote the process so the work is shared among several machines. This is what made it fast.
+- **Many machines at once** (Databricks + PySpark): Tomás rewrote the process so the work is shared among several machines. This is what made it fast.
 - **One variable at a time** (Bivariate): How much does each piece of data help to predict? It was the longest stage.
 - **All against all** (Multivariate): It removes the ones that repeat information.
 - **Useful groups** (Recategorization): It joins values that behave the same.
@@ -3558,7 +3558,7 @@ flowchart LR
 - **Access with no open doors** (Session Manager): To reach the database you open a temporary tunnel. There are no ports or SSH keys.
 - **A label with who created it** (EventBridge + Lambda): New resources in eight AWS services are labeled in less than a minute. That way you know whose each cost is.
 
-**Why this way.** Separate accounts keep a mistake or a cost from spreading. And because everything is code, opening and closing one is repeatable: I already did the full cycle.
+**Why this way.** Separate accounts keep a mistake or a cost from spreading. And because everything is code, opening and closing one is repeatable: Tomás already did the full cycle.
 
 </details>
 

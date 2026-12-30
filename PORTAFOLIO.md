@@ -1249,7 +1249,7 @@ flowchart LR
   end
   subgraph z1["El diseño"]
     direction TB
-    n_dis["Diseño la solución<br/>Arquitectura de datos"]
+    n_dis["Diseña la solución<br/>Arquitectura de datos"]
     n_dec["Cada decisión, por escrito<br/>Con su razón"]
   end
   subgraph z2["El equipo"]
@@ -1269,12 +1269,12 @@ flowchart LR
   n_pai --> n_rev
 ```
 
-- **El negocio explica qué necesita**: Empiezo por entender qué decisión o proceso depende de esos datos.
-- **Diseño la solución** (Arquitectura de datos): Qué piezas hay, cómo encajan y dónde vive cada dato.
+- **El negocio explica qué necesita**: Empieza por entender qué decisión o proceso depende de esos datos.
+- **Diseña la solución** (Arquitectura de datos): Qué piezas hay, cómo encajan y dónde vive cada dato.
 - **Cada decisión, por escrito** (Con su razón): Qué se eligió, qué se descartó y por qué. Así nadie adivina meses después.
-- **6 desarrolladores construyen**: También ayudo a construir, y resuelvo las dudas del equipo.
+- **6 desarrolladores construyen**: También ayuda a construir, y resuelve las dudas del equipo.
 - **Colegas en EE. UU. e India**: Con horarios distintos, lo escrito importa todavía más.
-- **Que siga el diseño** (AWS): Reviso lo construido antes de avanzar. Si la realidad cambió, se actualiza la decisión.
+- **Que siga el diseño** (AWS): Revisa lo construido antes de avanzar. Si la realidad cambió, se actualiza la decisión.
 
 **Por qué así.** Con las razones por escrito, todos construyen el mismo diseño, aunque estén en distintos países.
 
@@ -1906,7 +1906,7 @@ flowchart LR
 - **Un proceso para todos los mercados** (Databricks): Lee qué correr y en qué orden. Un proceso hace el trabajo de muchos a la medida.
 - **Los ajustes de cada mercado** (Metadatos): Un mercado nuevo es una configuración nueva, no código nuevo.
 - **Datos limpios** (Silver · PySpark): Los mismos nombres y formatos para todos los mercados.
-- **Listos para finanzas** (Gold · PySpark): Ventas, costo de ventas y gastos operativos. La conciliación de silver a gold fue mi parte.
+- **Listos para finanzas** (Gold · PySpark): Ventas, costo de ventas y gastos operativos. La conciliación de silver a gold fue la parte de Tomás.
 - **Antes y después, comparados** (Validación A/B): El proceso de antes y el nuevo corren con los mismos datos, y cada diferencia se explica.
 - **Números idénticos**: Solo entonces se apaga el de antes.
 
@@ -2642,7 +2642,7 @@ flowchart LR
 - **Movimiento** (IMU): Siente la aceleración y el giro.
 - **Latido** (Frecuencia cardiaca): Latidos por minuto.
 - **Temperatura**: De la piel, a lo largo del día.
-- **Lee las tres señales** (Microcontrolador): Decide cuándo leer cada sensor. Diseñé el circuito y su forma física.
+- **Lee las tres señales** (Microcontrolador): Decide cuándo leer cada sensor. Tomás diseñó el circuito y su forma física.
 - **Cuenta pasos**: Busca el patrón de un paso dentro del movimiento.
 - **Calidad del sueño**: Junta quietud, latido y temperatura.
 - **Un estudio sobre diabetes**: Para saber qué tan activas son las personas del estudio.
@@ -2713,7 +2713,7 @@ flowchart LR
 
 - **Una tarea tras otra** (Servidores propios): Cada ciclo tardaba unas cuatro semanas. Si algo fallaba, había que volver a empezar.
 - **Los archivos, en la nube** (Amazon S3): Primero se eligió qué historia hacía falta, para no mover todo.
-- **Muchas máquinas a la vez** (Databricks + PySpark): Reescribí el proceso para que el trabajo se reparta entre varias máquinas. Esto fue lo que lo hizo rápido.
+- **Muchas máquinas a la vez** (Databricks + PySpark): Tomás reescribió el proceso para que el trabajo se reparta entre varias máquinas. Esto fue lo que lo hizo rápido.
 - **Una variable a la vez** (Bivariado): ¿Cuánto ayuda cada dato a predecir? Fue la etapa más larga.
 - **Todas contra todas** (Multivariado): Quita las que repiten información.
 - **Grupos útiles** (Recategorización): Junta los valores que se comportan igual.
@@ -3558,7 +3558,7 @@ flowchart LR
 - **Acceso sin puertas abiertas** (Session Manager): Para llegar a la base se abre un túnel temporal. No hay puertos ni llaves SSH.
 - **Etiqueta de quién lo creó** (EventBridge + Lambda): Los recursos nuevos de ocho servicios de AWS quedan etiquetados en menos de un minuto. Así se sabe de quién es cada gasto.
 
-**Por qué así.** Con cuentas separadas, un error o un gasto no se contagia. Y como todo es código, abrir y cerrar una se puede repetir: ya hice el ciclo completo.
+**Por qué así.** Con cuentas separadas, un error o un gasto no se contagia. Y como todo es código, abrir y cerrar una se puede repetir: Tomás ya hizo el ciclo completo.
 
 </details>
 
