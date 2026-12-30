@@ -25,6 +25,13 @@
 <link rel="icon" type="image/png" sizes="48x48" href="img/icono-48.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="Tomás Díaz">
+<!-- La política de seguridad de aquí arriba hace que el navegador pida los programas uno por uno. Con esto pide juntos los de la portada -->
+<link rel="preload" href="css/pagina.css" as="style">
+<link rel="preload" href="js/datos-cerebro.js" as="script">
+<link rel="preload" href="js/datos.js" as="script">
+<link rel="preload" href="js/base.js" as="script">
+<link rel="preload" href="js/mundo.js" as="script">
+<link rel="preload" href="js/cerebro.js" as="script">
 <script src="js/lengua.js"></script>
 <link rel="preload" href="letras/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/pagina.css">
@@ -100,24 +107,24 @@
 </section>
 </main>
 <dialog id="ventana" aria-labelledby="v-titulo" tabindex="-1"><div class="marco"><button id="cerrar" type="button" aria-label="Volver" data-en-de="aria-label:Back"></button><p id="v-titulo"></p><span></span></div><div id="escena"></div></dialog>
-<script src="js/iconos.js" fetchpriority="low"></script>
-<script src="js/arquitecturas.js" fetchpriority="low"></script>
-<script src="js/casos.js" fetchpriority="low"></script>
-<script src="js/mas.js" fetchpriority="low"></script>
-<script src="js/fondo.js" fetchpriority="low"></script>
-<script src="js/ia.js" fetchpriority="low"></script>
-<script src="js/charla.js" fetchpriority="low"></script>
-<script src="js/dibujo.js" fetchpriority="low"></script>
-<script src="js/vistas.js" fetchpriority="low"></script>
-<script src="js/dedo.js" fetchpriority="low"></script>
-<script src="js/muestra.js" fetchpriority="low"></script>
-<script src="js/chat.js" fetchpriority="low"></script>
-<script src="js/salud.js" fetchpriority="low"></script>
-<script src="js/alba.js" fetchpriority="low"></script>
-<script src="js/teams.js" fetchpriority="low"></script>
-<script src="js/more.js" fetchpriority="low"></script>
-<script src="js/ficha.js" fetchpriority="low"></script>
-<script src="js/figuras.js" fetchpriority="low"></script>
-<script src="js/pagina.js" fetchpriority="low"></script>
+<script src="js/iconos.js" defer fetchpriority="low"></script>
+<script src="js/arquitecturas.js" defer fetchpriority="low"></script>
+<script src="js/casos.js" defer fetchpriority="low"></script>
+<script src="js/mas.js" defer fetchpriority="low"></script>
+<script src="js/fondo.js" defer fetchpriority="low"></script>
+<script src="js/ia.js" defer fetchpriority="low"></script>
+<script src="js/charla.js" defer fetchpriority="low"></script>
+<script src="js/dibujo.js" defer fetchpriority="low"></script>
+<script src="js/vistas.js" defer fetchpriority="low"></script>
+<script src="js/dedo.js" defer fetchpriority="low"></script>
+<script src="js/muestra.js" defer fetchpriority="low"></script>
+<script src="js/chat.js" defer fetchpriority="low"></script>
+<script src="js/salud.js" defer fetchpriority="low"></script>
+<script src="js/alba.js" defer fetchpriority="low"></script>
+<script src="js/teams.js" defer fetchpriority="low"></script>
+<script src="js/more.js" defer fetchpriority="low"></script>
+<script src="js/ficha.js" defer fetchpriority="low"></script>
+<script src="js/figuras.js" defer fetchpriority="low"></script>
+<script src="js/pagina.js" defer fetchpriority="low"></script>
 </body>
 </html>
