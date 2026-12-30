@@ -32,5 +32,5 @@
   const aleja = () => nivel > 1 ? ir(1, area) : nivel && ir(0), sigue = s => { if (nivel === 1) return ir(1, (area + s + TEMAS.length) % TEMAS.length); const N = TEMAS.length * 3, i = (area * 3 + pro + s + N) % N; ir(2, i / 3 | 0, i % 3); };
   sube.onclick = aleja; pasa.append(boton('', null, () => sigue(-1), 'atras', {'aria-label':['Previous','Anterior']}), boton('', null, () => sigue(1), 'sig', {'aria-label':['Next','Siguiente']})); cer.addEventListener('keydown', e => { if (e.key === 'Escape' && nivel) { e.preventDefault(); aleja(); } });
   cer.dataset.nivel = 0; cambia(ficha0()); mundo.mide(); const remide = () => { [...AR, ...NO.flat(), ...chips.map(c => c.b)].forEach(b => { b._w = b._h = 0; }); mundo.mide(); }; X.oyen.push(remide); document.fonts?.ready.then(remide); new ResizeObserver(() => { if (nivel > 1) { const A = abanico(chips.length); chips.forEach((c, i) => { [c.x, c.y, c.c] = A[i]; }); } remide(); }).observe(cer);
-  // Entra completo y de una sola vez: el resplandor, la red y los nombres, con un fundido corto
-  X.iconos(); X.inicia(1); requestAnimationFrame(() => cer.classList.add('listo')); }
+  // La entrada: el resplandor, los puntos de arriba hacia abajo, lo que los une (mundo.js) y al final los nombres. Nada espera a que termine: se puede tocar desde el principio
+  X.iconos(); X.inicia(1); requestAnimationFrame(() => cer.classList.add('listo')); setTimeout(() => cer.classList.add('nacio'), quieto.matches ? 0 : 950); cer.addEventListener('pointerdown', () => cer.classList.add('nacio'), {once:true}); }
