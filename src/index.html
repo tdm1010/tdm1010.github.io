@@ -37,28 +37,32 @@
 <link rel="stylesheet" href="css/pagina.css">
 </head>
 <body>
-<a class="salto" href="#ask" data-en="Skip to the chat">Ir al chat</a>
+<a class="salto" href="#dock" data-en="Skip to the question box">Ir al campo para preguntar</a>
 <div class="velo" aria-hidden="true"></div>
 <header id="barra" data-tono="alto">
   <a class="nombre" href="#top">Tomás Díaz</a>
-  <nav aria-label="Principal" data-en-de="aria-label:Main"><a href="#demos" data-ic="rejilla"><span>Demos</span></a><a href="#ask" data-ic="chat"><span data-en="Ask me">Pregúntame</span></a><a class="in" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="me noopener noreferrer" data-ic="in"><span>LinkedIn</span></a><a class="in" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span>GitHub</span></a></nav>
+  <nav aria-label="Principal" data-en-de="aria-label:Main"><a class="cer" href="#top" data-ic="red"><span data-en="My brain">Mi cerebro</span></a><a href="#demos" data-ic="rejilla"><span>Demos</span></a><a class="in" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="me noopener noreferrer" data-ic="in"><span>LinkedIn</span></a><a class="in" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span>GitHub</span></a></nav>
   <button id="idioma" type="button" aria-label="Switch to English"><span aria-hidden="true">ES</span><span aria-hidden="true">EN</span></button>
 </header>
 <main>
-<section id="top" class="noche portada">
+<!-- La mesa: la portada y la plática, una debajo de la otra. El cerebro se queda fijo detrás de las dos y se encoge al bajar -->
+<div id="mesa">
+<div class="cielo"><i class="m-luz" aria-hidden="true"></i><canvas id="globo" aria-hidden="true"></canvas><span class="m-rot" aria-hidden="true" hidden></span><p class="m-pie" aria-hidden="true" data-en="Each dot is a project. The ones I’m reading light up.">Cada punto es un proyecto. Se encienden los que estoy leyendo.</p></div>
+<section id="top" class="portada">
   <div class="frente">
-    <img class="cara" src="img/cara.webp" fetchpriority="high" width="104" height="104" alt="Tomás Díaz" draggable="false">
+    <img class="cara" src="img/cara.webp" fetchpriority="high" width="96" height="96" alt="Tomás Díaz" draggable="false">
     <h1 data-en="I’m Tomás Díaz, an&nbsp;AI, data and cloud architect">Soy Tomás Díaz, arquitecto de&nbsp;IA, datos y&nbsp;nube</h1>
     <p class="guia" data-en="I love turning ideas into something real: AI agents and data platforms with an impact you can measure.">Me apasiona volver reales las ideas: agentes de IA y plataformas de datos con un impacto que se puede medir.</p>
   </div>
   <noscript><p class="guia sinjs">Las demos y el chat necesitan JavaScript. Mis proyectos también están escritos en <a href="https://github.com/tdm1010/tdm1010.github.io/blob/main/PORTAFOLIO.md">español</a> y en <a href="https://github.com/tdm1010/tdm1010.github.io/blob/main/PORTFOLIO.md" lang="en">English</a>.</p></noscript>
   <div id="cerebro" data-nivel="0" role="region" aria-label="Mi cerebro, un mapa de mis proyectos" data-en-de="aria-label:My brain, a map of my projects">
-    <canvas id="globo" aria-hidden="true"></canvas>
     <div id="rotulos"></div>
     <div class="c-sube"><button id="c-atras" type="button"></button><span id="c-pasa"></span></div>
     <div id="fichas"></div>
   </div>
 </section>
+<section id="ask" class="ask" aria-label="Pregúntame" data-en-de="aria-label:Ask me"></section>
+</div>
 <!-- Primero la portada y su cerebro. El chat y las demos llegan después -->
 <script src="js/datos-cerebro.js"></script>
 <script src="js/datos.js"></script>
@@ -73,14 +77,6 @@
   <div class="titulo"><h2 data-en="Demos you can use">Demos para usar</h2></div>
   <div id="vitrina"></div>
   <p class="nota" data-en="Companies, people and numbers are made up.">Empresas, personas y números inventados.</p>
-</section>
-
-<section id="ask" class="noche">
-  <div class="titulo"><h2 data-en="Ask me anything">Pregúntame lo que quieras</h2></div>
-  <div class="platica">
-    <div class="retrato"><img src="img/tomas.webp" loading="lazy" width="1152" height="1440" alt="Tomás de pie bajo unos árboles llenos de luces" data-en-de="alt:Tomás standing under trees full of lights" draggable="false"></div>
-    <div id="platica" class="vidrio"></div>
-  </div>
 </section>
 
 <div class="amanecer" aria-hidden="true"></div>
@@ -101,13 +97,18 @@
 </section>
 <div class="ocaso" aria-hidden="true"></div>
 
-<section id="contact" class="noche centro fin">
+<section id="contact" class="noche fin">
+  <div class="adios">
+  <img src="img/tomas.webp" loading="lazy" width="1152" height="1440" alt="Tomás de pie bajo unos árboles llenos de luces" data-en-de="alt:Tomás standing under trees full of lights" draggable="false">
+  <div>
   <h2 data-en="Let’s talk">Platiquemos</h2>
   <p class="guia" data-en="If you have a real problem that AI could solve, write to me.">Si tienes un problema real que la IA pueda resolver, escríbeme.</p>
   <p class="acciones"><a class="boton" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="noopener noreferrer" data-en="Message me on LinkedIn">Escríbeme por LinkedIn</a><a class="suelto" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span data-en="See my GitHub">Ver mi GitHub</span></a></p>
+  </div></div>
   <footer><span>Tomás Díaz Mancilla</span><span data-en="I keep the agent’s questions and answers for 90 days, without names.">Guardo las preguntas y respuestas del agente por 90 días, sin nombres.</span></footer>
 </section>
 </main>
+<div id="dock"></div>
 <dialog id="ventana" aria-labelledby="v-titulo" tabindex="-1"><div class="marco"><button id="cerrar" type="button" aria-label="Volver" data-en-de="aria-label:Back"></button><p id="v-titulo"></p><span></span></div><div id="escena"></div></dialog>
 <script src="js/iconos.js" defer fetchpriority="low"></script>
 <script src="js/arquitecturas.js" defer fetchpriority="low"></script>
@@ -122,7 +123,6 @@
 <script src="js/dedo.js" defer fetchpriority="low"></script>
 <script src="js/muestra.js" defer fetchpriority="low"></script>
 <script src="js/chat.js" defer fetchpriority="low"></script>
-<script src="js/constela.js" defer fetchpriority="low"></script>
 <script src="js/platicas.js" defer fetchpriority="low"></script>
 <script src="js/version.js" defer fetchpriority="low"></script>
 <script src="js/piezas.js" defer fetchpriority="low"></script>

@@ -5,7 +5,7 @@ globalThis.VERSION = (() => {
 const MIA = document.querySelector('meta[name=version]')?.content, MIN = 6e4, CADA = 10 * MIN, QUIETA = 5 * MIN, OTRA_VEZ = 15 * MIN, CLAVE = 'version';
 let nueva = null, vista = 0, tocada = Date.now();
 const lee = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } };
-const libre = () => !document.querySelector('.para') && ![...document.querySelectorAll('textarea,input')].some(e => e.value.trim()) && !document.querySelector('#ventana[open]:not([data-app=ask])') && document.querySelector('#cerebro')?.dataset.nivel === '0';
+const libre = () => !document.querySelector('.para') && ![...document.querySelectorAll('textarea,input')].some(e => e.value.trim()) && !document.querySelector('#ventana[open]') && document.querySelector('#cerebro')?.dataset.nivel === '0';
 // Si después de cambiarse sigue igual (la red guardó la de antes), no insiste: espera un rato. Sin dónde anotarlo no se cambia, para no dar vueltas
 function cambia(q) {
   const x = lee(CLAVE); if (x?.v === nueva && Date.now() - x.t < OTRA_VEZ) return false;

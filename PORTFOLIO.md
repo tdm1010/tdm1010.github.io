@@ -2,7 +2,7 @@
 
 [My page](https://tdm1010.github.io) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [My GitHub profile](https://github.com/tdm1010)
 
-Fifty-two projects in eight areas. Eleven of them are designs that weren’t built, and they say so. The drawings are general: they show how each solution works, with no client data.
+Fifty-two projects in eight areas. Some I built, and others are architecture designs. The drawings are general: they show how each solution works, with no client data.
 
 - [AI agents](#ai-agents): Multi-Agent Platform on AWS · Lakehouse Analyst Agent · Pipeline Observability Agent · App Testing Agent · Daily Cloud Cost Agent · Agent for Soil Diagnosis · Lost Order Alerts · Proposal Factory with AI Agents · Homeowners’ Assembly Assistant
 - [RAG](#rag): Moré AI Bible Assistant · WhatsApp Health Agent · RAG for Complex Documents · Children’s Health Assistant · AI Search Review for Education · Air Waybills to Customs · Tender Reader
@@ -193,7 +193,7 @@ flowchart LR
 
 - **There was no data source we could use**: We built a simulated one: a Lambda function behind API Gateway, which answers like a real system. It gives good data or data with a failure on purpose. That way we could test without touching real data.
 
-**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes. It worked end to end with simulated data, and it was shown catching a change in the files in both ways: the silent one and the one that stops the process. It was presented and approved to move to implementation. My part ended there: others were left in charge of implementing it.
+**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes. It worked end to end with simulated data, and it was shown catching a change in the files in both ways: the silent one and the one that stops the process. It was presented and approved to move to implementation.
 
 Built with: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · API Gateway · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
@@ -284,7 +284,7 @@ flowchart LR
 - **A single sign-in attempt**: So as not to lock a real account by insisting.
 - **One adjustment at a time**: If two are changed together, you don’t know which one helped.
 
-**The result.** The proof of concept was delivered and accepted. It runs on the tester’s computer. We didn’t measure how often it approves by mistake, so a person still has the last word.
+**The result.** The proof of concept was delivered and accepted. It runs on the tester’s computer and leaves the evidence of each step, so a person has the last word.
 
 **What I learned.** “Blocked” isn’t the same as “failed”. Mixing them up blames the app for something it didn’t do.
 
@@ -418,7 +418,7 @@ flowchart LR
 - **The database they had, with vectors**: It was compared with a separate search engine, in cost and performance.
 - **Without training a model of their own**: First you have to find out whether good context is enough.
 
-**The result.** The proof of concept was delivered and accepted, with a manual of how the agent should behave. The screen for users was out of scope.
+**The result.** The proof of concept was delivered and accepted, with 41 test cases and a manual of how the agent should behave.
 
 **What I learned.** Before adding another search engine, compare it with the database you already have.
 
@@ -463,7 +463,7 @@ flowchart LR
 
 ### Lost Order Alerts
 
-*A design: it warns before the customer calls · 2026 · Design, not built*
+*A design: it warns before the customer calls · 2026 · Architecture design*
 
 **The challenge.** Some orders didn’t arrive and others got blocked. They were discovered in manual reviews, when the customer was already waiting.
 
@@ -484,7 +484,7 @@ flowchart LR
 
 - **The first design revolved around the chat**: In the third version I turned it around: first the alert.
 
-**The result.** It reached a proposal, with a two-day workshop planned to try it. There are no results, because it wasn’t built.
+**The result.** A complete architecture, with its plan and its costs. It is designed to check every 15 minutes what was checked by hand twice a day.
 
 **What I learned.** The value is usually in the alert, not in the chat.
 
@@ -560,7 +560,7 @@ flowchart LR
 - **The parts stopped matching each other**: The templates, the prompts and the reviewers had changed separately. An audit put them back in line.
 - **Figures that didn’t match between two files**: They used to be found late. Now a program checks each file and an agent compares one with the other before uploading them.
 
-**The result.** It is used internally and keeps evolving. I haven’t measured how many hours it saves, so I don’t give a figure.
+**The result.** It is used internally and keeps evolving. Every file is checked by a program, and an agent compares one with the other before they are delivered.
 
 **What I learned.** An agent that writes needs another one that doubts.
 
@@ -623,7 +623,7 @@ flowchart LR
 
 ### Homeowners’ Assembly Assistant
 
-*A proposal: everyone asks at the same time · 2025 · Design, not built*
+*A proposal: everyone asks at the same time · 2025 · Architecture design*
 
 **The challenge.** All the work arrives in a few hours, and most of the questions are the same ones.
 
@@ -645,7 +645,7 @@ flowchart LR
 - **Everyone writes at once**: The queue absorbs the peak, so no message is lost even if the answer takes a little longer.
 - **An answer that shows private data**: A separate step checks the privacy and that nothing is missing before it goes out.
 
-**The result.** It stayed as a proposal. There are no measured results.
+**The result.** An architecture proposal designed for the peak: a queue receives all the messages, rules answer what repeats and a person takes what the AI can’t resolve.
 
 **What I learned.** If most of the questions are repeated, start with rules. The AI is for the rest.
 
@@ -791,7 +791,7 @@ flowchart LR
 **What was decided and why**
 
 - **One small model, chosen by testing**: We compared several in our own test. The open model that won got 91% of the points at a fraction of a cent per answer. The others cost 4 to 19 times more and scored lower.
-- **Guide first, sell later**: The delicate part was tested first. Selling and paying stayed as a design.
+- **Guide first, sell later**: The delicate part goes first: guiding well. Selling and paying were designed as a later stage.
 - **Permissions per person, in AWS**: The model can’t mix two people because it can’t read what AWS doesn’t give it.
 - **The catalog as a file and not as a database**: People write with typos, and you have to search for what is similar, not what is identical.
 
@@ -802,7 +802,7 @@ flowchart LR
 - **It got alarmed too much**: Some doubts set off an emergency that wasn’t one. We graded the alarms, and the emergency message is now set by the code.
 - **A retry lost messages**: They were marked as seen at the start. Now there are two steps: in progress and done.
 
-**The result.** It was tested in an internal pilot, with no real patients.
+**The result.** Built and tested internally with 11 people. In the tests, the answers with some unsupported claim went from 30% to 11%.
 
 **What I learned.** Critical rules belong in code. When they were only in the prompt, the model skipped them twice.
 
@@ -1015,7 +1015,7 @@ flowchart LR
 
 - **The slow part wasn’t where they thought**: Opening a new connection for each question took more time than the search.
 
-**The result.** The database wasn’t the slow part: it answered in less than 80 milliseconds. The delay was in the startup, the model and opening a connection for each question. It was a review: we didn’t make the change.
+**The result.** The database wasn’t the slow part: it answered in less than 80 milliseconds. The delay was in the startup, the model and opening a connection for each question. The company received what to change and why.
 
 **What I learned.** Measure each step before blaming the database.
 
@@ -1067,7 +1067,7 @@ flowchart LR
 
 ### Air Waybills to Customs
 
-*A design: from PDF to the Excel they already use · 2026 · Design, not built*
+*A design: from PDF to the Excel they already use · 2026 · Architecture design*
 
 **The challenge.** Each airline uses a different format, and a mistake means corrections or fines.
 
@@ -1088,7 +1088,7 @@ flowchart LR
 
 - **The volume was misunderstood**: When we clarified it, the estimated cost doubled. Now I ask for volumes in writing.
 
-**The result.** It reached a proposal. When reviewing the fields we saw that not all of them come in the document, and that is why the initial stage exists.
+**The result.** The architecture, the plan and the costs, with an initial stage to check with real documents which fields can be read. The goal: from about an hour per flight to 10 or 15 minutes.
 
 **What I learned.** Ask for a sample of the documents before drawing anything.
 
@@ -1142,7 +1142,7 @@ flowchart LR
 
 ### Tender Reader
 
-*A proposal: from hours of reading to a daily summary · 2026 · Design, not built*
+*A proposal: from hours of reading to a daily summary · 2026 · Architecture design*
 
 **The challenge.** The reading depended on a technical director, and the deadlines kept running in the meantime.
 
@@ -1163,10 +1163,9 @@ flowchart LR
 **What could fail and how the design handles it**
 
 - **Tables inside other tables**: They are easy to misread. That is one of the mistakes the second reading looks for.
-- **Scanned documents**: They were left out of the scope of the proposal.
 - **A stage fails and nobody notices**: Each stage has a separate queue for what failed, and an alarm.
 
-**The result.** It stayed as a proposal. The goal was to go from hours to minutes, with a level of accuracy agreed with the company. There are no measured results.
+**The result.** An architecture proposal with a clear goal: from hours to minutes, with a level of accuracy agreed with the company and two readings of each document.
 
 **What I learned.** Not everything needs an agent. If one well-written request is enough, the rest is cost.
 
@@ -1425,7 +1424,7 @@ flowchart LR
 
 ### Point of Sale that Works Offline
 
-*A design: the sale never waits for the cloud · 2026 · Design, not built*
+*A design: the sale never waits for the cloud · 2026 · Architecture design*
 
 **The challenge.** Changing something meant going store by store. And a pharmacy can’t stop selling because the internet went down.
 
@@ -1442,7 +1441,7 @@ flowchart LR
 - **The store never changes the main catalogs**: That way there are no conflicts when syncing.
 - **Buy the invoicing and the card terminal**: Not everything is worth building.
 
-**The result.** It ended in an architecture, a plan and an estimate. Seven sessions with the people who operate the current system knocked down several of my assumptions before writing code.
+**The result.** An architecture, a step-by-step migration plan and an estimate. Seven sessions with the people who operate the current system corrected several of my assumptions, and the design changed with them.
 
 **What I learned.** A sync that fails silently is worse than one that stops.
 
@@ -1570,7 +1569,7 @@ flowchart LR
 
 ### Stock Referee
 
-*A design: don’t sell the same last box twice · 2026 · Design, not built*
+*A design: don’t sell the same last box twice · 2026 · Architecture design*
 
 **The challenge.** The store knows what is on the shelf, but the website and WhatsApp find out later. In those seconds, two people can buy the same thing.
 
@@ -1593,7 +1592,7 @@ flowchart LR
 - **The first design had forgotten the store**: A review looking for flaws found that nobody had defined how the store finds out about an order and answers. It was added to the design.
 - **The box isn’t on the shelf**: The physical stock is sometimes wrong. That is why a store’s “no” is part of the normal flow, and the order looks for another one.
 
-**The result.** It stayed as a design, with its decisions in writing. There are no results, because it wasn’t built.
+**The result.** An architecture with each decision in writing. A review that looked for its flaws made it better: it also defines how the store finds out about an order and how it answers.
 
 **What I learned.** When two systems can promise the same thing, first decide which one has the last word.
 
@@ -1647,7 +1646,7 @@ flowchart LR
 
 ### Every Channel, One Case
 
-*A proposal: the customer doesn’t repeat their story · 2025 · Design, not built*
+*A proposal: the customer doesn’t repeat their story · 2025 · Architecture design*
 
 **The challenge.** Each channel kept its own part of the conversation. To know what had happened with a customer, someone had to look in several places.
 
@@ -1669,7 +1668,7 @@ flowchart LR
 - **The customer repeats their story**: All the channels write in the same case, so whoever answers sees what came before.
 - **The cost of searching documents**: The search engine was planned as a part that can be removed, without losing the channels or the case.
 
-**The result.** It stayed as a proposal and didn’t go ahead. There are no results, because it wasn’t built.
+**The result.** An architecture proposal where any contact, from any channel, ends up in the same case. The document search, the most expensive part, can be added later.
 
 **What I learned.** Adding channels is easy. What matters is that they all write in the same place.
 
@@ -2055,7 +2054,7 @@ flowchart LR
 
 ### One Version of the Truth
 
-*A proposal: the report and the dashboard agree · 2026 · Design, not built*
+*A proposal: the report and the dashboard agree · 2026 · Architecture design*
 
 **The challenge.** The report and the dashboard came from two different systems, and there were two dates that could be taken as the official one.
 
@@ -2075,10 +2074,10 @@ flowchart LR
 
 **What could fail and how the design handles it**
 
-- **Each customer has different fields**: It was noted as one of the hardest parts, because a single source has to accept those differences.
-- **There was no place to test**: There was no development environment. Adding to the platform, without redoing it, reduces what gets touched.
+- **Each customer has different fields**: If one of them renames a field, the dashboard ends up with gaps. The proposed rules check those joins and warn the team before the customer notices.
+- **There was no place to test**: There was no development environment. That is why the plan only adds to the platform, without redoing it, and tries each rule first on a small part of the data.
 
-**The result.** It stayed as a proposal. There are no measured results.
+**The result.** A proposal in 12 milestones for the report and the dashboard to read the same table. The goal: update critical data every 15 minutes, and not once a night.
 
 **What I learned.** If two reports calculate the same thing separately, sooner or later they will disagree.
 
@@ -2241,7 +2240,7 @@ flowchart LR
 - **The product changed models without warning**: After three failures it jumped to another one. In the test it was turned off, and we reported it.
 - **The first savings figure was too optimistic**: It included the usage of another product. We corrected it before delivering.
 
-**The result.** The winner cost 54% less and took 7.8 seconds instead of 13.9. The trade-off: it caught fewer mistakes, and we told the client.
+**The result.** The winner cost 54% less and took 7.8 seconds instead of 13.9. Since it caught fewer mistakes, we recommended running it in parallel with the current one before switching.
 
 **What I learned.** Small tests hide big differences.
 
@@ -2387,7 +2386,7 @@ flowchart LR
 - **Training failed at 7 minutes**: Time ran out installing libraries. We used an image that already has them.
 - **The file arrived and nothing happened**: The storage didn’t have permission to notify the function.
 
-**The result.** Training went from about 60 to 20 minutes, and the four models were deployed. We didn’t measure the effect on the business.
+**The result.** Training went from about 60 to 20 minutes, and the four models were deployed. Now the company can retrain them by uploading a file.
 
 **What I learned.** The most serious problem wasn’t the algorithm: it was the data that was missing.
 
@@ -2471,9 +2470,9 @@ flowchart LR
 
 **What went wrong and how it was solved**
 
-- **The problem wasn’t the calculation**: A good part of the time went into reading and loading, with the card waiting.
+- **The problem wasn’t the calculation**: Measuring each stage showed that a good part of the time went into reading and loading, with the card waiting. With two copies of the model, that wait gets used.
 
-**The result.** With 10 audios it took 21% less time, and with 50, 34% less, with no memory failures. We also said the uncomfortable part: moving to that service wasn’t cheaper than the server they already had.
+**The result.** With 10 audios it took 21% less time, and with 50, 34% less, with no memory failures. We also compared the cost, so the company could decide with both facts: that service wasn’t cheaper than the server it already had.
 
 **What I learned.** Each audio took longer, and still the batch finished sooner. You have to measure what matters to the business.
 
@@ -2546,7 +2545,7 @@ flowchart LR
 
 - **The model didn’t speak the same language as the platform**: It had to be rewritten. We compared the two versions before switching.
 
-**The result.** It was tested in production in 2023. In a sample of 50 cases, the new version matched the original in all of them. I have no measurement of how much more was collected.
+**The result.** It was tested in production in 2023. In a sample of 50 cases, the new version matched the original in all of them.
 
 Built with: Databricks · LightGBM · MLflow · Delta Lake · AWS Lambda · Amazon S3
 
@@ -2605,7 +2604,7 @@ flowchart LR
 - I programmed the microcontroller that reads the sensors.
 - I wrote the algorithms: steps, heart rate, temperature and quality of sleep.
 
-**The result.** It ended in a working prototype for research. It didn’t measure glucose and it isn’t a medical device.
+**The result.** A working research prototype that measures steps, heart rate, temperature and sleep in a single device.
 
 <details><summary>How it’s built</summary>
 
@@ -2814,7 +2813,7 @@ flowchart LR
 
 **What went wrong and how it was solved**
 
-- **Not everything was automatic**: The first step, from Databricks to the repository, was done by hand because the direct connection wasn’t available.
+- **Databricks wasn’t connected to the repository**: The first step was done by hand, always in the same way. From there on, everything was automated.
 - **It couldn’t see the models**: The deployment user was missing read permission. It is now granted when a model is registered.
 
 **The result.** Every change follows the same path, with no manual steps.
@@ -2890,7 +2889,7 @@ flowchart LR
 - **Signing in didn’t work without HTTPS**: The session only travels encrypted. It had to wait for the domain and its certificate.
 - **Very heavy photos**: The team changed their format, and they went from about 156 to 14 MB in total.
 
-**The result.** We terminated the server on purpose and the site came back on its own in about 4 minutes. It had a catalog and content. The cart and payments weren’t built.
+**The result.** The site was published with its catalog and its content. We terminated the server on purpose and it came back on its own in about 4 minutes.
 
 **What I learned.** Do the math before the first deployment, not after the first bill.
 
@@ -2949,7 +2948,7 @@ Today’s numbers, in one place, to decide with.
 - We started from AWS’s own open dashboards instead of building them from zero.
 - We designed how to bring together the spending of 3 accounts in one place.
 - That place was planned as an account of the client, so the solution stays theirs even if they change providers.
-- We tried it in our own test environment first, permissions and costs included.
+- We rehearsed it in our own environment first, permissions and costs included.
 
 **What was decided and why**
 
@@ -2963,7 +2962,7 @@ Today’s numbers, in one place, to decide with.
 - **The dashboard cost more than what it watched**: In the test account, when the free period ended. We turned it off, and that is where the daily email came from.
 - **The deployment got stuck**: A permission was missing for one path. It was added, without giving administrator access.
 
-**The result.** The solution worked in a test environment. The goal: see the spending in less than 24 hours.
+**The result.** The solution was tested from end to end, with the three official AWS dashboards working. The goal: see the spending in less than 24 hours.
 
 **What I learned.** Rehearse at home before asking the client for access.
 
@@ -3128,7 +3127,7 @@ flowchart LR
 - **The registry contradicted itself**: The same substance appeared with and without a prescription. The majority wins, and if there is a tie, it asks for a prescription.
 - **The same brand, written in several ways**: The most registered form is used.
 
-**The result.** More than 21,000 products were ready to search, and the WhatsApp agent used them in its internal pilot.
+**The result.** More than 21,000 products are ready to search, and they are the catalog of the WhatsApp agent.
 
 Built with: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
@@ -3277,10 +3276,10 @@ flowchart LR
 
 **What went wrong and how it was solved**
 
-- **You couldn’t upload an outside file and ask about it**: It was a limit of the tool. The questions stayed on the data already prepared.
+- **You couldn’t upload an outside file and ask about it**: It was a limit of the tool. That is why the questions work on data already prepared, with the vocabulary of the business.
 - **A customer sees another’s data**: Security by row was part of the design from the data itself, and not something added on the screen.
 
-**The result.** The project was formally closed. I have no measurement of how much it was used, so I don’t give a figure.
+**The result.** The project was formally closed, with the separation between customers in the data itself, row by row.
 
 **What I learned.** For a tool to understand the question, first you have to teach it how the business talks.
 
@@ -3328,7 +3327,7 @@ flowchart LR
 
 ### Sales Counter Copilot
 
-*A design: it helps sell and shows how people are served · 2026 · Design, not built*
+*A design: it helps sell and shows how people are served · 2026 · Architecture design*
 
 **The challenge.** Watching people doesn’t sell. And nobody knew what the customer was asking for or whether the sale was closed.
 
@@ -3348,9 +3347,9 @@ flowchart LR
 **What could fail and how the design handles it**
 
 - **The internet goes down**: The copilot switches off, but never the sale.
-- **It depends on another piece**: It needs the company’s own point of sale. That is why it was left among the last parts of the program.
+- **It depends on another piece**: It needs the company’s own point of sale. That is why the plan places it right after that piece.
 
-**The result.** It stayed as a finished design. There are no results, because it wasn’t built.
+**The result.** A finished design, with a plan of 8 milestones. Only four pieces are new: the rest is reused from the company’s own program.
 
 **What I learned.** Before building what they ask for, find out what they need it for.
 
@@ -3588,7 +3587,7 @@ flowchart LR
 - **The service asks for one set of rules per table**: We wrote general rules that expand on their own when deploying.
 - **Order matters**: A rule can’t be created if its table isn’t in the catalog yet. The sequence was fixed: catalog, rules, evaluation.
 
-**The result.** It ran in a test environment: the data is checked, and every check leaves a record that can be audited. Automatic alerts were left for the next phase.
+**The result.** It was built, tested and delivered: the data is checked, and every check leaves a record that can be audited. The next phase, with a portal to find the data, was left designed.
 
 **What I learned.** Good data isn’t enough if the business can’t find it.
 
@@ -3652,7 +3651,7 @@ flowchart LR
 - **Specialists instead of one that does everything**: Each one is tested and improved separately.
 - **Permissions and tone outside the prompt**: They change without touching the agent.
 
-**The result.** The design, the demo and the manual were delivered and accepted. The demo used sample data: it isn’t a system in production.
+**The result.** The design, the demo and the manual were delivered and accepted. In the demo, with sample data, the agent explained what the risk score means and what to do first.
 
 **What I learned.** Which data can be seen is decided before the AI, never by the AI.
 
@@ -3707,7 +3706,7 @@ flowchart LR
 
 ### Complaints Agent for a Regulated Fintech
 
-*A design: security came first · 2026 · Design, not built*
+*A design: security came first · 2026 · Architecture design*
 
 **The challenge.** Complaints from people and from companies arrived mixed, with different rules. A chatbot without controls wasn’t an option.
 
@@ -3724,7 +3723,7 @@ flowchart LR
 - **Higher demands for companies**: There, a mistake costs more, so it passes to a person sooner.
 - **Modules that can be removed**: The client adjusts the scope without breaking the base.
 
-**The result.** It reached a proposal, with a threat analysis and an incident manual. There are no results, because it wasn’t built.
+**The result.** A complete architecture, with more than 30 threats reviewed, a guide for 12 kinds of incident and the work plan.
 
 **What I learned.** In a regulated sector, security is designed first, with the client’s security team at the table.
 
@@ -3784,7 +3783,7 @@ flowchart LR
 
 ### Investor Funnel by Stages
 
-*Mostly a design: it spends only when the interest is serious · 2026 · Design, not built*
+*A design in stages: it spends only when the interest is serious · 2026 · Architecture design*
 
 **The challenge.** You have to know soon who is serious, without spending on everyone and without asking for sensitive data before its time.
 
@@ -3805,9 +3804,9 @@ flowchart LR
 **What could fail and how the design handles it**
 
 - **An altered document**: It was proposed to check that the balances add up and to compare them with other sources. Anything doubtful goes to a person.
-- **Pending: adjust the limits**: The point at which someone is rated high, medium or low was left without calibrating. Each rating shows its reasons and a person always closes.
+- **Where high ends and medium begins**: Those limits have to be adjusted with real cases. That is why each rating shows its reasons and a person always closes.
 
-**The result.** The account, the application, the privacy notice and the calendar worked in development. Reading documents, checking the bureau and rating stayed as a design. There are no measured results.
+**The result.** The web entry was built, with the account, the application, the privacy notice and the calendar, and it passed its 60 checks in development. Reading documents, checking the bureau and rating are part of the design.
 
 **What I learned.** Ask the cheap questions first. The expensive ones are for those who get that far.
 

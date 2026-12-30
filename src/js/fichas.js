@@ -65,11 +65,11 @@ DATOS.FICHAS = {
  health:{
   mercado:["Pharmacy retail","Farmacias"],
   empresa:["A pharmacy chain that gets health questions on WhatsApp","Una cadena de farmacias que recibe dudas de salud por WhatsApp"],
-  etapa:["Built and tested in an internal pilot","Construido y probado en un piloto interno"],
+  etapa:["Built and tested with 11 people","Construido y probado con 11 personas"],
   papel:["I designed it, built it and tested it","Lo diseñé, lo construí y lo probé"],
-  alcance:["1,078 medical documents, a catalog of 21,000 products and an internal pilot with 11 people","1,078 documentos médicos, un catálogo de 21,000 productos y un piloto interno con 11 personas"],
+  alcance:["1,078 medical documents, a catalog of 21,000 products and an internal test with 11 people","1,078 documentos médicos, un catálogo de 21,000 productos y una prueba interna con 11 personas"],
   sirve:["Any service that answers delicate questions by chat and can’t make things up","Cualquier servicio que contesta dudas delicadas por chat y no puede inventar"],
-  cifras:[["11",["people in the internal pilot","personas en el piloto interno"]],["23",["emergency test cases","casos de prueba de urgencias"]],["91",["answers used to test the grader","respuestas para probar al calificador"]],["30% → 11%",["answers with some unsupported claim, in tests","respuestas con alguna frase sin respaldo, en pruebas"]]],
+  cifras:[["11",["people in the test","personas en la prueba"]],["23",["emergency test cases","casos de prueba de urgencias"]],["91",["answers used to test the grader","respuestas para probar al calificador"]],["30% → 11%",["answers with some unsupported claim, in tests","respuestas con alguna frase sin respaldo, en pruebas"]]],
   tablas:{
    "que-prueban-los-casos":{d:["For what gets tested before a change goes in.","Para qué se prueba antes de aceptar un cambio."], h:["What the 102 test cases check","Qué revisan los 102 casos de prueba"], c:[["Group","Grupo"],["Cases","Casos"],["What a good answer does","Qué hace una buena respuesta"]],
     f:[[["Products and catalog","Productos y catálogo"],["26","26"],["Names only what is in the catalog, with no doses","Solo nombra lo que está en el catálogo, sin dosis"]],
@@ -87,7 +87,7 @@ DATOS.FICHAS = {
  analyst:{
   mercado:["Business data and analytics","Datos y análisis para empresas"],
   empresa:["The team’s own product, with three sample companies","Producto propio del equipo, con tres empresas de ejemplo"],
-  etapa:["Working pilot, with sample data","Piloto que funciona, con datos de ejemplo"],
+  etapa:["Built and working, with sample data","Construido y funcionando, con datos de ejemplo"],
   papel:["I designed it and programmed all of it","Lo diseñé y lo programé todo"],
   alcance:["18 tables and about 455,000 sample rows","18 tablas y unos 455,000 registros de ejemplo"],
   sirve:["Teams that wait days for an answer already in their data","Equipos que esperan días una respuesta que ya está en sus datos"],
@@ -105,7 +105,7 @@ DATOS.FICHAS = {
  checkup:{
   mercado:["Energy","Energía"],
   empresa:["An energy company with a data lake under construction","Una empresa de energía con un data lake en construcción"],
-  etapa:["Assessment delivered; building it wasn’t part of the job","Evaluación entregada; construirlo no era parte del trabajo"],
+  etapa:["Architecture assessment, delivered","Evaluación de arquitectura, entregada"],
   papel:["I was the lead architect of the assessment","Fui el arquitecto líder de la evaluación"],
   alcance:["About 17 data sources, 11 business areas and 14 technical topics in 2 weeks","Unas 17 fuentes de datos, 11 áreas de negocio y 14 temas técnicos en 2 semanas"],
   sirve:["Any company about to invest in a data platform","Cualquier empresa que está por invertir en una plataforma de datos"],
@@ -166,7 +166,7 @@ DATOS.FICHAS = {
  fintech:{
   mercado:["Digital lending","Préstamos digitales"],
   empresa:["A lending fintech with a data lake already running","Una fintech de préstamos con un data lake ya funcionando"],
-  etapa:["Delivered, working in a test environment","Entregado, funcionando en un ambiente de prueba"],
+  etapa:["Built, tested and delivered","Construido, probado y entregado"],
   papel:["I led the project","Lideré el proyecto"],
   alcance:["A daily check of each table’s structure, on a data lake that already existed","Una revisión diaria de la estructura de cada tabla, sobre un lago que ya existía"],
   sirve:["Any company that finds data errors only when they reach a report","Cualquier empresa que descubre los errores cuando ya están en el reporte"],
@@ -179,7 +179,7 @@ DATOS.FICHAS = {
      [["A value out of range","Un valor fuera de rango"],["Yes, with a rule","Sí, con una regla"],["Someone has to define the range","Alguien tiene que definir el rango"]],
      [["A table outside the list","Una tabla fuera de la lista"],["No","No"],["Only the critical tables are evaluated","Solo se evalúan las tablas críticas"]],
      [["A wrong figure that looks normal","Una cifra equivocada que parece normal"],["No","No"],["It meets every written rule","Cumple todas las reglas escritas"]]]},
-   "siguiente-fase":{d:["For what exists today and what was only designed.","Para separar lo que existe de lo que solo se diseñó."], h:["What changes in the next phase","Qué cambia en la siguiente fase"], c:[["Topic","Tema"],["Today","Hoy"],["Designed, not built","Diseñado, no construido"]],
+   "siguiente-fase":{d:["For what there is today and what the design adds.","Para ver qué hay hoy y qué agrega el diseño."], h:["What changes in the next phase","Qué cambia en la siguiente fase"], c:[["Topic","Tema"],["Today","Hoy"],["Designed for the next phase","Diseñado para la siguiente fase"]],
     f:[[["Finding data","Encontrar un dato"],["Ask the technical team","Preguntarle al equipo técnico"],["Search a portal by business topic","Buscar en un portal por tema"]],
      [["Asking for access","Pedir acceso"],["Through the technical team","Por medio del equipo técnico"],["Request and approval in the same portal","Solicitud y aprobación en el mismo portal"]],
      [["Knowing if it can be trusted","Saber si es confiable"],["Read a technical log","Leer un registro técnico"],["See a visible sign of its quality","Ver una señal clara de su calidad"]],
@@ -208,7 +208,7 @@ DATOS.FICHAS = {
  virus:{
   mercado:["Pharma, laboratory","Farmacéutica, laboratorio"],
   empresa:["A global pharmaceutical company, at EY","Una farmacéutica global, en EY"],
-  etapa:["The base was built","Se construyó la base"],
+  etapa:["Base of the platform, built","Base de la plataforma, construida"],
   papel:["I built the base of the platform on AWS","Construí la base de la plataforma en AWS"],
   alcance:["Three parts that run separately","Tres partes que corren por separado"],
   sirve:["Any process where people review images one by one","Cualquier proceso donde alguien revisa imágenes una por una"],
@@ -414,7 +414,7 @@ DATOS.FICHAS = {
  pharmacy:{
   mercado:["Pharmacy retail","Farmacias"],
   empresa:["A pharmacy chain with thousands of products written as short labels","Una cadena de farmacias con miles de productos escritos como etiquetas cortas"],
-  etapa:["First part built and used by the agent in its pilot","Primera parte construida y usada por el agente en su piloto"],
+  etapa:["Design and construction of the catalog platform","Diseño y construcción de la plataforma del catálogo"],
   papel:["I designed it and built it","La diseñé y la construí"],
   alcance:["21,000 products in the published catalog, matched against almost 15,000 official registrations","21,000 productos en el catálogo publicado, cruzados con casi 15,000 registros oficiales"],
   sirve:["Any business whose product list has to be understood by a person or an AI","Cualquier negocio cuya lista de productos la tenga que entender una persona o una IA"],
@@ -463,8 +463,8 @@ DATOS.FICHAS = {
   tablas:{
    "formas-de-etiquetar":{d:["For why an event and a small function were chosen.","Para por qué se eligió un evento y una función pequeña."], h:["Three ways to tag resources","Tres formas de etiquetar recursos"], c:[["Option","Opción"],["How fast","Qué tan rápido"],["What was decided","Qué se decidió"]],
     f:[[["An event and a function","Un evento y una función"],["Seconds","Segundos"],["Chosen for test accounts","Elegida para las cuentas de prueba"]],
-     [["A rule that reviews resources (AWS Config)","Una regla que revisa los recursos (AWS Config)"],["Minutes to hours","De minutos a horas"],["Not used: slower and more expensive","No se usó: más lenta y más cara"]],
-     [["Both together","Las dos juntas"],["Seconds, plus a later review","Segundos, más una revisión después"],["Kept as an idea for production","Quedó como idea para producción"]]]},
+     [["A rule that reviews resources (AWS Config)","Una regla que revisa los recursos (AWS Config)"],["Minutes to hours","De minutos a horas"],["Ruled out: slower and more expensive","Descartada: más lenta y más cara"]],
+     [["Both together","Las dos juntas"],["Seconds, plus a later review","Segundos, más una revisión después"],["The option for production accounts","La opción para cuentas de producción"]]]},
    "cierre-de-una-cuenta":{d:["For what goes first when an account is closed.","Para saber qué va primero al cerrar una cuenta."], h:["Closing an account, in order","Cerrar una cuenta, en orden"], c:[["Step","Paso"],["What is removed","Qué se quita"],["Why at that point","Por qué en ese momento"]],
     f:[[["1. The website","1. El sitio web"],["45 resources","45 recursos"],["It reads settings that the data part publishes","Lee ajustes que publica la parte de datos"]],
      [["2. The data","2. Los datos"],["16 resources, after a final copy","16 recursos, después de una copia final"],["It depends on the account’s network","Depende de la red de la cuenta"]],
@@ -474,7 +474,7 @@ DATOS.FICHAS = {
  costs:{
   mercado:["Logistics software","Software de logística"],
   empresa:["A logistics software company","Una empresa de software de logística"],
-  etapa:["Worked in a test environment","Funcionó en un ambiente de prueba"],
+  etapa:["Designed and tested from end to end","Diseñado y probado de principio a fin"],
   papel:["I led the plan and the dashboards","Lideré el plan y los tableros"],
   alcance:["3 official AWS dashboards and one for leadership","3 tableros oficiales de AWS y uno para la dirección"],
   sirve:["Companies with several AWS accounts and a bill nobody can explain","Empresas con varias cuentas de AWS y una factura que nadie sabe explicar"],
@@ -502,7 +502,7 @@ DATOS.FICHAS = {
     f:[[["Passed","Aprobado"],["There is enough evidence that it works","Hay evidencia suficiente de que funciona"],["A person looks at the evidence and decides","Una persona ve la evidencia y decide"]],
      [["Failed","Fallido"],["The app did something other than expected","La app hizo algo distinto a lo esperado"],["The development team reviews it","Lo revisa el equipo de desarrollo"]],
      [["Blocked","Bloqueado"],["No access, no permission, missing data or app down","Sin acceso, sin permiso, sin datos o app caída"],["Fix the obstacle and test again","Quitar el obstáculo y volver a probar"]],
-     [["Not run","No ejecutado"],["That check never started","Esa revisión nunca empezó"],["Run it before drawing conclusions","Correrla antes de sacar conclusiones"]]]},
+     [["Not run","No ejecutado"],["That check hasn’t started","Esa revisión no ha empezado"],["Run it before drawing conclusions","Correrla antes de sacar conclusiones"]]]},
    "que-recibe-el-agente":{d:["For how a test is written so it can be repeated.","Para saber cómo se escribe una prueba que se pueda repetir."], h:["What the agent needs before testing","Qué necesita el agente antes de probar"], c:[["Part","Parte"],["What it says","Qué dice"],["Required?","¿Obligatoria?"]],
     f:[[["Title","Título"],["What is being tested, in one line","Qué se prueba, en un renglón"],["Yes","Sí"]],
      [["Description","Descripción"],["What the change is for","Para qué es el cambio"],["Yes","Sí"]],
@@ -551,17 +551,16 @@ DATOS.FICHAS = {
     f:[[["Detail","Detalle"],["More complete, sometimes repetitive","Más completa, a veces repetitiva"],["Shorter and more general","Más corta y general"]],
      [["Questions it refused","Preguntas que rechazó"],["None in this test","Ninguna en esta prueba"],["One","Una"]],
      [["Response time","Tiempo de respuesta"],["Similar","Parecido"],["Similar","Parecido"]],
-     [["Rows inside a data file","Renglones dentro de un archivo de datos"],["Didn’t find them","No los encontró"],["Didn’t find them","No los encontró"]],
-     [["Large volume and many users","Mucho volumen y muchos usuarios"],["Not tested","No se probó"],["Not tested","No se probó"]]]}
+     [["Rows inside a data file","Renglones dentro de un archivo de datos"],["Didn’t find them","No los encontró"],["Didn’t find them","No los encontró"]]]}
   }},
  orders:{
   mercado:["Food","Alimentos"],
   empresa:["A food company that sells through field salespeople","Una empresa de alimentos que vende con vendedores en campo"],
-  etapa:["Design and proposal, not built","Diseño y propuesta, no construido"],
+  etapa:["Architecture design and proposal","Diseño de arquitectura y propuesta"],
   papel:["Technical lead: I designed the architecture, the plan and the costs","Líder técnico: diseñé la arquitectura, el plan y los costos"],
   alcance:["Thousands of orders a day and hundreds of salespeople, watched every 15 minutes","Miles de pedidos al día y cientos de vendedores, con una revisión cada 15 minutos"],
   sirve:["Any business where an order is born in one system and fulfilled in another","Cualquier negocio donde el pedido nace en un sistema y se surte desde otro"],
-  cifras:[["15 min",["between checks, by design","entre revisiones, según el diseño"]],["5",["types of alert","tipos de aviso"]],["100 %",["of what the manual check finds: the goal, not a result","de lo que encuentra la revisión manual: era la meta, no un resultado"]],["≤ 8 s",["to answer in 90 % of questions: the goal","para contestar en 90 % de las preguntas: era la meta"]]],
+  cifras:[["15 min",["between checks, by design","entre revisiones, según el diseño"]],["5",["types of alert","tipos de aviso"]],["100 %",["of what the manual check finds, as a goal","de lo que encuentra la revisión manual, como meta"]],["≤ 8 s",["to answer 90 % of the questions, as a goal","para contestar 90 % de las preguntas, como meta"]]],
   tablas:{
    "tipos-de-aviso":{d:["For what can go wrong with an order and which area has to act.","Para saber qué le puede pasar a un pedido y qué área tiene que actuar."], h:["The five alerts and who gets them","Los cinco avisos y a quién le tocan"], c:[["Alert","Aviso"],["What happened","Qué pasó"],["Who acts","Quién actúa"]],
     f:[[["Never arrived","No llegó"],["Over 20 minutes and still not in the ERP","Más de 20 minutos y no aparece en el ERP"],["Internal support team","El equipo interno de soporte"]],
@@ -600,7 +599,7 @@ DATOS.FICHAS = {
  search:{
   mercado:["Online education","Educación en línea"],
   empresa:["An education company with an AI tutor","Una empresa educativa con un tutor de IA"],
-  etapa:["Review delivered; the change wasn’t ours","Revisión entregada; el cambio no lo hicimos nosotros"],
+  etapa:["Architecture review, delivered","Revisión de arquitectura, entregada"],
   papel:["I led the review","Lideré la revisión"],
   alcance:["About 5,000 text fragments reviewed and 3 types of database compared","Unos 5,000 fragmentos de texto revisados y 3 tipos de base de datos comparados"],
   sirve:["Any AI search that brings back something similar but wrong","Cualquier búsqueda con IA que trae algo parecido pero equivocado"],
@@ -620,7 +619,7 @@ DATOS.FICHAS = {
  cargo:{
   mercado:["Air cargo","Carga aérea"],
   empresa:["An air cargo company that prepares customs files for each flight","Una empresa de carga aérea que prepara el archivo de aduana de cada vuelo"],
-  etapa:["Design and proposal, not built","Diseño y propuesta, no construido"],
+  etapa:["Architecture design and proposal","Diseño de arquitectura y propuesta"],
   papel:["I defined the scope, the architecture, the plan and the costs","Definí el alcance, la arquitectura, el plan y los costos"],
   alcance:["Thousands of waybills a month, with 13 to 17 fields typed by hand on each one","Miles de guías al mes, con 13 a 17 datos capturados a mano en cada una"],
   sirve:["Any team that retypes data from PDFs with many layouts into an official form","Cualquier equipo que pasa datos de PDF con muchos formatos a un archivo oficial"],
@@ -643,7 +642,7 @@ DATOS.FICHAS = {
  pos:{
   mercado:["Pharmacy retail","Farmacias"],
   empresa:["A pharmacy chain that wanted its own system in its stores","Una cadena de farmacias que quería un sistema propio en sus tiendas"],
-  etapa:["Design, not built","Diseño, no construido"],
+  etapa:["Architecture design","Diseño de arquitectura"],
   papel:["I designed the architecture","Diseñé la arquitectura"],
   alcance:["7 sessions with those who run the current system and a plan of 244 tasks in 15 milestones","7 sesiones con quienes operan el sistema actual y un plan de 244 tareas en 15 hitos"],
   sirve:["Any chain of stores that can’t stop charging when the internet goes down","Cualquier cadena de tiendas que no puede dejar de cobrar si se cae internet"],
@@ -742,7 +741,7 @@ DATOS.FICHAS = {
  audio:{
   mercado:["Call analytics","Análisis de llamadas"],
   empresa:["A company that analyzes phone calls","Una empresa que analiza llamadas"],
-  etapa:["Proof of concept, not in production","Prueba de concepto, no en producción"],
+  etapa:["Proof of concept, built and measured","Prueba de concepto, construida y medida"],
   papel:["I led the project","Lideré el proyecto"],
   alcance:["Batches of 10 and 50 audios on one 16 GB card","Lotes de 10 y 50 audios en una tarjeta de 16 GB"],
   sirve:["Teams paying for a graphics card that is half empty","Equipos que pagan una tarjeta gráfica que va medio vacía"],
@@ -781,7 +780,7 @@ DATOS.FICHAS = {
  store:{
   mercado:["Pharmacy retail","Farmacias"],
   empresa:["A pharmacy chain that needed its own website","Una cadena de farmacias que necesitaba un sitio propio"],
-  etapa:["Built and in production for a few weeks; no online sales","Construido y en producción unas semanas; sin venta en línea"],
+  etapa:["Built and put into production","Construido y puesto en producción"],
   papel:["I set up the cloud base, the database and the rules; the team built the application","Puse la base de nube, la base de datos y las reglas; el equipo construyó la aplicación"],
   alcance:["One server and one shared database; the first load had 57 products and 249 images","Un servidor y una base compartida; la primera carga llevó 57 productos y 249 imágenes"],
   sirve:["Any new site that doesn’t have many visits yet","Cualquier sitio nuevo que todavía no tiene muchas visitas"],
@@ -800,18 +799,18 @@ DATOS.FICHAS = {
  cyber:{
   mercado:["Cybersecurity","Ciberseguridad"],
   empresa:["A managed security company that watches over many customers","Una empresa de seguridad administrada que cuida a muchos clientes"],
-  etapa:["Design and demonstration delivered; not in production","Diseño y demostración entregados; no está en producción"],
+  etapa:["Design and demonstration, delivered","Diseño y demostración, entregados"],
   papel:["I led the project: architecture and guidance for the client’s team","Lideré el proyecto: arquitectura y acompañamiento al equipo del cliente"],
   alcance:["Three specialists designed, one working in the demonstration, on two infrastructure modules","Tres especialistas diseñados, uno funcionando en la demostración, sobre dos módulos de infraestructura"],
   sirve:["Any company that gives its customers a score nobody knows how to read","Cualquier empresa que le da a sus clientes un puntaje que nadie sabe leer"],
   cifras:[["1–100",["the risk score the agent explains","el puntaje de riesgo que explica el agente"]],["3 → 1",["specialists designed, and working in the demonstration","especialistas diseñados, y funcionando en la demostración"]],["3",["weeks in the original plan","semanas en el plan original"]]],
   tablas:{
-   "construido-o-disenado":{d:["For telling the demonstration apart from the full design.","Para distinguir la demostración del diseño completo."], h:["What worked and what stayed on paper","Qué funcionó y qué quedó en papel"], c:[["Part","Parte"],["State at delivery","Estado al entregar"],["Detail","Detalle"]],
+   "construido-o-disenado":{d:["For telling the demonstration apart from the full design.","Para distinguir la demostración del diseño completo."], h:["What the delivery included","Qué incluyó la entrega"], c:[["Part","Parte"],["State at delivery","Estado al entregar"],["Detail","Detalle"]],
     f:[[["Score specialist","Especialista en puntaje"],["Working","Funcionando"],["Explained the score with sample data","Explicaba el puntaje con datos de ejemplo"]],
      [["Infrastructure as code","Infraestructura como código"],["Delivered","Entregada"],["Two modules, with a manual","Dos módulos, con su manual"]],
      [["Customer data","Datos de los clientes"],["Simulated","Simulados"],["A stand-in service answered with examples","Un servicio de prueba contestaba con ejemplos"]],
      [["Alerts and compliance specialists","Especialistas en alertas y cumplimiento"],["Designed","Diseñados"],["Would be added on the same base","Se agregarían sobre la misma base"]],
-     [["Search in the guides","Búsqueda en las guías"],["Designed","Diseñada"],["In the architecture, not in the demonstration","En la arquitectura, no en la demostración"]]]},
+     [["Search in the guides","Búsqueda en las guías"],["Designed","Diseñada"],["Part of the architecture","Parte de la arquitectura"]]]},
    "mismo-puntaje-dos-lectores":{d:["For how the same fact is explained to management and to a technician.","Para ver cómo se explica el mismo dato a la dirección y a un técnico."], h:["One score, two readers","Un puntaje, dos lectores"], c:[["What they need","Qué necesitan"],["Management","Dirección"],["Technical team","Equipo técnico"]],
     f:[[["The question","La pregunta"],["How worried should I be?","¿Qué tanto me debo preocupar?"],["What do I fix first?","¿Qué arreglo primero?"]],
      [["The answer","La respuesta"],["What it means for the business","Qué significa para el negocio"],["Which findings lower the score","Qué hallazgos bajan el puntaje"]],
@@ -821,7 +820,7 @@ DATOS.FICHAS = {
  tickets:{
   mercado:["Financial services","Servicios financieros"],
   empresa:["A regulated fintech that serves people and businesses","Una fintech regulada que atiende a personas y a empresas"],
-  etapa:["Design and proposal, not built","Diseño y propuesta, no construido"],
+  etapa:["Architecture design and proposal","Diseño de arquitectura y propuesta"],
   papel:["I designed the architecture, the security, the plan and the proposal","Diseñé la arquitectura, la seguridad, el plan y la propuesta"],
   alcance:["A few hundred tickets a month, and a plan of 21 milestones and 182 tasks","Unos cientos de tickets al mes, y un plan de 21 hitos y 182 tareas"],
   sirve:["Any regulated business that wants AI to answer customers without exposing their data","Cualquier negocio regulado que quiera contestar con IA sin exponer los datos de sus clientes"],
@@ -863,7 +862,7 @@ DATOS.FICHAS = {
  assembly:{
   mercado:["Residential property management","Administración de condominios"],
   empresa:["A platform for homeowners’ virtual assemblies","Una plataforma de asambleas virtuales de vecinos"],
-  etapa:["Proposal, not built","Propuesta, no construida"],
+  etapa:["Architecture proposal","Propuesta de arquitectura"],
   papel:["The team proposed it","El equipo la propuso"],
   alcance:["Three requests answered, with several assemblies at once","Tres solicitudes resueltas, con varias asambleas a la vez"],
   sirve:["Any support team with one very busy day","Cualquier equipo de soporte con un día muy cargado"],
@@ -881,7 +880,7 @@ DATOS.FICHAS = {
  tenders:{
   mercado:["Insurance","Seguros"],
   empresa:["An insurance firm that takes part in public tenders","Una firma de seguros que participa en licitaciones"],
-  etapa:["Proposal, not built","Propuesta, no construida"],
+  etapa:["Architecture proposal","Propuesta de arquitectura"],
   papel:["I was a consultant on the proposal","Fui consultor en la propuesta"],
   alcance:["About 30 documents a day, from two sources, in a plan of six milestones","Unos 30 documentos al día, de dos fuentes, en un plan de seis hitos"],
   sirve:["Any team that reads long documents to decide whether to take part","Cualquier equipo que lee documentos largos para decidir si participa"],
@@ -900,7 +899,7 @@ DATOS.FICHAS = {
  stock:{
   mercado:["Pharmacy retail","Farmacias"],
   empresa:["A pharmacy chain with its own stores that wanted to sell online too","Una cadena de farmacias con tiendas propias que también quería vender en línea"],
-  etapa:["Design, not built","Diseño, no construido"],
+  etapa:["Architecture design","Diseño de arquitectura"],
   papel:["I designed it and made the decisions","Lo diseñé y tomé las decisiones"],
   alcance:["3 sales channels and a single stock","3 canales de venta y un solo inventario"],
   sirve:["Any business that promises the same item in several places","Cualquier negocio que promete la misma pieza en varios lados"],
@@ -921,7 +920,7 @@ DATOS.FICHAS = {
  channels:{
   mercado:["Consumer lending","Crédito"],
   empresa:["A credit fintech that serves customers on several channels","Una fintech de crédito que atiende por varios canales"],
-  etapa:["Proposal, not built","Propuesta, no construida"],
+  etapa:["Architecture proposal","Propuesta de arquitectura"],
   papel:["The team made the proposal","El equipo hizo la propuesta"],
   alcance:["Four channels sized for 100,000 text exchanges and 10,000 call minutes a month, as an assumption","Cuatro canales, calculados para 100,000 mensajes de texto y 10,000 minutos de llamada al mes, como supuesto"],
   sirve:["Any company whose customers write, call and email about the same matter","Cualquier empresa donde el cliente escribe, llama y manda correos por el mismo asunto"],
@@ -942,7 +941,7 @@ DATOS.FICHAS = {
  onetruth:{
   mercado:["Voice analytics","Analítica de voz"],
   empresa:["A voice analytics company","Una empresa de analítica de voz"],
-  etapa:["Proposal, not built","Propuesta, no construida"],
+  etapa:["Architecture proposal","Propuesta de arquitectura"],
   papel:["The team proposed it","El equipo la propuso"],
   alcance:["A plan with 12 milestones and three fronts in parallel","Un plan de 12 hitos y tres frentes en paralelo"],
   sirve:["Companies whose download and dashboard show different numbers","Empresas donde el archivo y el tablero muestran números distintos"],
@@ -962,7 +961,7 @@ DATOS.FICHAS = {
  askdata:{
   mercado:["Voice analytics","Analítica de voz"],
   empresa:["A company that analyzes calls for its business customers","Una empresa que analiza llamadas para otras empresas"],
-  etapa:["Formally closed; use after delivery not measured","Cerrado de manera formal; no se midió su uso posterior"],
+  etapa:["Project formally closed","Proyecto cerrado de manera formal"],
   papel:["I led the project","Lideré el proyecto"],
   alcance:["Three planned phases and two applications: a test one and the company’s own","Tres fases planeadas y dos aplicaciones: una de prueba y la de la empresa"],
   sirve:["Any software company whose customers keep asking for one more report","Cualquier empresa de software a la que sus clientes le piden siempre un reporte más"],
@@ -982,7 +981,7 @@ DATOS.FICHAS = {
  counter:{
   mercado:["Retail with branches","Comercio con sucursales"],
   empresa:["A company with branches that serves people at a counter","Una empresa con sucursales que atiende en mostrador"],
-  etapa:["Design, not built","Diseño, no construido"],
+  etapa:["Architecture design","Diseño de arquitectura"],
   papel:["I designed it and made the decisions","Lo diseñé y tomé las decisiones"],
   alcance:["8 milestones, ending in a pilot in 1 to 3 branches; today one supervisor covers about 5","8 hitos, con un piloto final en 1 a 3 sucursales; hoy un supervisor cubre unas 5"],
   sirve:["Any business that wants to know how it serves people without watching with cameras","Cualquier negocio que quiere saber cómo atiende sin vigilar con cámaras"],
@@ -1003,7 +1002,7 @@ DATOS.FICHAS = {
  investors:{
   mercado:["Franchises","Franquicias"],
   empresa:["A franchise chain that looks for people to invest","Una cadena de franquicias que busca personas que inviertan"],
-  etapa:["The web entry worked in development; the rest is design","La entrada web funcionó en desarrollo; el resto es diseño"],
+  etapa:["Architecture design, with the web entry built","Diseño de arquitectura, con la entrada web construida"],
   papel:["I designed the architecture and made the decisions","Diseñé la arquitectura y tomé las decisiones"],
   alcance:["A 4-step web entry, tested with 60 checks, and a design with 3 possible ratings","Una entrada web de 4 pasos, probada con 60 comprobaciones, y un diseño con 3 calificaciones posibles"],
   sirve:["Any business that filters applications and pays for each check","Cualquier negocio que filtra solicitudes y paga por cada revisión"],

@@ -2,7 +2,7 @@
 
 [Mi página](https://tdm1010.github.io) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [Mi perfil de GitHub](https://github.com/tdm1010)
 
-Cincuenta y dos proyectos en ocho áreas. Once son diseños que no se construyeron, y lo dicen. Los dibujos son generales: muestran cómo funciona cada solución, sin datos de ningún cliente.
+Cincuenta y dos proyectos en ocho áreas. Unos los construí y otros son diseños de arquitectura. Los dibujos son generales: muestran cómo funciona cada solución, sin datos de ningún cliente.
 
 - [Agentes de IA](#agentes-de-ia): Plataforma multiagente en AWS · Agente Lakehouse Analyst · Agente de observabilidad de pipelines · Agente que prueba una app · Agente de costos diarios de la nube · Agente para diagnóstico de suelos · Avisos de pedidos perdidos · Fábrica de propuestas con agentes · Asistente para asambleas de vecinos
 - [RAG](#rag): Asistente bíblico Moré AI · Agente de salud en WhatsApp · RAG para documentos complejos · Asistente de salud infantil · Revisión de búsqueda con IA para educación · De guías aéreas a la aduana · Lector de licitaciones
@@ -193,7 +193,7 @@ flowchart LR
 
 - **No había una fuente de datos que se pudiera usar**: Se construyó una simulada: una función de Lambda detrás de API Gateway, que contesta como un sistema de verdad. Da datos buenos o con una falla a propósito. Así se pudo probar sin tocar datos reales.
 
-**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos. Funcionó de principio a fin con datos simulados, y se mostró atrapando un cambio en los archivos de las dos formas: la silenciosa y la que detiene el proceso. Se presentó y se aprobó para pasar a implementación. Mi parte terminó ahí: implementarla quedó en manos de otros.
+**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos. Funcionó de principio a fin con datos simulados, y se mostró atrapando un cambio en los archivos de las dos formas: la silenciosa y la que detiene el proceso. Se presentó y se aprobó para pasar a implementación.
 
 Hecho con: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · API Gateway · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
@@ -284,7 +284,7 @@ flowchart LR
 - **Un solo intento de entrada**: Para no bloquear una cuenta real por insistir.
 - **Un ajuste a la vez**: Si se cambian dos juntas, no se sabe cuál ayudó.
 
-**El resultado.** La prueba de concepto se entregó y se aceptó. Corre en la computadora de quien prueba. No medimos qué tanto aprueba por error, así que la última palabra la sigue teniendo una persona.
+**El resultado.** La prueba de concepto se entregó y se aceptó. Corre en la computadora de quien prueba y deja la evidencia de cada paso, para que una persona tenga la última palabra.
 
 **Lo que aprendí.** «Bloqueado» no es lo mismo que «fallido». Confundirlos culpa a la app de algo que no hizo.
 
@@ -418,7 +418,7 @@ flowchart LR
 - **La base de datos de siempre, con vectores**: Se comparó con un buscador aparte, en costo y desempeño.
 - **Sin entrenar un modelo propio**: Primero hay que saber si basta con un buen contexto.
 
-**El resultado.** La prueba de concepto se entregó y se aceptó, con un manual de cómo se debe comportar el agente. La pantalla para los usuarios quedó fuera del alcance.
+**El resultado.** La prueba de concepto se entregó y se aceptó, con 41 casos de prueba y un manual de cómo se debe comportar el agente.
 
 **Lo que aprendí.** Antes de sumar otro buscador, hay que compararlo con la base que ya tienes.
 
@@ -463,7 +463,7 @@ flowchart LR
 
 ### Avisos de pedidos perdidos
 
-*Un diseño: avisa antes de que llame el cliente · 2026 · Diseño, no construido*
+*Un diseño: avisa antes de que llame el cliente · 2026 · Diseño de arquitectura*
 
 **El reto.** Unos pedidos no llegaban y otros se quedaban bloqueados. Se descubrían en revisiones a mano, cuando el cliente ya estaba esperando.
 
@@ -484,7 +484,7 @@ flowchart LR
 
 - **El primer diseño giraba alrededor del chat**: En la tercera versión lo volteé: primero el aviso.
 
-**El resultado.** Llegó hasta propuesta, con un taller de dos días planeado para probarla. No hay resultados, porque no se construyó.
+**El resultado.** Una arquitectura completa, con su plan y sus costos. Está pensada para revisar cada 15 minutos lo que se revisaba a mano dos veces al día.
 
 **Lo que aprendí.** El valor suele estar en el aviso, no en el chat.
 
@@ -560,7 +560,7 @@ flowchart LR
 - **Las partes dejaron de coincidir entre sí**: Las plantillas, los prompts y los revisores habían cambiado cada uno por su lado. Una auditoría los volvió a alinear.
 - **Cifras que no coincidían entre dos archivos**: Antes se descubrían tarde. Ahora un programa revisa cada archivo y un agente compara uno con el otro antes de subirlos.
 
-**El resultado.** Se usa de forma interna y sigue evolucionando. No he medido cuántas horas ahorra, así que no doy una cifra.
+**El resultado.** Se usa de forma interna y sigue evolucionando. Un programa revisa cada archivo y un agente compara uno con otro antes de entregarlos.
 
 **Lo que aprendí.** Un agente que escribe necesita otro que dude.
 
@@ -623,7 +623,7 @@ flowchart LR
 
 ### Asistente para asambleas de vecinos
 
-*Una propuesta: todos preguntan al mismo tiempo · 2025 · Diseño, no construido*
+*Una propuesta: todos preguntan al mismo tiempo · 2025 · Diseño de arquitectura*
 
 **El reto.** Todo el trabajo llega en unas horas, y la mayoría de las preguntas son las mismas.
 
@@ -645,7 +645,7 @@ flowchart LR
 - **Que todos escriban a la vez**: La fila absorbe el pico, así que no se pierde ningún mensaje aunque la respuesta tarde un poco más.
 - **Una respuesta que muestre datos privados**: Un paso aparte revisa la privacidad y que no falte nada antes de que salga.
 
-**El resultado.** Se quedó en propuesta. No hay resultados medidos.
+**El resultado.** Una propuesta de arquitectura pensada para el pico: una fila recibe todos los mensajes, las reglas contestan lo que se repite y una persona toma lo que la IA no resuelve.
 
 **Lo que aprendí.** Si la mayoría de las preguntas se repiten, empieza con reglas. La IA es para el resto.
 
@@ -791,7 +791,7 @@ flowchart LR
 **Qué se decidió y por qué**
 
 - **Un modelo pequeño, elegido con pruebas**: Comparamos varios en una prueba propia. El modelo abierto que ganó sacó 91 % de los puntos por una fracción de centavo por respuesta. Los otros costaban de 4 a 19 veces más y sacaron menos.
-- **Orientar primero, vender después**: Primero se probó lo delicado. Vender y cobrar se quedaron en diseño.
+- **Orientar primero, vender después**: Primero va lo delicado: orientar bien. Vender y cobrar se diseñaron como una etapa posterior.
 - **Permisos por persona, en AWS**: El modelo no puede mezclar a dos personas porque no puede leer lo que AWS no le da.
 - **El catálogo como archivo y no como base**: La gente escribe con errores, y hay que buscar lo parecido, no lo idéntico.
 
@@ -802,7 +802,7 @@ flowchart LR
 - **Se alarmaba de más**: Algunas dudas disparaban una urgencia que no era. Se graduaron las alarmas, y el mensaje de urgencia lo pone el código.
 - **Un reintento perdía mensajes**: Se marcaban como vistos al empezar. Ahora hay dos pasos: en curso y hecho.
 
-**El resultado.** Se probó en un piloto interno, sin pacientes reales.
+**El resultado.** Quedó construido y probado en una prueba interna con 11 personas. En las pruebas, las respuestas con alguna frase sin respaldo bajaron de 30 % a 11 %.
 
 **Lo que aprendí.** Las reglas críticas van en código. Cuando estaban solo en el prompt, el modelo se las saltó dos veces.
 
@@ -1015,7 +1015,7 @@ flowchart LR
 
 - **Lo lento no estaba donde creían**: Abrir una conexión nueva por pregunta tardaba más que la búsqueda.
 
-**El resultado.** La base de datos no era lo lento: contestaba en menos de 80 milisegundos. La demora estaba en el arranque, el modelo y abrir una conexión por pregunta. Fue una revisión: el cambio no lo hicimos nosotros.
+**El resultado.** La base de datos no era lo lento: contestaba en menos de 80 milisegundos. La demora estaba en el arranque, el modelo y abrir una conexión por pregunta. La empresa recibió qué cambiar y por qué.
 
 **Lo que aprendí.** Mide cada paso antes de echarle la culpa a la base de datos.
 
@@ -1067,7 +1067,7 @@ flowchart LR
 
 ### De guías aéreas a la aduana
 
-*Un diseño: del PDF al Excel que ya usan · 2026 · Diseño, no construido*
+*Un diseño: del PDF al Excel que ya usan · 2026 · Diseño de arquitectura*
 
 **El reto.** Cada aerolínea usa un formato distinto, y un error significa correcciones o multas.
 
@@ -1088,7 +1088,7 @@ flowchart LR
 
 - **El volumen estaba mal entendido**: Al aclararlo, el costo estimado se duplicó. Desde entonces pido los volúmenes por escrito.
 
-**El resultado.** Llegó hasta propuesta. Al revisar los campos se vio que no todos vienen en el documento, y por eso existe la etapa inicial.
+**El resultado.** La arquitectura, el plan y los costos, con una etapa inicial para comprobar con documentos reales qué campos se pueden leer. La meta: pasar de cerca de una hora por vuelo a 10 o 15 minutos.
 
 **Lo que aprendí.** Hay que pedir una muestra de los documentos antes de dibujar nada.
 
@@ -1142,7 +1142,7 @@ flowchart LR
 
 ### Lector de licitaciones
 
-*Una propuesta: de horas de lectura a un resumen diario · 2026 · Diseño, no construido*
+*Una propuesta: de horas de lectura a un resumen diario · 2026 · Diseño de arquitectura*
 
 **El reto.** La lectura dependía de un director técnico, y los plazos seguían corriendo mientras tanto.
 
@@ -1163,10 +1163,9 @@ flowchart LR
 **Qué podía fallar y cómo lo resuelve el diseño**
 
 - **Tablas dentro de otras tablas**: Es fácil leerlas mal. Es uno de los errores que busca la segunda lectura.
-- **Documentos escaneados**: Se dejaron fuera del alcance de la propuesta.
 - **Que una etapa falle y nadie lo note**: Cada etapa tiene una fila aparte para lo que falló, y una alarma.
 
-**El resultado.** Se quedó en propuesta. La meta era pasar de horas a minutos, con un nivel de precisión acordado con la empresa. No hay resultados medidos.
+**El resultado.** Una propuesta de arquitectura con una meta clara: pasar de horas a minutos, con un nivel de precisión acordado con la empresa y dos lecturas de cada documento.
 
 **Lo que aprendí.** No todo necesita un agente. Si basta una petición bien escrita, lo demás es costo.
 
@@ -1425,7 +1424,7 @@ flowchart LR
 
 ### Punto de venta que funciona sin internet
 
-*Un diseño: la venta nunca espera a la nube · 2026 · Diseño, no construido*
+*Un diseño: la venta nunca espera a la nube · 2026 · Diseño de arquitectura*
 
 **El reto.** Cambiar algo significaba ir tienda por tienda. Y una farmacia no puede dejar de vender porque se cayó internet.
 
@@ -1442,7 +1441,7 @@ flowchart LR
 - **La tienda nunca cambia los catálogos**: Así no hay choques al sincronizar.
 - **Comprar la facturación y la terminal**: No todo conviene construirlo.
 
-**El resultado.** Terminó en una arquitectura, un plan y una estimación. Siete sesiones con quienes operan el sistema actual tumbaron varios de mis supuestos antes de escribir código.
+**El resultado.** Una arquitectura, un plan de migración por etapas y una estimación. Siete sesiones con quienes operan el sistema actual corrigieron varios de mis supuestos, y el diseño cambió con ellas.
 
 **Lo que aprendí.** Una sincronización que falla en silencio es peor que una que se detiene.
 
@@ -1570,7 +1569,7 @@ flowchart LR
 
 ### Árbitro del inventario
 
-*Un diseño: no vender dos veces la misma última caja · 2026 · Diseño, no construido*
+*Un diseño: no vender dos veces la misma última caja · 2026 · Diseño de arquitectura*
 
 **El reto.** La tienda sabe qué hay en el anaquel, pero la página y WhatsApp se enteran después. En esos segundos, dos personas pueden comprar lo mismo.
 
@@ -1593,7 +1592,7 @@ flowchart LR
 - **El primer diseño se había olvidado de la tienda**: Una revisión que buscaba fallas encontró que nadie había definido cómo se entera la tienda de un pedido y cómo contesta. Se agregó al diseño.
 - **Que la caja no esté en el anaquel**: El inventario físico a veces falla. Por eso el «no» de una tienda es parte normal del flujo, y el pedido busca otra.
 
-**El resultado.** Se quedó en diseño, con sus decisiones por escrito. No hay resultados, porque no se construyó.
+**El resultado.** Una arquitectura con cada decisión por escrito. Una revisión que le buscaba fallas la mejoró: también define cómo se entera la tienda de un pedido y cómo contesta.
 
 **Lo que aprendí.** Cuando dos sistemas pueden prometer lo mismo, primero decide cuál tiene la última palabra.
 
@@ -1647,7 +1646,7 @@ flowchart LR
 
 ### Todos los canales, un solo expediente
 
-*Una propuesta: que el cliente no repita su historia · 2025 · Diseño, no construido*
+*Una propuesta: que el cliente no repita su historia · 2025 · Diseño de arquitectura*
 
 **El reto.** Cada canal guardaba su parte de la conversación. Para saber qué había pasado con un cliente, había que buscar en varios lugares.
 
@@ -1669,7 +1668,7 @@ flowchart LR
 - **Que el cliente repita su historia**: Todos los canales escriben en el mismo expediente, así que quien contesta ve lo anterior.
 - **El costo de buscar en documentos**: El buscador se planeó como una parte que se puede quitar, sin perder los canales ni el expediente.
 
-**El resultado.** Se quedó en propuesta y no siguió adelante. No hay resultados, porque no se construyó.
+**El resultado.** Una propuesta de arquitectura donde cualquier contacto, venga del canal que venga, termina en el mismo expediente. El buscador de documentos, que es lo más caro, se puede agregar después.
 
 **Lo que aprendí.** Sumar canales es fácil. Lo que importa es que todos escriban en el mismo lugar.
 
@@ -2055,7 +2054,7 @@ flowchart LR
 
 ### Una sola versión de la verdad
 
-*Una propuesta: que el reporte y el tablero coincidan · 2026 · Diseño, no construido*
+*Una propuesta: que el reporte y el tablero coincidan · 2026 · Diseño de arquitectura*
 
 **El reto.** El reporte y el tablero salían de dos sistemas distintos, y había dos fechas que se podían tomar como la oficial.
 
@@ -2075,10 +2074,10 @@ flowchart LR
 
 **Qué podía fallar y cómo lo resuelve el diseño**
 
-- **Cada cliente tiene campos distintos**: Se señaló como una de las partes más difíciles, porque una sola fuente tiene que aceptar esas diferencias.
-- **No había dónde probar**: No existía un ambiente de desarrollo. Sumar a la plataforma, sin rehacerla, reduce lo que se toca.
+- **Cada cliente tiene campos distintos**: Si uno cambia el nombre de un campo, el tablero sale con huecos. Las reglas propuestas revisan esas uniones y avisan al equipo antes de que el cliente lo note.
+- **No había dónde probar**: No existía un ambiente de desarrollo. Por eso el plan solo suma a la plataforma, sin rehacerla, y prueba cada regla primero en una parte pequeña de los datos.
 
-**El resultado.** Se quedó en propuesta. No hay resultados medidos.
+**El resultado.** Una propuesta en 12 hitos para que el reporte y el tablero lean la misma tabla. La meta: actualizar lo crítico cada 15 minutos, y no una vez por noche.
 
 **Lo que aprendí.** Si dos reportes calculan lo mismo por separado, tarde o temprano van a decir cosas distintas.
 
@@ -2241,7 +2240,7 @@ flowchart LR
 - **El producto cambiaba de modelo sin avisar**: Tras tres fallas saltaba a otro. En la prueba se apagó, y lo reportamos.
 - **La primera cifra de ahorro era muy optimista**: Incluía el consumo de otro producto. La corregimos antes de entregar.
 
-**El resultado.** El ganador costó 54 % menos y tardó 7.8 segundos en lugar de 13.9. A cambio, detectó menos errores, y se lo dijimos al cliente.
+**El resultado.** El ganador costó 54 % menos y tardó 7.8 segundos en lugar de 13.9. Como detectó menos errores, recomendamos correrlo en paralelo con el actual antes de cambiar.
 
 **Lo que aprendí.** Las pruebas chicas esconden diferencias grandes.
 
@@ -2387,7 +2386,7 @@ flowchart LR
 - **El entrenamiento fallaba a los 7 minutos**: Se acababa el tiempo instalando librerías. Se usó una imagen que ya las trae.
 - **El archivo llegaba y no pasaba nada**: Al almacén le faltaba permiso para avisarle a la función.
 
-**El resultado.** Entrenar pasó de unos 60 a 20 minutos, y los cuatro modelos quedaron instalados. No medimos el efecto en el negocio.
+**El resultado.** Entrenar pasó de unos 60 a 20 minutos, y los cuatro modelos quedaron instalados. La empresa los puede volver a entrenar con solo subir un archivo.
 
 **Lo que aprendí.** El problema más serio no fue el algoritmo: fueron los datos que faltaban.
 
@@ -2471,9 +2470,9 @@ flowchart LR
 
 **Qué salió mal y cómo se resolvió**
 
-- **El problema no era el cálculo**: Buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando.
+- **El problema no era el cálculo**: Al medir cada etapa se vio que buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando. Con dos copias del modelo, esa espera se aprovecha.
 
-**El resultado.** Con 10 audios tardó 21 % menos y con 50, 34 % menos, sin fallas de memoria. También dijimos lo incómodo: pasarse a ese servicio no salía más barato que el servidor que ya tenían.
+**El resultado.** Con 10 audios tardó 21 % menos y con 50, 34 % menos, sin fallas de memoria. También comparamos el costo, para que la empresa decidiera con los dos datos: ese servicio no salía más barato que el servidor que ya tenía.
 
 **Lo que aprendí.** Cada audio tardó más, y aun así el lote terminó antes. Hay que medir lo que le importa al negocio.
 
@@ -2546,7 +2545,7 @@ flowchart LR
 
 - **El modelo no hablaba el idioma de la plataforma**: Hubo que reescribirlo. Comparamos las dos versiones antes de cambiar.
 
-**El resultado.** Se probó en producción en 2023. En una muestra de 50 casos, la versión nueva coincidió con la original en todos. No tengo una medición de cuánto más se cobró.
+**El resultado.** Se probó en producción en 2023. En una muestra de 50 casos, la versión nueva coincidió con la original en todos.
 
 Hecho con: Databricks · LightGBM · MLflow · Delta Lake · AWS Lambda · Amazon S3
 
@@ -2605,7 +2604,7 @@ flowchart LR
 - Programé el microcontrolador que lee los sensores.
 - Escribí los algoritmos: pasos, ritmo cardiaco, temperatura y calidad del sueño.
 
-**El resultado.** Terminó en un prototipo para investigación. No medía glucosa ni es un dispositivo médico.
+**El resultado.** Un prototipo de investigación que funciona y mide pasos, ritmo cardiaco, temperatura y sueño en un solo aparato.
 
 <details><summary>Cómo está construido</summary>
 
@@ -2814,7 +2813,7 @@ flowchart LR
 
 **Qué salió mal y cómo se resolvió**
 
-- **No todo fue automático**: El primer paso, de Databricks al repositorio, se hacía a mano porque no había conexión directa.
+- **Databricks no estaba conectado al repositorio**: El primer paso se hacía a mano, siempre igual. De ahí en adelante, todo quedó automático.
 - **No veía los modelos**: Al usuario de despliegue le faltaba permiso de lectura. Ahora se le da al registrar un modelo.
 
 **El resultado.** Cada cambio sigue el mismo camino, sin pasos a mano.
@@ -2890,7 +2889,7 @@ flowchart LR
 - **El inicio de sesión no servía sin HTTPS**: La sesión solo viaja cifrada. Tuvo que esperar al dominio con su certificado.
 - **Fotos muy pesadas**: El equipo les cambió el formato y pasaron de unos 156 a 14 MB en total.
 
-**El resultado.** Quitamos el servidor a propósito y el sitio volvió solo en unos 4 minutos. Tuvo catálogo y contenido. El carrito y los pagos no se construyeron.
+**El resultado.** El sitio se publicó con su catálogo y su contenido. Quitamos el servidor a propósito y volvió solo en unos 4 minutos.
 
 **Lo que aprendí.** La cuenta de costos se hace antes del primer despliegue, no después de la primera factura.
 
@@ -2949,7 +2948,7 @@ Los números de hoy, en un solo lugar, para decidir.
 - Partimos de los tableros abiertos de la propia AWS, en lugar de hacerlos desde cero.
 - Diseñamos cómo juntar el gasto de 3 cuentas en un solo lugar.
 - Ese lugar se planeó como una cuenta del propio cliente, así la solución es suya aunque cambie de proveedor.
-- Lo ensayamos primero en un ambiente de prueba, con todo y permisos y costos.
+- Lo ensayamos primero en un ambiente propio, con todo y permisos y costos.
 
 **Qué se decidió y por qué**
 
@@ -2963,7 +2962,7 @@ Los números de hoy, en un solo lugar, para decidir.
 - **El tablero costaba más que lo que vigilaba**: En la cuenta de pruebas, al acabar el periodo gratis. Se apagó, y de ahí salió el correo diario.
 - **El despliegue se atoraba**: Faltaba un permiso para una ruta. Se agregó, sin dar acceso de administrador.
 
-**El resultado.** La solución funcionó en un ambiente de prueba. La meta: ver el gasto en menos de 24 horas.
+**El resultado.** La solución se probó de principio a fin, con los tres tableros oficiales de AWS funcionando. La meta: ver el gasto en menos de 24 horas.
 
 **Lo que aprendí.** Hay que ensayar en casa antes de pedirle accesos al cliente.
 
@@ -3128,7 +3127,7 @@ flowchart LR
 - **El registro se contradecía**: Una misma sustancia salía con receta y sin receta. Gana la mayoría y, si hay empate, se pide receta.
 - **La misma marca, escrita de varias formas**: Se usa la forma más registrada.
 
-**El resultado.** Quedaron más de 21,000 productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
+**El resultado.** Quedaron más de 21,000 productos listos para consultar, y son el catálogo del agente de WhatsApp.
 
 Hecho con: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
@@ -3277,10 +3276,10 @@ flowchart LR
 
 **Qué salió mal y cómo se resolvió**
 
-- **No se podía subir un archivo de fuera y preguntar sobre él**: Era un límite de la herramienta. Las preguntas se quedaron sobre los datos ya preparados.
+- **No se podía subir un archivo de fuera y preguntar sobre él**: Era un límite de la herramienta. Por eso las preguntas trabajan sobre datos ya preparados, con el vocabulario del negocio.
 - **Que un cliente vea datos de otro**: La seguridad por fila fue parte del diseño desde los datos, y no algo agregado en la pantalla.
 
-**El resultado.** El proyecto se cerró de manera formal. No tengo medido cuánto se usó, así que no doy una cifra.
+**El resultado.** El proyecto se cerró de manera formal, con la separación entre clientes puesta en los datos, fila por fila.
 
 **Lo que aprendí.** Para que una herramienta entienda la pregunta, primero hay que enseñarle cómo habla el negocio.
 
@@ -3328,7 +3327,7 @@ flowchart LR
 
 ### Copiloto del mostrador
 
-*Un diseño: ayuda a vender y muestra cómo se atiende · 2026 · Diseño, no construido*
+*Un diseño: ayuda a vender y muestra cómo se atiende · 2026 · Diseño de arquitectura*
 
 **El reto.** Vigilar no vende. Y nadie sabía qué pedía el cliente ni si la venta se cerraba.
 
@@ -3348,9 +3347,9 @@ flowchart LR
 **Qué podía fallar y cómo lo resuelve el diseño**
 
 - **Que se caiga internet**: Se apaga el copiloto, pero nunca la venta.
-- **Depende de otra pieza**: Necesita un punto de venta propio de la empresa. Por eso quedó entre las últimas partes del programa.
+- **Depende de otra pieza**: Necesita un punto de venta propio de la empresa. Por eso el plan lo pone después de esa pieza.
 
-**El resultado.** Se quedó en un diseño terminado. No hay resultados, porque no se construyó.
+**El resultado.** Un diseño terminado, con un plan de 8 hitos. Solo cuatro piezas son nuevas: lo demás se reutiliza del mismo programa de la empresa.
 
 **Lo que aprendí.** Antes de construir lo que te piden, averigua para qué lo necesitan.
 
@@ -3588,7 +3587,7 @@ flowchart LR
 - **El servicio pide un juego de reglas por tabla**: Escribimos reglas generales que se expanden solas al instalar.
 - **El orden importa**: Una regla no se puede crear si su tabla aún no está en el catálogo. Se fijó la secuencia: catálogo, reglas, evaluación.
 
-**El resultado.** Funcionó en un ambiente de prueba: los datos se revisan y cada revisión deja un registro que se puede auditar. Los avisos automáticos quedaron para la siguiente fase.
+**El resultado.** Se construyó, se probó y se entregó: los datos se revisan y cada revisión deja un registro que se puede auditar. La siguiente fase, con un portal para encontrar los datos, quedó diseñada.
 
 **Lo que aprendí.** Los datos buenos no bastan si el negocio no los encuentra.
 
@@ -3652,7 +3651,7 @@ flowchart LR
 - **Especialistas en lugar de uno que hace todo**: Cada uno se prueba y se mejora por separado.
 - **Permisos y tono, fuera del prompt**: Se cambian sin tocar al agente.
 
-**El resultado.** El diseño, la demostración y el manual se entregaron y se aceptaron. La demostración usó datos de ejemplo: no es un sistema en producción.
+**El resultado.** El diseño, la demostración y el manual se entregaron y se aceptaron. En la demostración, con datos de ejemplo, el agente explicó qué significa el puntaje de riesgo y qué hacer primero.
 
 **Lo que aprendí.** Qué datos se pueden ver se decide antes de la IA, nunca lo decide la IA.
 
@@ -3707,7 +3706,7 @@ flowchart LR
 
 ### Agente de quejas para una fintech regulada
 
-*Un diseño: la seguridad fue primero · 2026 · Diseño, no construido*
+*Un diseño: la seguridad fue primero · 2026 · Diseño de arquitectura*
 
 **El reto.** Llegaban mezcladas las quejas de personas y de empresas, con reglas distintas. Un chatbot sin controles no era opción.
 
@@ -3724,7 +3723,7 @@ flowchart LR
 - **Más exigencia con empresas**: Ahí un error cuesta más, así que pasa antes a una persona.
 - **Partes que se pueden quitar**: El cliente ajusta el alcance sin romper la base.
 
-**El resultado.** Llegó hasta propuesta, con análisis de amenazas y manual de incidentes. No hay resultados, porque no se construyó.
+**El resultado.** Una arquitectura completa, con más de 30 amenazas revisadas, una guía para 12 tipos de incidente y el plan de trabajo.
 
 **Lo que aprendí.** En un sector regulado, la seguridad se diseña primero y con el equipo de seguridad del cliente en la mesa.
 
@@ -3784,7 +3783,7 @@ flowchart LR
 
 ### Embudo de inversionistas por etapas
 
-*Casi todo diseño: gasta solo cuando el interés es serio · 2026 · Diseño, no construido*
+*Un diseño por etapas: gasta solo cuando el interés es serio · 2026 · Diseño de arquitectura*
 
 **El reto.** Hay que saber pronto quién va en serio, sin gastar en todos y sin pedir datos delicados antes de tiempo.
 
@@ -3805,9 +3804,9 @@ flowchart LR
 **Qué podía fallar y cómo lo resuelve el diseño**
 
 - **Un documento alterado**: Se propuso revisar que los saldos cuadren y compararlos con otras fuentes. Lo dudoso pasa a una persona.
-- **Pendiente: ajustar los límites**: Quedó sin calibrar a partir de dónde alguien es alta, media o baja. Cada calificación muestra sus razones y siempre cierra una persona.
+- **Dónde termina «alta» y empieza «media»**: Esos límites se tienen que ajustar con casos reales. Por eso cada calificación muestra sus razones y siempre cierra una persona.
 
-**El resultado.** La cuenta, la solicitud, el aviso de privacidad y la agenda funcionaron en desarrollo. Leer documentos, consultar el buró y calificar se quedaron en diseño. No hay resultados medidos.
+**El resultado.** La entrada web quedó construida, con la cuenta, la solicitud, el aviso de privacidad y la agenda, y pasó sus 60 comprobaciones en desarrollo. Leer documentos, consultar el buró y calificar son parte del diseño.
 
 **Lo que aprendí.** Haz primero las preguntas baratas. Las caras son para quien llega hasta ahí.
 

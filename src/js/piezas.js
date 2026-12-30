@@ -16,7 +16,7 @@ const tira = id => {
 // Un proyecto en una lista: sus iconos, su nombre y qué se dice de él. Al tocarlo, se pregunta por él
 const renglon = (id, nombre, texto, c) => {
   const b = id ? boton('p-pro', null, () => c.proyecto?.(id)) : el('div', 'p-pro'), t = el('span'); t.append(el('strong', '', id ? X.par(P[id].t) : nombre), Array.isArray(texto) ? el('span', '', texto) : rico(el('span'), texto.charAt(0).toUpperCase() + texto.slice(1)));
-  if (id && P[id].d) t.append(el('small', '', ['Design, not built','Diseño, no construido'])); b.append(id ? tira(id) : el('span', 'p-tira'), t); if (id) b.append(ic('sig', 16)); return b;
+  if (id && P[id].d) t.append(el('small', '', ['Architecture design','Diseño de arquitectura'])); b.append(id ? tira(id) : el('span', 'p-tira'), t); if (id) b.append(ic('sig', 16)); return b;
 };
 
 const D = {
