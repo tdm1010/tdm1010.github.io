@@ -13,11 +13,19 @@ const tira = id => {
   return s;
 };
 
+// Un proyecto en una lista: sus iconos, su nombre y qué se dice de él. Al tocarlo, se pregunta por él
+const renglon = (id, nombre, texto, c) => {
+  const b = id ? boton('p-pro', null, () => c.proyecto?.(id)) : el('div', 'p-pro'), t = el('span'); t.append(el('strong', '', id ? X.par(P[id].t) : nombre), Array.isArray(texto) ? el('span', '', texto) : rico(el('span'), texto.charAt(0).toUpperCase() + texto.slice(1)));
+  if (id && P[id].d) t.append(el('small', '', ['Design, not built','Diseño, no construido'])); b.append(id ? tira(id) : el('span', 'p-tira'), t); if (id) b.append(ic('sig', 16)); return b;
+};
+
 const D = {
   de() { return null; }, // de qué proyecto trata: lo usan el mapa y la memoria, no se escribe
-  parte(p) {
+  parte(p, c) {
     const s = el('section', 'p-parte'); if (p.h) s.append(el('h4', '', p.h)); p.t.forEach(t => s.append(rico(el('p'), t)));
-    if (p.p.length) { const u = el(p.n ? 'ol' : 'ul'); p.p.forEach(([n, x]) => { const l = el('li'); if (n) l.append(el('b', '', n + (/[.?!:]$/.test(n) ? '' : ':')), ' '); u.append(rico(l, x)); }); s.append(u); }
+    // Si la lista es de proyectos, cada uno es un renglón que se abre, con los iconos de su arquitectura
+    const suyos = p.p.filter(x => x[2] && local(x[2])).length; if (suyos && suyos * 2 >= p.p.length) { const d = el('div', 'p-pros dice'); p.p.forEach(([n, x, i]) => d.append(renglon(i && local(i), n, x, c))); s.append(d); }
+    else if (p.p.length) { const u = el(p.n ? 'ol' : 'ul'); p.p.forEach(([n, x]) => { const l = el('li'); if (n) l.append(el('b', '', n + (/[.?!:]$/.test(n) ? '' : ':')), ' '); u.append(rico(l, x)); }); s.append(u); }
     return s;
   },
   tabla(p) {
@@ -28,8 +36,7 @@ const D = {
   visual(p) { const id = local(p.id), v = id && VISTA(id, p.v); if (!v) return null; const s = el('section', 'p-visual'); s.append(v); return s; },
   proyectos(p, c) {
     const d = el('div', 'p-pros'); p.p.forEach(([n, porque]) => {
-      const id = local(n); if (!id) return; const b = boton('p-pro', null, () => c.proyecto(id)), t = el('span');
-      t.append(el('strong', '', X.par(P[id].t)), el('span', '', porque || P[id].s)); if (P[id].d) t.append(el('small', '', ['Design, not built','Diseño, no construido'])); b.append(tira(id), t, ic('sig', 16)); d.append(b);
+      const id = local(n); if (id) d.append(renglon(id, '', porque || P[id].s, c));
     }); return d.children.length ? d : null;
   },
   // Lo que solo vive en la página: mi trayectoria, mis herramientas, la lista completa, una demo o cómo escribirme

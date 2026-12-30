@@ -1,4 +1,4 @@
-// Las pláticas, guardadas solo en el navegador de quien escribe: hasta 20, por 30 días. Sin cuenta y sin copia en el servidor.
+// Las pláticas, guardadas solo en el navegador de quien escribe: hasta 20, por 30 días. Sin cuenta. Aparte, el servidor anota preguntas y respuestas sin decir de quién son (lib/registro.js en cerebro-publico).
 // Un turno: {q: pregunta, P: piezas de la respuesta, s: el apunte firmado que recuerda el agente {a, f}, r: cómo se armó, m: 1 si la dejé escrita}
 globalThis.PLATICAS = (() => {
 const CLAVE = 'platicas', DIAS = 30 * 864e5, MAXIMO = 20;

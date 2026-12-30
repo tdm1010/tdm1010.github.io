@@ -74,7 +74,9 @@
 /* Los proyectos que se pueden abrir */
 .p-pros{max-width:44em;border-top:1px solid var(--r)}.p-pro{display:grid;grid-template-columns:auto minmax(0,1fr) 16px;align-items:center;gap:16px;width:100%;min-height:60px;padding:12px 0;border-bottom:1px solid var(--r);text-align:left;font-size:var(--t2);line-height:1.5}
 .p-pro strong{display:block;font-weight:500;font-size:var(--t);color:#fff}.p-pro>span>span,.p-pro small{display:block;font-size:var(--t2);color:#b9bfcc}.p-tira{display:inline-flex;gap:6px;width:102px}.p-tira i{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:#2d3444;color:var(--c)}.p-tira i.real{background:none}.p-tira img{display:block;width:30px;height:30px;border-radius:6px}.p-tira .dq-g{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.p-tira .dq-m{fill:currentColor}
-@container(max-width:480px){.p-pro{grid-template-columns:minmax(0,1fr) 16px;gap:8px 14px}.p-tira{grid-column:1/-1}}
+/* En una lista que contesta, lo dicho pesa igual que el texto. En celular basta un icono, a un lado */
+.dice{margin-top:10px}.dice .p-pro{align-items:start}.dice .p-pro>span>span{font-size:var(--t);color:#dfe3ec}.dice .p-pro>.ic,.dice .p-tira{margin-top:4px}.p-pro small{color:#e6c88f}
+@container(max-width:480px){.p-pro{gap:14px}.p-tira{width:30px}.p-tira i+i{display:none}}
 .p-pro>.ic{flex:none;width:16px;height:16px;color:var(--a);transition:translate .2s}
 
 /* Lo que solo vive en la página */
