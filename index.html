@@ -26,17 +26,17 @@
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="Tomás Díaz">
 <!-- La política de seguridad de aquí arriba hace que el navegador pida los programas uno por uno. Con esto pide juntos los de la portada -->
-<link rel="preload" href="css/pagina.css?v=87e07c45" as="style">
+<link rel="preload" href="css/pagina.css?v=5408879c" as="style">
 <link rel="preload" href="js/datos-cerebro.js?v=03f750e7" as="script">
 <link rel="preload" href="js/datos.js?v=113c0de5" as="script">
 <link rel="preload" href="js/base.js?v=8a4510e9" as="script">
-<link rel="preload" href="js/mundo.js?v=b7456eeb" as="script">
-<link rel="preload" href="js/cerebro.js?v=b6155c71" as="script">
+<link rel="preload" href="js/mundo.js?v=026d5da7" as="script">
+<link rel="preload" href="js/cerebro.js?v=8f68164a" as="script">
 <script src="js/lengua.js?v=f711ebb5"></script>
 <link rel="preload" href="letras/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/pagina.css?v=87e07c45">
+<link rel="stylesheet" href="css/pagina.css?v=5408879c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tomás Díaz Mancilla","url":"https://tdm1010.github.io/","image":"https://tdm1010.github.io/img/compartir.jpg","jobTitle":"Arquitecto de IA, datos y nube","sameAs":["https://www.linkedin.com/in/tomas-diaz-mancilla/","https://github.com/tdm1010"]}</script>
-<meta name="version" content="1bc8ee58db79">
+<meta name="version" content="aa9453ffcbac">
 </head>
 <body>
 <a class="salto" href="#dock" data-en="Skip to the question box">Ir al campo para preguntar</a>
@@ -49,7 +49,7 @@
 <main>
 <!-- La mesa: la portada y la plática, una debajo de la otra. El cerebro se queda fijo detrás de las dos y se encoge al bajar -->
 <div id="mesa">
-<div class="cielo"><i class="m-luz" aria-hidden="true"></i><canvas id="globo" aria-hidden="true"></canvas><span class="m-rot" aria-hidden="true" hidden></span><p class="m-pie" aria-hidden="true" data-en="Each dot is a project. The ones I’m reading light up.">Cada punto es un proyecto. Se encienden los que estoy leyendo.</p></div>
+<div class="cielo"><i class="m-luz" aria-hidden="true"></i><canvas id="globo" aria-hidden="true"></canvas><span class="m-rot" aria-hidden="true" hidden></span><div class="m-pie"><p data-en="Each dot is a project. The lines join the ones that share a tool or an area.">Cada punto es un proyecto. Las líneas unen los que comparten herramienta o área.</p><button class="m-vuelve liga" type="button" data-ic="red"><span data-en="Explore the brain">Recorrer el cerebro</span></button></div></div>
 <section id="top" class="portada">
   <div class="frente">
     <img class="cara" src="img/cara.webp" fetchpriority="high" width="96" height="96" alt="Tomás Díaz" draggable="false">
@@ -69,11 +69,11 @@
 <script src="js/datos-cerebro.js?v=03f750e7"></script>
 <script src="js/datos.js?v=113c0de5"></script>
 <script src="js/base.js?v=8a4510e9"></script>
-<script src="js/mundo.js?v=b7456eeb"></script>
-<script src="js/cerebro.js?v=b6155c71"></script>
+<script src="js/mundo.js?v=026d5da7"></script>
+<script src="js/cerebro.js?v=8f68164a"></script>
 <link rel="stylesheet" href="css/apps.css?v=7f65efa9">
 <link rel="stylesheet" href="css/teams.css?v=85fe112a">
-<link rel="stylesheet" href="css/agente.css?v=d16e410c">
+<link rel="stylesheet" href="css/agente.css?v=18852277">
 
 <section id="demos" class="noche">
   <div class="titulo"><h2 data-en="Demos you can use">Demos para usar</h2></div>
@@ -88,13 +88,13 @@
   <p class="guia" data-en="A life in balance.">Una vida en equilibrio.</p></div>
   <div class="album">
     <figure class="q1"><img src="img/aws.webp" width="768" height="1024" loading="lazy" alt="Tomás sonriendo frente al logo de AWS" data-en-de="alt:Tomás smiling in front of the AWS logo" draggable="false"></figure>
-    <figure class="q1"><img src="img/concierto.webp" srcset="img/concierto-m.webp 640w, img/concierto.webp 1170w" sizes="(max-width:700px) 45vw, (max-width:1100px) 27vw, 330px" width="1170" height="1560" loading="lazy" alt="Tomás con una trompeta y su esposa con un violonchelo en un concierto navideño" data-en-de="alt:Tomás with a trumpet and his wife with a cello at a Christmas concert" draggable="false"></figure>
-    <figure class="q2"><img src="img/lago.webp" width="1024" height="768" loading="lazy" alt="Tomás y su esposa con casco antes de volar, con un lago al fondo" data-en-de="alt:Tomás and his wife in helmets before flying, with a lake behind" draggable="false"></figure>
+    <figure class="q2"><img src="img/reinvent.webp" width="768" height="576" loading="lazy" alt="El letrero de AWS re:Invent dentro del recinto" data-en-de="alt:The AWS re:Invent sign inside the venue" draggable="false"></figure>
+    <figure class="q8"><img src="img/concierto.webp" srcset="img/concierto-m.webp 640w, img/concierto.webp 1170w" sizes="(max-width:700px) 45vw, (max-width:1100px) 27vw, 330px" width="1170" height="1560" loading="lazy" alt="Tomás con una trompeta y su esposa con un violonchelo en un concierto navideño" data-en-de="alt:Tomás with a trumpet and his wife with a cello at a Christmas concert" draggable="false"></figure>
     <figure class="q3"><img src="img/escritorio.webp" width="1600" height="808" loading="lazy" alt="Tomás de espaldas, trabajando en su escritorio con tres pantallas" data-en-de="alt:Tomás from behind, working at a desk with three screens" draggable="false"></figure>
     <figure class="q4"><img src="img/juntos.webp" width="768" height="1024" loading="lazy" alt="Tomás y su esposa sonriendo" data-en-de="alt:Tomás and his wife smiling" draggable="false"></figure>
     <figure class="q5"><img src="img/cuatris.webp" width="655" height="873" loading="lazy" alt="Tomás y su esposa saludan desde dos cuatrimotos en el bosque" data-en-de="alt:Tomás and his wife waving from two ATVs in the woods" draggable="false"></figure>
     <figure class="q6"><img src="img/parapente.webp" srcset="img/parapente-m.webp 640w, img/parapente.webp 1050w" sizes="(max-width:700px) 45vw, (max-width:1100px) 27vw, 330px" width="1050" height="1200" loading="lazy" alt="Tomás vuela en parapente con un instructor sobre casas y árboles" data-en-de="alt:Tomás flying tandem in a paraglider over houses and trees" draggable="false"></figure>
-    <figure class="q7"><img src="img/reinvent.webp" width="768" height="576" loading="lazy" alt="El letrero de AWS re:Invent dentro del recinto" data-en-de="alt:The AWS re:Invent sign inside the venue" draggable="false"></figure>
+    <figure class="q7"><img src="img/lago.webp" width="1024" height="768" loading="lazy" alt="Tomás y su esposa con casco antes de volar, con un lago al fondo" data-en-de="alt:Tomás and his wife in helmets before flying, with a lake behind" draggable="false"></figure>
   </div>
 </section>
 <div class="ocaso" aria-hidden="true"></div>
@@ -125,10 +125,10 @@
 <script src="js/dedo.js?v=a43ac1ec" defer fetchpriority="low"></script>
 <script src="js/muestra.js?v=c0b1e142" defer fetchpriority="low"></script>
 <script src="js/chat.js?v=95fdeddf" defer fetchpriority="low"></script>
-<script src="js/platicas.js?v=f7f5bd3f" defer fetchpriority="low"></script>
-<script src="js/version.js?v=d3274e39" defer fetchpriority="low"></script>
-<script src="js/piezas.js?v=2837e5cd" defer fetchpriority="low"></script>
-<script src="js/agente.js?v=b686b9b6" defer fetchpriority="low"></script>
+<script src="js/platicas.js?v=0fcad3a8" defer fetchpriority="low"></script>
+<script src="js/version.js?v=5491645d" defer fetchpriority="low"></script>
+<script src="js/piezas.js?v=e3e11d7a" defer fetchpriority="low"></script>
+<script src="js/agente.js?v=50694a67" defer fetchpriority="low"></script>
 <script src="js/salud.js?v=a33f30ff" defer fetchpriority="low"></script>
 <script src="js/urgencias.js?v=ce1a73fe" defer fetchpriority="low"></script>
 <script src="js/iphone.js?v=625fa415" defer fetchpriority="low"></script>
@@ -137,6 +137,6 @@
 <script src="js/teams.js?v=48bdd4ff" defer fetchpriority="low"></script>
 <script src="js/more.js?v=ea3e260d" defer fetchpriority="low"></script>
 <script src="js/figuras.js?v=2ee37c58" defer fetchpriority="low"></script>
-<script src="js/pagina.js?v=8d2a09a5" defer fetchpriority="low"></script>
+<script src="js/pagina.js?v=5997301e" defer fetchpriority="low"></script>
 </body>
 </html>

@@ -24,6 +24,8 @@ if (MIA) {
   setInterval(async () => { await mira(); if (document.hidden || Date.now() - tocada > QUIETA) siSePuede(); }, CADA);
 }
 return {
+  /** Verdadero si la página se acaba de recargar sola por una versión nueva */
+  get cambio() { return lee(CLAVE)?.l !== undefined; },
   /** Antes de preguntar. Verdadero si la página se va a cambiar: la pregunta se hace sola al volver. */
   async antes(q) { if (MIA && Date.now() - vista > CADA) await mira(1200); return !!nueva && cambia(q); },
   /** Lo que quedó pendiente antes de cambiarse: el idioma y la pregunta. Se entrega una vez. */

@@ -7,10 +7,10 @@ let nd = 0; const icono = id => { const g = 'ig' + (++nd), C = {alba:['#3ddc75',
   if (id === 'more') [[17,'#fff'],[11,'#EAC195'],[5,'#8EBBF2']].forEach(([r, c]) => s.append(svg('path', {d:`M${30 - r} 39a${r} ${r} 0 01${2 * r} 0`, fill:'none', stroke:c, 'stroke-width':3.6, 'stroke-linecap':'round'}))); return s; };
 
 // ---- Recorrer la página: llevar a la persona a un punto, sin que se sienta un salto ----
-const barra = $('#barra'), tope = () => barra.getBoundingClientRect().bottom + 14; let viaje = 0; const alto = () => { viaje++; }; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, alto, {passive:true, capture:true})); // si la persona toca algo, ella manda
-/** Baja o sube hasta que «e» queda bajo la barra. Sin «e», hasta arriba. */
-const lleva = e => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, e ? scrollY + e.getBoundingClientRect().top - tope() : 0)), D = Math.abs(donde() - de); if (D < 3) return; if (quieto.matches) return scrollTo({top:donde(), behavior:'instant'});
-  const T = Math.min(1150, 520 + D * .42), t0 = performance.now(), suave = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; let antes = de; const paso = t => { if (yo !== viaje) return; if (Math.abs(scrollY - antes) > 60 && t - t0 > 60) return; const u = Math.max(0, Math.min(1, (t - t0) / T)), y = de + (donde() - de) * suave(u); scrollTo({top:y, behavior:'instant'}); antes = scrollY; if (u < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+const barra = $('#barra'), tope = () => barra.getBoundingClientRect().bottom + 14; let viaje = 0, llevando = 0; const alto = () => { viaje++; }; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, alto, {passive:true, capture:true})); // si la persona toca algo, ella manda
+/** Baja o sube hasta que «e» queda bajo la barra, o a «aire» pixeles de arriba. Sin «e», hasta arriba. */
+const lleva = (e, aire) => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, e ? scrollY + e.getBoundingClientRect().top - (aire ?? tope()) : 0)), D = Math.abs(donde() - de); if (D < 3) return; if (quieto.matches) return scrollTo({top:donde(), behavior:'instant'});
+  const T = Math.min(1150, 520 + D * .42), t0 = performance.now(), suave = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; let antes = de; const paso = t => { if (yo !== viaje) return; if (Math.abs(scrollY - antes) > 60 && t - t0 > 60) return; const u = Math.max(0, Math.min(1, (t - t0) / T)), y = de + (donde() - de) * suave(u); llevando = t; scrollTo({top:y, behavior:'instant'}); antes = scrollY; if (u < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
 
 // ---- El agente vive en la página ----
 let agente = null; const pregunta = (t, fija) => agente.pregunta(t, fija), caso = p => pregunta(CHAT.POR[p].q, CHAT.POR[p]);
@@ -43,8 +43,17 @@ const vv = globalThis.visualViewport, dock = $('#dock'), sobre = () => { if (!vv
 // ---- Demos: nombre, ícono y botón. La app aparece hasta que se abre ----
 DEMOS.forEach(id => { const a = APPS[id], c = el('canvas', 'fig', null, {'aria-hidden':'true'}), b = boton('demo ' + id, null, () => abre(id, null, c), null, {'aria-label':['Open demo: ' + a.t[0], 'Abrir demo: ' + a.t[1]]}), d = el('span', 'd-t'); d.append(el('strong', '', a.t), el('span', '', a.s)); b.append(c, d, (() => { const a = el('span', 'd-a liga'); a.append(ic('abre'), el('span', '', ['Open','Abrir'])); return a; })()); $('#vitrina').append(b); const f = FIGURA(c, id); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && f.viva(1)); b.addEventListener('pointerleave', () => f.viva(0)); b.addEventListener('focus', () => b.matches(':focus-visible') && f.viva(1)); b.addEventListener('blur', () => f.viva(0)); });
 
-// ---- La barra y el campo: sueltos arriba, oscuros de noche y claros de día. Fuera de la plática, el campo se hace chico ----
-{ const dias = $$('.dia'), mesa = $('#mesa'); let q = 0; const enDia = y => [...dias].some(d => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; }), tono = () => { q = 0; if (v.open) return; const y = barra.getBoundingClientRect(); barra.dataset.tono = scrollY < 24 ? 'alto' : enDia(y.top + y.height / 2) ? 'dia' : 'noche'; dock.dataset.va = scrollY < innerHeight * .28 ? 'portada' : mesa.getBoundingClientRect().bottom > innerHeight * .8 ? 'platica' : 'fuera'; }, pide = () => { q ||= requestAnimationFrame(tono); }; addEventListener('scroll', pide, {passive:true}); addEventListener('resize', pide); tono(); }
+// ---- La barra y el campo. La barra va suelta en la portada, oscura de noche y clara de día; en la plática se difumina y sale al subir, al acercar el mouse o con el teclado.
+// Los botones para moverse salen al desplazarse y se quitan solos. Fuera de la plática, el campo se recoge en un botón ----
+{ const dias = $$('.dia'), mesa = $('#mesa'), QUIETO = 2600; let q = 0, antes = scrollY, subio = -1e4, movio = -1e4, cerca = false, reloj = 0;
+  const enDia = y => [...dias].some(d => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+  const tono = () => { q = 0; if (v.open) return; const y = barra.getBoundingClientRect(), t = performance.now(), va = scrollY < innerHeight * .28 ? 'portada' : mesa.getBoundingClientRect().bottom > innerHeight * .5 ? 'platica' : 'fuera'; barra.dataset.tono = scrollY < 24 ? 'alto' : enDia(y.top + y.height / 2) ? 'dia' : 'noche';
+    if (dock.dataset.va !== va) { dock.dataset.va = va; if (va === 'fuera') agente?.recoge(); }
+    const hay = va === 'platica' && agente?.lejos(); // sin plática no hay nada que tapar ni de dónde moverse
+    document.documentElement.classList.toggle('sin-barra', hay && !cerca && t - subio > QUIETO && !barra.contains(document.activeElement)); dock.classList.toggle('mueve', hay && t - movio < QUIETO); };
+  const pide = () => { q ||= requestAnimationFrame(tono); }, luego = () => { clearTimeout(reloj); reloj = setTimeout(pide, QUIETO + 40); };
+  addEventListener('scroll', () => { const d = scrollY - antes, t = performance.now(); if (Math.abs(d) > 3) { antes = scrollY; if (t - llevando > 120) movio = t; /* si la página se mueve sola, no estorban */ subio = d < 0 ? t : -1e4; luego(); } pide(); }, {passive:true}); addEventListener('resize', pide);
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = e.clientY < 96; if (c !== cerca) { cerca = c; pide(); } if (e.clientY > innerHeight - 170 && dock.dataset.va === 'platica') { movio = performance.now(); if (!dock.classList.contains('mueve')) pide(); luego(); } }, {passive:true}); ['focusin', 'focusout'].forEach(k => barra.addEventListener(k, () => setTimeout(pide))); tono(); }
 
 // El cerebro vive en cerebro.js, que corre antes que todo esto
 X.iconos();
@@ -55,6 +64,12 @@ $('#idioma').onclick = () => { X.idioma(X.L ? 0 : 1); try { localStorage.setItem
 addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.saveData) $$('.album img, .adios img').forEach(i => { i.loading = 'eager'; }); }, 1200));
 globalThis.PAGINA = {abre, caso, pregunta, cierra, icono, lleva, sube:() => lleva()};
 agente = APPS.ask.crea();
+// Con una plática limpia no hay a dónde regresar: la página empieza arriba, salvo que se haya cambiado sola o que venga con una dirección
+if (!VERSION.cambio && !location.hash) { recuerda('manual'); const arriba = () => scrollTo({top:0, behavior:'instant'}), suelta = () => { removeEventListener('scroll', arriba); toca.forEach(k => removeEventListener(k, suelta, true)); }, toca = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'];
+  // Safari regresa a la posición anterior un poco después de cargar: se le gana hasta que la persona toque algo
+  arriba(); addEventListener('scroll', arriba); toca.forEach(k => addEventListener(k, suelta, {capture:true, passive:true})); addEventListener('load', () => { arriba(); setTimeout(suelta, 600); }, {once:true}); }
+// Al salir se anota lo mismo: si no, el navegador regresa a media página, donde ya no está la plática de antes
+addEventListener('pagehide', () => recuerda(VERSION.cambio ? 'auto' : 'manual'));
 // Con enlace directo a una demo no hay de dónde crecer: aparece de una vez. «#chat» y «#proyecto-…» llevan a la plática
 if (deLugar()) { muestra(deLugar()); anima?.finish?.(); }
 { const h = location.hash.slice(1), p = h.replace(/^proyecto-/, ''), va = p !== h && P[p]; if (va || h === 'chat') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (va) { agente.nueva(); caso(p); } else agente.sigue(); } }
