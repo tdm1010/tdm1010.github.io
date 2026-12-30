@@ -29,8 +29,8 @@ function escrita(r) {
   z.push({k:'sigue', q:(r.f || ['arqs', 'strengths']).map(i => POR[i]?.q && tx(POR[i].q)).filter(Boolean).slice(0, 2)}); return z;
 }
 // Lo que solo vive en la página y acompaña a ciertas respuestas: mi trayectoria, la lista completa, una demo, cómo escribirme
-function aparte(r, piezas, vistas) {
-  const z = [], de = local(piezas.find(p => p.k === 'de')?.id), pon = (v, id) => { const clave = v + (id || ''); if (!vistas.has(clave)) z.push({k:'aparte', v, ...(id && {id})}); };
+function aparte(r, piezas, vistas) { // vistas: lo que ya salió en la plática; se le suma lo que sale aquí, para que nada venga dos veces
+  const z = [], de = local(piezas.find(p => p.k === 'de')?.id), pon = (v, id) => { const clave = v + (id || ''); if (vistas.has(clave)) return; vistas.add(clave); z.push({k:'aparte', v, ...(id && {id})}); };
   if (r?.j) pon('camino'); if (r?.todo) pon('todos'); (r?.d || []).forEach(id => pon('demo', id)); if (P[de]?.demo) pon('demo', P[de].demo);
   if (r?.gh || r?.yo) z.push({k:'aparte', v:'codigo'}); if (r?.li) z.push({k:'aparte', v:'escribe'}); return z;
 }
@@ -54,11 +54,12 @@ const crea = () => {
   const lista = el('ul', 'g-his'), vacio = el('p', 'g-vacio', ['Your chats will show up here.','Aquí van a quedar tus pláticas.']), deshace = el('div', 'g-des'), fin = el('div', 'g-pie');
   fin.append(el('p', '', ['Your chats stay in this browser for 30 days. I keep a copy of the questions and answers, without your name, for 90 days, to improve the agent.','Tus pláticas se quedan en este navegador por 30 días. Yo guardo copia de las preguntas y respuestas, sin tu nombre, por 90 días, para mejorar el agente.']));
   const cab = el('div', 'g-cab'); cab.append(el('h2', '', ['Your chats','Tus pláticas']), boton('g-x', null, () => cajon(false), 'x', {'aria-label':['Close','Cerrar']}));
-  lado.append(cab, boton('g-l', ['New chat','Nueva plática'], () => { empieza(); cajon(false); baja(n); c.foco(); }, 'mas'), lista, vacio, deshace, fin); document.body.append(velo, lado); lado.inert = true;
+  lado.append(cab, boton('g-l', ['New chat','Nueva plática'], () => { cajon(false); otra(); }, 'mas'), lista, vacio, deshace, fin); document.body.append(velo, lado); lado.inert = true;
   function cajon(si) {
     const antes = document.documentElement.classList.contains('con-lado'); document.documentElement.classList.toggle('con-lado', si); bm.setAttribute('aria-expanded', si); lado.inert = !si; [$('main'), dock, $('#barra')].forEach(e => { e.inert = si; });
     if (si) cab.lastChild.focus({preventScroll:true}); else if (antes) bm.focus({preventScroll:true, ...(X.dedo.matches && {focusVisible:false})});
   }
+  const otra = () => { empieza(); baja(n); c.foco(); };
   velo.onclick = () => cajon(false); addEventListener('keydown', e => { if (e.key === 'Escape' && !lado.inert) { e.preventDefault(); cajon(false); } });
   let quitada = null, reloj = 0;
   function quita(x) {
@@ -70,16 +71,19 @@ const crea = () => {
     lista.replaceChildren(...L.map(x => { const li = el('li', x.id === s.id ? 'si' : ''), t = tx(x.T[0].q), b = boton('', t, () => { abre(x); cajon(false); baja(hilo.lastElementChild); }); if (x.id === s.id) b.setAttribute('aria-current', 'true'); li.append(b, boton('g-x', null, () => quita(x), 'x', {'aria-label':['Delete: ' + t, 'Borrar: ' + t]})); return li; }));
   }
 
-  const MAPA = ['Each dot is a project. The ones I’m reading light up.','Cada punto es un proyecto. Se encienden los que estoy leyendo.'], {lee, mira, vistos, piensa, pie} = CEREBRO;
-  const nombres = L => { const N = L.slice(0, 3).map(id => X.par(P[id].t)), mas = L.length - N.length; return [0, 1].map(i => N.map(x => x[i]).join(', ') + (mas > 0 ? [` and ${mas} more`, ` y ${mas} más`][i] : '')); };
+  const MAPA = ['Each dot is a project. The lines join the ones that share a tool or an area.','Cada punto es un proyecto. Las líneas unen los que comparten herramienta o área.'], {lee, mira, vistos, piensa, pie, conectados} = CEREBRO;
+  // El cerebro se queda en lo que dice la respuesta que se está leyendo: de cerca si habla de un proyecto, completo y con sus puntos encendidos si habla de varios
+  let viendo = null; const enfoca = t => { viendo = t; const de = local(t?.P.find(p => p.k === 'de')?.id), L = de ? [de] : [...new Set((t?.P || []).flatMap(p => p.k === 'parte' ? p.p.map(x => x[2] && local(x[2])) : p.k === 'proyectos' ? p.p.map(x => local(x[0])) : []).filter(Boolean))], n = de ? conectados(de) : L.length; lee(L); mira(de || null);
+    pie(de && n > 1 ? [`Connected to ${n} projects. Tap one to see it.`, `Conectado con ${n} proyectos. Toca uno para verlo.`] : L.length > 1 ? [`The ${n} projects in this answer.`, `Los ${n} proyectos de esta respuesta.`] : MAPA); };
+  let mide = 0; addEventListener('scroll', () => { mide ||= requestAnimationFrame(() => { mide = 0; if (frena) return; const y = innerHeight * .42, g = [...hilo.children].find(x => { const q = x.getBoundingClientRect(); return q.top <= y && q.bottom > y; }), t = g?._t || null; if (t !== viendo && (t || scrollY > innerHeight * .3)) enfoca(t); }); }, {passive:true});
   col.append(inicio(q => va(q)), hilo); n.append(col);
-  const c = cuadro(f, t => va(t)), proyecto = id => va(POR[id].q, POR[id]), baja = e => PAGINA.lleva(e);
+  const c = cuadro(f, t => { dock.classList.remove('abierto'); va(t); }), proyecto = id => va(POR[id].q, POR[id]), baja = e => PAGINA.lleva(e, e === n ? undefined : 26);
   const ultimo = g => { hilo.querySelectorAll('.ultimo').forEach(x => x.classList.remove('ultimo')); g.classList.add('ultimo'); };
 
   // ---- Un turno ya contestado ----
   const ctx = {proyecto};
   const salieron = () => new Set(s.T.flatMap(t => t.P.flatMap(p => p.k === 'de' ? [local(p.id)] : p.k === 'proyectos' ? p.p.map(x => local(x[0])) : [])).filter(Boolean)), apartes = () => new Set(s.T.flatMap(t => t.P.filter(p => p.k === 'aparte').map(p => p.v + (p.id || ''))));
-  const pregunta = q => { const e = el('p', 'e-q'); e.append(el('span', '', q)); return e; }, quien = () => { const e = el('div', 'e-yo'); e.append(foto('cara', '', 38, 38), el('span', '', ['Tomás’s agent','El agente de Tomás'])); return e; };
+  const pregunta = q => { const e = el('p', 'e-q'); e.append(el('span', '', q)); return e; }, quien = () => { const e = el('div', 'e-yo'); e.append(foto('cara', '', 38, 38)); return e; };
   function comoSeArmo(t) {
     const d = el('div', 'e-pie'), r = t.r; d.append(CHARLA.copia('a-ib', () => PIEZAS.plano(t.P)));
     if (t.m) { d.append(el('p', '', ['Written by Tomás beforehand','Lo dejó escrito Tomás'])); return d; }
@@ -90,17 +94,20 @@ const crea = () => {
     if (L.length) { const u = el('ul'); L.forEach(id => { const l = el('li'); l.append(boton('', X.par(P[id].t), () => proyecto(id))); u.append(l); }); z.append(u); }
     x.append(y, z); d.append(x); return d;
   }
+  // Lo que casi siempre sigue de un proyecto, por si la IA sugirió menos de dos
+  const SIEMPRE = [['problemas', ['What problems came up and how did he solve them?','¿Qué problemas tuvo y cómo los resolvió?']], ['decisiones', ['What did he decide, and why?','¿Qué decidió y por qué?']], ['arquitectura', ['How is it built?','¿Cómo está construido?']]];
   function sigue(t) {
-    const Q = t.P.filter(p => p.k === 'sigue').flatMap(p => p.q), ya = new Set(s.T.map(x => CHAT.norm(tx(x.q)))), L = Q.filter(q => !ya.has(CHAT.norm(q))).slice(0, 2); if (!L.length) return null;
-    const d = el('nav', 'e-sig', null, {'aria-label':['Next question','La siguiente pregunta']}); L.forEach(q => d.append(boton('', q, () => va(q), 'sig'))); return d;
+    const Q = t.P.filter(p => p.k === 'sigue').flatMap(p => p.q), ya = new Set(s.T.map(x => CHAT.norm(tx(x.q)))), L = Q.filter(q => !ya.has(CHAT.norm(q))).slice(0, 2), de = local(t.P.find(p => p.k === 'de')?.id);
+    if (de) SIEMPRE.forEach(([v, q]) => { if (L.length < 2 && !q.some(x => ya.has(CHAT.norm(x))) && !s.T.some(x => x.P.some(p => p.k === 'visual' && p.v === v && local(p.id) === de)) && VISTA(de, v)) L.push(q); });
+    const d = el('nav', 'e-sig', null, {'aria-label':['Next question','La siguiente pregunta']}); L.forEach(q => d.append(boton('', q, () => va(q), 'sig'))); d.append(boton('e-nueva', ['New chat','Nueva plática'], otra, 'mas')); return d;
   }
-  function quieta(t) { const g = el('article', 'a-turno'), res = el('div', 'a-res'); g.append(pregunta(t.q), quien(), res); if (t.aviso) res.append(el('p', 'e-aviso', t.aviso)); res.append(...t.P.map(p => dibuja(p, ctx)).filter(Boolean)); g.append(comoSeArmo(t)); return g; }
+  function quieta(t) { const g = el('article', 'a-turno'); g._t = t; const res = el('div', 'a-res'); g.append(pregunta(t.q), quien(), res); if (t.aviso) res.append(el('p', 'e-aviso', t.aviso)); res.append(...t.P.map(p => dibuja(p, ctx)).filter(Boolean)); g.append(comoSeArmo(t)); return g; }
 
-  const deja = () => { turno++; frena?.(); frena = null; c.ocupa(null); lee([]); piensa(false); pie(MAPA); };
+  const deja = () => { turno++; frena?.(); frena = null; c.ocupa(null); enfoca(null); piensa(false); };
   function empieza() { deja(); previa = null; s = PLATICAS.nueva(); PLATICAS.abierta = null; hilo.replaceChildren(); vistos(new Set()); enlista(); }
   function abre(x) {
     if (x.id === s.id && s.T.length) return; deja(); s = x; PLATICAS.abierta = x.id; previa = local([...x.T].reverse().map(t => t.P.find(p => p.k === 'de')?.id).find(Boolean)) || null;
-    const G = x.T.map(quieta), q = sigue(x.T.at(-1)); if (q) G.at(-1).append(q); hilo.replaceChildren(...G); vistos(salieron()); ultimo(G.at(-1)); enlista();
+    const G = x.T.map(quieta), q = sigue(x.T.at(-1)); if (q) G.at(-1).append(q); hilo.replaceChildren(...G); vistos(salieron()); ultimo(G.at(-1)); enfoca(x.T.at(-1)); enlista();
   }
 
   // ---- Una pregunta nueva ----
@@ -110,9 +117,9 @@ const crea = () => {
     const corta = new AbortController(), sesion = s, l = par ? X.L : lengua(q); if (l !== X.L) X.idioma(l); // quien escribe en inglés ve en inglés también los visuales y lo demás
     hilo.querySelectorAll('.e-sig').forEach(x => x.remove());
     const g = el('article', 'a-turno'), res = el('div', 'a-res'), esp = el('div', 'e-espera', null, {role:'status'}), que = el('p', '', ['Looking through Tomás’s notes','Buscando en las notas de Tomás']), lugar = el('div', 'e-lugar'); esp.append(que, lugar); res.append(esp); g.append(pregunta(par || q), quien(), res); hilo.append(g); ultimo(g); piensa(true, lugar); sug.replaceChildren(); baja(g);
-    const leidas = new Set(); let nLee = 0;
+    const leidas = new Set(), desde = performance.now(); let nLee = 0;
     // Lo que va leyendo se enciende en el mapa y se dice por su nombre
-    const enciende = ids => { const L = ids.map(local).filter(Boolean); if (!L.length) return; L.forEach(id => leidas.add(id)); lee(L); let k = 0; const yo = ++nLee, di = () => { if (yo !== nLee || !que.isConnected) return; const id = L[k++ % L.length], t = X.par(P[id].t); mira(id); que.classList.remove('nv'); void que.offsetWidth; que.classList.add('nv'); pon(que, ['Reading ' + t[0], 'Leyendo ' + t[1]]); setTimeout(di, 1200); }; di(); pie(nombres(L)); };
+    const enciende = ids => { const L = ids.map(local).filter(Boolean); if (!L.length) return; L.forEach(id => leidas.add(id)); lee(L); let k = 0; const yo = ++nLee, di = () => { if (yo !== nLee || !que.isConnected) return; const id = L[k++ % L.length], t = X.par(P[id].t); mira(id); que.classList.remove('nv'); void que.offsetWidth; que.classList.add('nv'); pon(que, ['Reading ' + t[0], 'Leyendo ' + t[1]]); setTimeout(di, 1800); }; /* primero se aleja y busca; luego se acerca */ setTimeout(di, quieto.matches ? 0 : Math.max(0, 1000 - (performance.now() - desde))); pie(L.length > 1 ? [`Reading ${L.length} projects and what they connect to.`, `Leyendo ${L.length} proyectos y con qué se conectan.`] : ['Reading a project and what it connects to.','Leyendo un proyecto y con qué se conecta.']); };
 
     const T = {q:par || q, P:[], r:null}, cola = []; let sale = null, listo = null, para = false;
     // Las piezas entran una por una, a ritmo parejo aunque lleguen juntas
@@ -134,14 +141,22 @@ const crea = () => {
     } else { T.r = {ids:[...leidas], ...(x.revision || {}), seg:Math.round(x.seg) || 0}; if (x.apunte) T.s = {a:x.apunte.a, f:x.apunte.f}; }
     if (!para) { aparte(r && (fija || ['experience', 'contact', 'codigo', 'projects', 'inventado'].includes(r.id) || T.m) ? r : null, T.P.concat(cola), apartes()).forEach(mete); await vacia(); if (mio !== turno) return; }
 
-    esp.remove(); frena = null; c.ocupa(null); piensa(false); lee([]); pie(MAPA); const de = local(T.P.find(p => p.k === 'de')?.id) || local(T.P.find(p => p.k === 'proyectos')?.p[0]?.[0]); if (de) previa = de;
+    esp.remove(); frena = null; c.ocupa(null); piensa(false); g._t = T; if (sesion === s) enfoca(T); const de = local(T.P.find(p => p.k === 'de')?.id) || local(T.P.find(p => p.k === 'proyectos')?.p[0]?.[0]); if (de) previa = de;
     if (sesion === s) { s.T.push(T); s.T = s.T.slice(-40); s.f = Date.now(); PLATICAS.guarda(s); PLATICAS.abierta = s.id; enlista(); vistos(salieron()); }
     const p = comoSeArmo(T), sg = sigue(T); [p, sg].filter(Boolean).forEach((e, i) => { e.classList.add('llega'); e.style.animationDelay = i * 90 + 'ms'; g.append(e); });
   }
 
-  // Al abrir la página otra vez en la misma pestaña, la plática sigue donde estaba
-  { const x = PLATICAS.lee().find(y => y.id === PLATICAS.abierta); if (x) abre(x); else empieza(); } X.oyen.push(enlista);
-  return {pregunta:va, nueva:empieza, foco:c.foco, sigue:() => baja(hilo.lastElementChild || n)};
+  // ---- Moverse rápido por la página: de la plática al cerebro, a lo último o a las demos. Sale al desplazarse y se quita solo (pagina.js) ----
+  const salta = el('nav', 'd-salta', null, {'aria-label':['Move around the page','Moverse por la página']}), bu = boton('', ['Latest','Lo último'], () => baja(hilo.lastElementChild), 'baja'); bu.hidden = true;
+  salta.append(boton('', ['My brain','Mi cerebro'], () => PAGINA.sube(), 'sube'), bu, boton('', ['Demos','Demos'], () => PAGINA.lleva($('#demos')), 'baja')); dock.prepend(salta);
+  // Fuera de la plática, el campo se recoge en un botón. Al tocarlo se abre listo para escribir, y se vuelve a recoger si no se escribió nada
+  const abrir = boton('d-abre', ['Ask me','Pregúntame'], () => { dock.classList.add('abierto'); void f.offsetWidth; c.campo.focus({preventScroll:true}); }, 'chat', {'aria-expanded':'false'}); dock.append(abrir);
+  dock.addEventListener('focusout', () => setTimeout(() => { if (!dock.contains(document.activeElement) && !c.campo.value.trim() && document.hasFocus()) dock.classList.remove('abierto'); }, 120));
+  c.campo.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('abierto')) { e.preventDefault(); dock.classList.remove('abierto'); abrir.focus({preventScroll:true}); } });
+
+  // Cada visita empieza con una plática limpia; las de antes quedan en el cajón. Solo sigue la misma si la página se cambió sola por una versión nueva
+  { const x = VERSION.cambio && PLATICAS.lee().find(y => y.id === PLATICAS.abierta); if (x) abre(x); else empieza(); } X.oyen.push(enlista);
+  return {pregunta:va, nueva:empieza, foco:c.foco, /** Verdadero si hay plática. De paso, enseña «Lo último» si quedó más abajo de lo que se ve */ lejos() { const u = hilo.querySelector('.a-turno:last-child'); bu.hidden = !u || u.getBoundingClientRect().top < innerHeight * .7; return !!u; }, recoge() { if (!c.campo.value.trim()) { dock.classList.remove('abierto'); if (document.activeElement === c.campo) c.campo.blur(); } else dock.classList.add('abierto'); }, sigue:() => baja(hilo.lastElementChild || n)};
 };
 return {crea};
 })();

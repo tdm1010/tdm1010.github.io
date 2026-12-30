@@ -13,7 +13,7 @@ const lee = () => { try {
 return {
   lee, nueva:() => ({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), f:Date.now(), T:[]}),
   guarda(s) { escribe([s, ...lee().filter(x => x.id !== s.id)]); }, quita(id) { escribe(lee().filter(x => x.id !== id)); },
-  /** La que estaba abierta en esta pestaña, para seguirla al recargar */
+  /** La que estaba abierta en esta pestaña, para seguirla si la página se cambia sola por una versión nueva */
   get abierta() { try { return sessionStorage.getItem('platica'); } catch { return null; } },
   set abierta(id) { try { id ? sessionStorage.setItem('platica', id) : sessionStorage.removeItem('platica'); } catch {} }
 };
