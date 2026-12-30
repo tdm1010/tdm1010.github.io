@@ -1,4 +1,4 @@
-/* La plática es parte de la página: va debajo de la portada, se sube y se baja como todo lo demás, y el campo para preguntar se queda siempre abajo.
+/* La plática es parte de la página: va debajo de la portada, se sube y se baja como todo lo demás, y el campo para preguntar va abajo.
    Capas: cerebro 0 · texto 1 · barra 10 · campo 11 · velo del cajón 12 · cajón 13 · demos, encima de todo */
 #ask{position:relative;z-index:1;padding:0 max(24px,calc(50vw - 600px),env(safe-area-inset-right)) 40px max(24px,calc(50vw - 600px),env(safe-area-inset-left));background:none;pointer-events:none;display:block}
 #ask .a-col{max-width:760px;margin:0 auto;padding:0;pointer-events:auto;container-type:inline-size}
@@ -14,28 +14,25 @@
 
 /* ---- El cerebro que acompaña: su pie y el nombre de lo que se señala ---- */
 .m-pie{position:absolute;left:0;top:0;display:grid;justify-items:center;width:300px;padding:0 10px;font-size:14px;line-height:1.45;color:#a9b0bf;text-align:center;text-wrap:balance;opacity:0;pointer-events:none}.m-pie .liga{margin-top:4px;font-size:15px;pointer-events:auto}.m-pie[inert] .liga{pointer-events:none}
-/* De cerca: el nombre del proyecto que se lee y los de sus conectados */
-.m-nom{position:absolute;left:0;top:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:max-content;max-width:122px;font-size:12.5px;line-height:1.28;text-align:center;text-wrap:balance;color:#d9dde6;text-shadow:0 0 9px #171b25,0 0 5px #171b25,0 1px 2px #171b25;opacity:0;pointer-events:none;will-change:transform}.m-nom{padding:1px 7px 3px;background:radial-gradient(closest-side,rgba(24,30,46,.86),rgba(24,30,46,.5) 62%,transparent)}.m-nom.eje{max-width:164px;font-size:14.5px;font-weight:500;color:#fff}
+/* De cerca: el nombre del proyecto que se lee y los que caben a su alrededor */
+.m-nom{position:absolute;left:0;top:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:max-content;max-width:122px;font-size:12.5px;line-height:1.28;text-align:center;text-wrap:balance;color:#d9dde6;text-shadow:0 0 9px #171b25,0 0 5px #171b25,0 1px 2px #171b25;opacity:0;pointer-events:none;will-change:transform;transition:opacity .22s}.m-nom.si{opacity:1;transition-duration:.5s}.m-nom{padding:1px 7px 3px;background:radial-gradient(closest-side,rgba(24,30,46,.86),rgba(24,30,46,.5) 62%,transparent)}.m-nom.eje{max-width:164px;font-size:14.5px;font-weight:500;color:#fff}
 .m-rot{position:absolute;z-index:2;translate:-50% calc(-100% - 12px);width:max-content;max-width:190px;padding:6px 11px;border-radius:9px;background:#fafafa;color:#14171f;font-size:13.5px;font-weight:500;line-height:1.3;text-align:center;pointer-events:none}
 
-/* ---- El campo, siempre abajo ---- */
+/* ---- El campo. Al desplazarse baja y se desvanece, sin cambiar de tamaño, y en su lugar queda el botón «Pregúntame» ---- */
 #dock{position:fixed;z-index:11;left:0;right:0;bottom:0;padding:0 max(16px,calc(50vw - 380px),env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,calc(50vw - 380px),env(safe-area-inset-left));pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-#dock>*{position:relative;pointer-events:auto}#dock .a-nota{margin-top:9px;pointer-events:none}
-#dock::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(rgba(25,29,39,0),var(--n) 40px);transition:opacity .3s}#dock:not([data-va=platica])::before{opacity:0}
+#dock>*{position:relative;pointer-events:auto}
+#dock::before{content:"";position:absolute;inset:-14px 0 0;background:linear-gradient(rgba(25,29,39,0),var(--n) 40px);transition:opacity .3s}#dock:not([data-va=platica])::before,#dock.recogido::before{opacity:0}
 #dock .cuadro{gap:2px;padding:6px;border-radius:18px;background:#12151d;box-shadow:0 14px 44px rgba(8,10,16,.42);transition:border-color .2s}#dock .cuadro textarea{padding-inline:4px 8px}
 .g-menu{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;color:#b9bfcc}
-.d-sug{display:flex;justify-content:center;gap:0 26px;margin-bottom:6px;font-size:15px;transition:opacity .25s,visibility .25s}.d-sug button{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;color:#dfe3ec;white-space:nowrap}.d-sug button span{overflow:hidden;text-overflow:ellipsis}.d-sug .ic{width:17px;height:17px;color:var(--a)}
+.d-sug{display:flex;justify-content:center;gap:0 26px;margin-bottom:6px;font-size:15px;transition:opacity .25s,translate .38s,visibility .25s}.d-sug button{flex:none;display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;color:#dfe3ec;white-space:nowrap}.d-sug button span{overflow:hidden;text-overflow:ellipsis}.d-sug .ic{width:17px;height:17px;color:var(--a)}
 #dock:not([data-va=portada]) .d-sug,:is([data-nivel="1"],[data-nivel="2"]) .d-sug{opacity:0;visibility:hidden;position:absolute;bottom:100%;left:0;right:0}
-/* En las demos y las fotos, un campo más corto y sin nota: ahí manda lo que se está viendo */
-#dock .cuadro{max-width:760px;margin-inline:auto}#dock:not([data-va=platica]) .a-nota{opacity:0;height:0;margin:0}@media(min-width:701px){#dock[data-va=fuera] .cuadro{max-width:520px}}
-#dock .cuadro{transition:border-color .2s,opacity .24s,scale .3s cubic-bezier(.2,.8,.2,1),visibility 0s}#dock[data-va=fuera]:not(.abierto) .cuadro{opacity:0;visibility:hidden;scale:.94;transition-delay:0s,0s,0s,.24s}
-.d-abre{position:absolute!important;right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 16px;border-radius:14px;background:var(--a);color:var(--n);font-size:16px;font-weight:500;box-shadow:0 10px 30px rgba(8,10,16,.28);transition:opacity .24s,scale .3s cubic-bezier(.2,.8,.2,1),visibility 0s,background .2s}
-#dock:not([data-va=fuera]) .d-abre,#dock.abierto .d-abre{opacity:0;visibility:hidden;scale:.9;transition-delay:0s,0s,.24s,0s}
-/* Moverse rápido por la plática. Sale al desplazarse, encima del campo */
-.d-salta{position:absolute!important;bottom:100%;left:0;right:0;display:flex;justify-content:center;gap:8px;padding:0 12px 8px;opacity:0;visibility:hidden;translate:0 6px;pointer-events:none!important;transition:opacity .28s,translate .28s,visibility 0s .28s}
-#dock.mueve .d-salta,.d-salta:focus-within{opacity:1;visibility:visible;translate:none;transition-delay:0s}#dock.teclado .d-salta{display:none}
-.d-salta button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 11px;border:1px solid var(--r);border-radius:13px;background:#232936;font-size:15px;color:#e6e8ed;white-space:nowrap;pointer-events:auto;box-shadow:0 8px 26px rgba(8,10,16,.36)}.d-salta button[hidden]{display:none}.d-salta .ic{width:18px;height:18px;color:var(--a)}
-#dock.teclado .a-nota,#dock.teclado .d-sug{display:none}#dock.teclado{padding-bottom:8px}
+#dock .cuadro{max-width:760px;margin-inline:auto;transition:border-color .2s,opacity .26s .04s,translate .38s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#dock.recogido :is(.cuadro,.d-sug){opacity:0;visibility:hidden;translate:0 30px;transition:opacity .2s,translate .28s cubic-bezier(.4,0,.9,.5),visibility 0s .28s}
+.d-abre{position:absolute!important;right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 20px 0 16px;border-radius:14px;background:var(--a);color:var(--n);font-size:16px;font-weight:500;box-shadow:0 10px 30px rgba(8,10,16,.28);transition:opacity .26s .16s,translate .38s .16s cubic-bezier(.2,.8,.2,1),visibility 0s .16s,background .2s}
+#dock:not(.recogido) .d-abre{opacity:0;visibility:hidden;translate:0 14px;transition:opacity .14s,translate .2s,visibility 0s .2s}
+/* La pregunta que se escribe sola: el botón se hunde al mandarla */
+.envia{transition:scale .14s,background .2s}.envia.toca{scale:.86}#dock .sola{border-color:var(--a)}
+#dock.teclado .d-sug{display:none}#dock.teclado{padding-bottom:8px}
 
 /* ---- Las pláticas de antes, en un cajón ---- */
 .g-lado{position:fixed;z-index:13;inset:0 auto 0 0;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;width:min(330px,86vw);padding:calc(12px + env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--n);border-right:1px solid var(--r);font-size:15px;line-height:1.35;visibility:hidden;transform:translateX(-102%);transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}
@@ -95,10 +92,12 @@
 .e-yo{display:flex;align-items:center;gap:11px;margin-bottom:12px;font-size:var(--t2);color:#b9bfcc}.e-yo img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 #ask{min-height:64vh;min-height:64lvh}#ask .a-turno.ultimo{min-height:calc(100vh - 66px);min-height:calc(100lvh - 66px)}
 
+/* La respuesta que se va escribiendo: lo que falta ya ocupa su lugar, pero no se ve. La rayita marca por dónde va */
+.a-res .aun,.a-res a-por{visibility:hidden}.a-res a-ya{visibility:visible}.a-res a-ya.va::after{content:"";position:absolute;width:2px;height:1.1em;margin:.16em 0 0 2px;border-radius:1px;background:var(--a)}
 /* Mientras busca. En celular y tableta, el cerebro se para en este hueco; en computadora ya está a un lado */
 .e-espera p{position:relative;padding-left:20px;font-size:var(--t);line-height:1.5;color:#c9cedb}.e-espera p::before{content:"";position:absolute;left:0;top:8px;width:9px;height:9px;border-radius:50%;background:var(--a);animation:e-late 1.2s ease-in-out infinite}@keyframes e-late{50%{opacity:.3;transform:scale(.6)}}
 .e-espera .nv{animation:e-nv .4s both}@keyframes e-nv{from{opacity:0;transform:translateY(5px)}}
-.e-lugar{width:100%;height:clamp(150px,34svh,320px);margin-top:14px}@media(min-width:1101px) and (min-height:560px){.e-lugar{display:none}}
+.e-lugar{width:100%;height:clamp(150px,34svh,320px);margin-top:14px}.i-cer{width:calc(100% + 40px);height:clamp(150px,27svh,280px);margin:-14px -20px 10px;cursor:pointer}@media(min-width:1101px) and (min-height:560px){.e-lugar,.i-cer{display:none}}
 
 /* Al terminar: copiar, cómo se armó y la siguiente pregunta */
 .e-pie{display:flex;align-items:flex-start;gap:2px;margin:10px 0 0 -13px;font-size:13.5px;color:#a9b0bf}.e-pie>p{line-height:44px}.e-pie details{flex:1;min-width:0}.e-pie summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none}.e-pie summary .ic{transition:transform .2s}.e-pie [open] summary .ic{transform:rotate(90deg)}
@@ -107,15 +106,18 @@
 #ask .e-pie summary:focus-visible,.p-todos summary:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:8px}
 
 
+/* Sin espacio a los lados, el botón es solo su icono, para no tapar lo que se lee */
+@media(max-width:1100px){.d-abre{gap:0;width:52px;padding:0 0 0 15px}.d-abre span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:700px){
   #ask{padding-inline:20px}#ask .a-turno{padding:18px 0 24px}.i-ini{padding:20px 0 30px}.i-ini .f-d{font-size:16px}.i-ini .f-n{gap:0 14px;margin-top:20px;text-align:left}.i-pre{margin-top:20px}.i-pre button{min-height:50px;padding-block:8px;font-size:16px}
-  #dock{padding-inline:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}#dock .a-nota{display:none}
+  .d-abre{right:12px}
+  #dock{padding-inline:12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
 @media(max-width:900px){.d-sug{justify-content:flex-start;gap:0 22px;margin-inline:-12px;padding-inline:16px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 34px),transparent)}.d-sug::-webkit-scrollbar{display:none}}
 @media(max-height:720px){.d-sug{display:none}}@media(max-width:340px){#dock .cuadro textarea{font-size:16px;padding-inline:0 4px}.g-menu{width:42px}}
-@media(max-height:480px){.portada .frente{padding-left:16px}.e-espera{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:20px;align-items:start}.e-lugar{width:150px;height:150px;margin:-64px 0 0}#dock{padding-bottom:max(8px,env(safe-area-inset-bottom))}#dock .a-nota,.d-sug{display:none}#ask .a-turno.ultimo{min-height:calc(100svh - 90px)}.g-lado{overflow-y:auto}.g-his{flex:none;overflow:visible}.g-pie{margin-top:12px}}
+@media(max-height:480px){.portada .frente{padding-left:16px}.e-espera{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:20px;align-items:start}.e-lugar{width:150px;height:150px;margin:-64px 0 0}#dock{padding-bottom:max(8px,env(safe-area-inset-bottom))}.d-sug{display:none}.i-ini{position:relative;padding-right:210px}.i-cer{position:absolute;right:0;top:10px;width:190px;height:190px;margin:0}#ask .a-turno.ultimo{min-height:calc(100svh - 90px)}.g-lado{overflow-y:auto}.g-his{flex:none;overflow:visible}.g-pie{margin-top:12px}}
 @media(hover:hover){
   .g-l:hover,.g-his li:hover,.g-menu:hover{background:rgba(255,255,255,.07)}.g-x:hover,.g-menu:hover{color:#fff}.i-pre button:hover,.d-sug button:hover,.p-todos button:hover strong,.e-pie summary:hover{color:var(--a)}
-  .i-pre button:hover .ic,.e-sig button:hover .ic,.p-pro:hover>.ic{translate:5px 0}.p-pro:hover strong,.e-sig button:hover,.p-demo:hover strong{color:var(--a)}.d-abre:hover{background:#fbead0}.d-salta button:hover{background:#2f3646;color:#fff}.e-sig .e-nueva:hover .ic{translate:none!important}.e-pie li button:hover,.p-demo:hover .p-abre span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .i-pre button:hover .ic,.e-sig button:hover .ic,.p-pro:hover>.ic{translate:5px 0}.p-pro:hover strong,.e-sig button:hover,.p-demo:hover strong{color:var(--a)}.d-abre:hover{background:#fbead0}.e-sig .e-nueva:hover .ic{translate:none!important}.e-pie li button:hover,.p-demo:hover .p-abre span{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 }
-@media(prefers-reduced-motion:reduce){.g-lado,.g-velo,#dock,#dock .cuadro,.d-abre,.d-salta,.p-todos summary>.ic:last-child,.e-pie summary .ic,.i-pre .ic,.e-sig .ic{transition:none!important}.e-espera .nv,.e-espera p::before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.g-lado,.g-velo,#dock,#dock .cuadro,.d-sug,.d-abre,.envia,.p-todos summary>.ic:last-child,.e-pie summary .ic,.i-pre .ic,.e-sig .ic{transition:none!important}.e-espera .nv,.e-espera p::before{animation:none!important}}

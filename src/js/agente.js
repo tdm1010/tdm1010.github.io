@@ -1,5 +1,5 @@
-// Mi agente. Vive dentro de la página, no en una ventana: debajo de la portada va la plática y el campo para preguntar se queda siempre abajo.
-// Se sube y se baja por todo como en cualquier página. Mientras contesta, el cerebro de la portada (cerebro.js) acompaña y enciende las notas que está leyendo.
+// Mi agente. Vive dentro de la página, no en una ventana: debajo de la portada va la plática y el campo para preguntar va abajo.
+// Al desplazarse, el campo se quita y queda un botón para abrirlo (pagina.js). Se sube y se baja por todo como en cualquier página. Mientras contesta, el cerebro de la portada (cerebro.js) acompaña y enciende las notas que está leyendo.
 // El agente corre en cerebro-publico (modo «agente»), que revisa cada pieza antes de mandarla. Aquí se pide, se dibuja y se guarda en el navegador.
 // Si la IA no puede contestar, sale lo que dejé escrito y se dice.
 APPS.ask = (() => {
@@ -16,7 +16,9 @@ function inicio(va) {
   const d = el('div', 'i-ini'), u = el('ul', 'i-pre'), n = el('ul', 'f-n');
   [['734',['notes: what I decided, tested and learned','notas: lo que decidí, probé y aprendí']], ['2,133',['links: how one idea leads to another','enlaces: cómo una idea lleva a otra']], ['8',['areas: each color is one','áreas: cada color es una']]].forEach(([a, t]) => { const l = el('li'); l.append(el('b', '', a), el('span', '', t)); n.append(l); });
   PREGUNTAS.forEach(q => { const l = el('li'); l.append(boton('', q, () => va(q), 'sig')); u.append(l); });
-  d.append(el('h2', '', ['This is my brain','Este es mi cerebro']), el('p', 'f-d', [`My AI agents read it before they start working. You can ask it about my ${Object.keys(P).length} projects: what I did in each one and how it works.`,`Mis agentes de IA lo leen antes de empezar a trabajar. Tú le puedes preguntar por mis ${Object.keys(P).length} proyectos: qué hice en cada uno y cómo funciona.`]), n, u); return d;
+  // En celular y tableta, el cerebro de la portada baja a este hueco. Con lugar a los lados ya está a la derecha
+  const cer = el('div', 'i-cer', null, {'aria-hidden':'true'}); cer.onclick = e => CEREBRO.toca(e);
+  d.append(cer, el('h2', '', ['This is my brain','Este es mi cerebro']), el('p', 'f-d', [`My AI agents read it before they start working. You can ask it about my ${Object.keys(P).length} projects: what I did in each one and how it works.`,`Mis agentes de IA lo leen antes de empezar a trabajar. Tú le puedes preguntar por mis ${Object.keys(P).length} proyectos: qué hice en cada uno y cómo funciona.`]), n, u); return d;
 }
 
 // ---- Cuando la IA no puede contestar: lo que dejé escrito, con las mismas piezas ----
@@ -44,11 +46,11 @@ const crea = () => {
   const n = $('#ask'), dock = $('#dock'), lado = el('aside', 'g-lado', null, {'aria-label':['Your chats','Tus pláticas']}), velo = el('div', 'g-velo'), col = el('div', 'a-col'), hilo = el('div', 'a-hilo', null, {role:'log', 'aria-label':['Conversation','Conversación']});
   let s = PLATICAS.nueva(), turno = 0, frena = null, previa = null; // s: la plática abierta; previa: el último proyecto del que se habló
 
-  // ---- El campo, siempre abajo, con las pláticas de antes a un toque ----
+  // ---- El campo, con las pláticas de antes a un toque ----
   const bm = boton('g-menu', null, () => cajon(true), 'menu', {'aria-label':['Your chats','Tus pláticas'], 'aria-expanded':'false'}), f = forma('cuadro', ['Ask about my work','Pregunta por mi trabajo'], {max:600, antes:[bm]}), sug = el('div', 'd-sug');
-  dock.append(sug, f, el('p', 'a-nota', ['My AI agent answers, with what I’ve published.','Contesta mi agente de IA, con lo que he publicado.']));
+  dock.append(sug, f);
   // En la portada, sobre el campo: por dónde empezar, o seguir la plática que ya estaba
-  const sugiere = () => { const u = s.T.at(-1); sug.replaceChildren(...(u ? [boton('', ['Continue: ' + tx(u.q), 'Seguir en: ' + tx(u.q)], () => baja(hilo.lastElementChild), 'baja')] : PREGUNTAS.slice(0, 3).map(q => boton('', q, () => va(q))))); };
+  const sugiere = () => { const u = s.T.at(-1); sug.replaceChildren(...(u ? [boton('', ['Continue: ' + tx(u.q), 'Seguir en: ' + tx(u.q)], () => baja(hilo.lastElementChild), 'baja')] : PREGUNTAS.slice(0, 3).map(q => boton('', q, () => pide(q))))); };
 
   // ---- Las pláticas de antes, en un cajón ----
   const lista = el('ul', 'g-his'), vacio = el('p', 'g-vacio', ['Your chats will show up here.','Aquí van a quedar tus pláticas.']), deshace = el('div', 'g-des'), fin = el('div', 'g-pie');
@@ -74,10 +76,10 @@ const crea = () => {
   const MAPA = ['Each dot is a project. The lines join the ones that share a tool or an area.','Cada punto es un proyecto. Las líneas unen los que comparten herramienta o área.'], {lee, mira, vistos, piensa, pie, conectados} = CEREBRO;
   // El cerebro se queda en lo que dice la respuesta que se está leyendo: de cerca si habla de un proyecto, completo y con sus puntos encendidos si habla de varios
   let viendo = null; const enfoca = t => { viendo = t; const de = local(t?.P.find(p => p.k === 'de')?.id), L = de ? [de] : [...new Set((t?.P || []).flatMap(p => p.k === 'parte' ? p.p.map(x => x[2] && local(x[2])) : p.k === 'proyectos' ? p.p.map(x => local(x[0])) : []).filter(Boolean))], n = de ? conectados(de) : L.length; lee(L); mira(de || null);
-    pie(de && n > 1 ? [`Connected to ${n} projects. Tap one to see it.`, `Conectado con ${n} proyectos. Toca uno para verlo.`] : L.length > 1 ? [`The ${n} projects in this answer.`, `Los ${n} proyectos de esta respuesta.`] : MAPA); };
+    pie(de && n > 1 ? [`Connected to ${n} projects. Tap a dot to ask about it.`, `Conectado con ${n} proyectos. Toca un punto para preguntar por él.`] : L.length > 1 ? [`The ${n} projects in this answer.`, `Los ${n} proyectos de esta respuesta.`] : MAPA); };
   let mide = 0; addEventListener('scroll', () => { mide ||= requestAnimationFrame(() => { mide = 0; if (frena) return; const y = innerHeight * .42, g = [...hilo.children].find(x => { const q = x.getBoundingClientRect(); return q.top <= y && q.bottom > y; }), t = g?._t || null; if (t !== viendo && (t || scrollY > innerHeight * .3)) enfoca(t); }); }, {passive:true});
-  col.append(inicio(q => va(q)), hilo); n.append(col);
-  const c = cuadro(f, t => { dock.classList.remove('abierto'); va(t); }), proyecto = id => va(POR[id].q, POR[id]), baja = e => PAGINA.lleva(e, e === n ? undefined : 26);
+  col.append(inicio(q => pide(q)), hilo); n.append(col);
+  const c = cuadro(f, t => { suelta(); va(t); }), proyecto = id => pide(POR[id].q, POR[id]), baja = e => PAGINA.lleva(e, e === n ? undefined : 26);
   const ultimo = g => { hilo.querySelectorAll('.ultimo').forEach(x => x.classList.remove('ultimo')); g.classList.add('ultimo'); };
 
   // ---- Un turno ya contestado ----
@@ -99,11 +101,23 @@ const crea = () => {
   function sigue(t) {
     const Q = t.P.filter(p => p.k === 'sigue').flatMap(p => p.q), ya = new Set(s.T.map(x => CHAT.norm(tx(x.q)))), L = Q.filter(q => !ya.has(CHAT.norm(q))).slice(0, 2), de = local(t.P.find(p => p.k === 'de')?.id);
     if (de) SIEMPRE.forEach(([v, q]) => { if (L.length < 2 && !q.some(x => ya.has(CHAT.norm(x))) && !s.T.some(x => x.P.some(p => p.k === 'visual' && p.v === v && local(p.id) === de)) && VISTA(de, v)) L.push(q); });
-    const d = el('nav', 'e-sig', null, {'aria-label':['Next question','La siguiente pregunta']}); L.forEach(q => d.append(boton('', q, () => va(q), 'sig'))); d.append(boton('e-nueva', ['New chat','Nueva plática'], otra, 'mas')); return d;
+    const d = el('nav', 'e-sig', null, {'aria-label':['Next question','La siguiente pregunta']}); L.forEach(q => d.append(boton('', q, () => pide(q), 'sig'))); d.append(boton('e-nueva', ['New chat','Nueva plática'], otra, 'mas')); return d;
   }
   function quieta(t) { const g = el('article', 'a-turno'); g._t = t; const res = el('div', 'a-res'); g.append(pregunta(t.q), quien(), res); if (t.aviso) res.append(el('p', 'e-aviso', t.aviso)); res.append(...t.P.map(p => dibuja(p, ctx)).filter(Boolean)); g.append(comoSeArmo(t)); return g; }
 
-  const deja = () => { turno++; frena?.(); frena = null; c.ocupa(null); enfoca(null); piensa(false); };
+  // Una pregunta que se toca se escribe sola en el campo y se manda, como si la persona la hubiera escrito. Si toca o escribe otra cosa, se detiene
+  let sola = null; const suelta = () => { const x = sola; sola = null; if (!x) return; clearTimeout(x.t); f.classList.remove('sola'); c.campo.value = x.antes; c.mide(); };
+  async function pide(txt, fija) {
+    const q = tx(txt); suelta(); deja(); if (quieto.matches || document.hidden) { PAGINA.campo(true); return va(txt, fija); }
+    const yo = sola = {antes:c.campo.value}, T = Math.max(420, Math.min(950, q.length * 17)), t0 = performance.now(), abria = PAGINA.campo(true); f.classList.add('sola'); c.campo.value = ''; c.mide();
+    const dura = ms => new Promise(r => { yo.t = setTimeout(r, ms); }); await dura(abria ? 260 : 60); const t1 = performance.now(); let k = 0;
+    while (sola === yo && k < q.length) { k = Math.min(q.length, Math.ceil((performance.now() - t1) / T * q.length)); c.campo.value = q.slice(0, k); c.mide(); await dura(24); }
+    if (sola !== yo) return; await dura(190); if (sola !== yo) return; const b = $('[type=submit]', f); b.classList.add('toca'); await dura(150); b.classList.remove('toca'); if (sola !== yo) return; suelta(); va(txt, fija);
+  }
+  c.campo.addEventListener('beforeinput', suelta); f.addEventListener('submit', e => { if (sola) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
+  let termina = null; // cierra la respuesta que está en camino: si ya dijo algo, la deja completa; si no, la quita
+  const deja = () => { const x = termina; termina = null; x?.(); turno++; frena?.(); frena = null; c.ocupa(null); enfoca(null); piensa(false); };
   function empieza() { deja(); previa = null; s = PLATICAS.nueva(); PLATICAS.abierta = null; hilo.replaceChildren(); vistos(new Set()); enlista(); }
   function abre(x) {
     if (x.id === s.id && s.T.length) return; deja(); s = x; PLATICAS.abierta = x.id; previa = local([...x.T].reverse().map(t => t.P.find(p => p.k === 'de')?.id).find(Boolean)) || null;
@@ -119,44 +133,42 @@ const crea = () => {
     const g = el('article', 'a-turno'), res = el('div', 'a-res'), esp = el('div', 'e-espera', null, {role:'status'}), que = el('p', '', ['Looking through Tomás’s notes','Buscando en las notas de Tomás']), lugar = el('div', 'e-lugar'); esp.append(que, lugar); res.append(esp); g.append(pregunta(par || q), quien(), res); hilo.append(g); ultimo(g); piensa(true, lugar); sug.replaceChildren(); baja(g);
     const leidas = new Set(), desde = performance.now(); let nLee = 0;
     // Lo que va leyendo se enciende en el mapa y se dice por su nombre
-    const enciende = ids => { const L = ids.map(local).filter(Boolean); if (!L.length) return; L.forEach(id => leidas.add(id)); lee(L); let k = 0; const yo = ++nLee, di = () => { if (yo !== nLee || !que.isConnected) return; const id = L[k++ % L.length], t = X.par(P[id].t); mira(id); que.classList.remove('nv'); void que.offsetWidth; que.classList.add('nv'); pon(que, ['Reading ' + t[0], 'Leyendo ' + t[1]]); setTimeout(di, 1800); }; /* primero se aleja y busca; luego se acerca */ setTimeout(di, quieto.matches ? 0 : Math.max(0, 1000 - (performance.now() - desde))); pie(L.length > 1 ? [`Reading ${L.length} projects and what they connect to.`, `Leyendo ${L.length} proyectos y con qué se conectan.`] : ['Reading a project and what it connects to.','Leyendo un proyecto y con qué se conecta.']); };
+    const enciende = ids => { const L = ids.map(local).filter(Boolean); if (!L.length) return; L.forEach(id => leidas.add(id)); lee(L); let k = 0; const yo = ++nLee, di = () => { if (yo !== nLee || !que.isConnected) return; const id = L[k++ % L.length], t = X.par(P[id].t); mira(id); que.classList.remove('nv'); void que.offsetWidth; que.classList.add('nv'); pon(que, ['Reading ' + t[0], 'Leyendo ' + t[1]]); setTimeout(di, 2900); }; /* primero se aleja y busca; luego se acerca */ setTimeout(di, quieto.matches ? 0 : Math.max(0, 1000 - (performance.now() - desde))); pie(L.length > 1 ? [`Reading ${L.length} projects and what they connect to.`, `Leyendo ${L.length} proyectos y con qué se conectan.`] : ['Reading a project and what it connects to.','Leyendo un proyecto y con qué se conecta.']); };
 
-    const T = {q:par || q, P:[], r:null}, cola = []; let sale = null, listo = null, para = false;
-    // Las piezas entran una por una, a ritmo parejo aunque lleguen juntas
-    const entra = p => { T.P.push(p); const e = dibuja(p, ctx); if (p.k !== 'de' && esp.isConnected) { esp.remove(); piensa(false); } if (!e) return 0; e.classList.add('llega'); res.append(e); return p.k === 'de' ? 0 : 180; };
-    const saca = () => { sale = null; if (mio !== turno) return; const p = cola.shift(); if (!p) { listo?.(); return; } const ms = entra(p); sale = setTimeout(saca, quieto.matches ? 0 : ms); };
-    const mete = p => { cola.push(p); if (!sale) saca(); }, vacia = () => new Promise(r => { listo = r; if (!sale && !cola.length) r(); });
-    const borra = () => { cola.length = 0; clearTimeout(sale); sale = null; T.P = []; res.replaceChildren(esp); piensa(true, lugar); };
-    frena = () => { para = true; corta.abort(); }; c.ocupa(() => { frena?.(); });
+    const T = {q:par || q, P:[], r:null}, cola = [], seVe = p => !['de', 'sigue'].includes(p.k), hayAlgo = () => T.P.concat(cola).some(seVe); let pl = null, escribiendo = false, listo = null, para = false, lote = 0, hecho = false;
+    // Las piezas se escriben una tras otra, de corrido, aunque lleguen juntas
+    const pone = p => { T.P.push(p); const e = dibuja(p, ctx); if (seVe(p) && esp.isConnected) { esp.remove(); piensa(false); } if (e) res.append(e); if (seVe(p) && sesion === s) enfoca(T); return e; };
+    const escribe = async () => { if (escribiendo) return; escribiendo = true; const yo = lote; while (cola.length && yo === lote) { const e = pone(cola.shift()); if (e) { pl = CHARLA.pluma(e, () => cola.length * 220); await pl.fin; } } if (yo === lote) { escribiendo = false; pl = null; listo?.(); } };
+    const mete = p => { cola.push(p); escribe(); }, vacia = () => new Promise(r => { listo = r; if (!escribiendo) r(); }), deUna = () => { lote++; pl?.ya(); pl = null; escribiendo = false; };
+    const borra = () => { deUna(); cola.length = 0; T.P = []; res.replaceChildren(esp); piensa(true, lugar); }; res.setAttribute('aria-busy', 'true');
+    const guarda = () => { const i = sesion.T.indexOf(T); if (i < 0) sesion.T.push(T); sesion.T = sesion.T.slice(-40); sesion.f = Date.now(); PLATICAS.guarda(sesion); };
+    // Al terminar: cómo se armó, la siguiente pregunta y la plática guardada
+    const cierra = () => { if (hecho) return; hecho = true; termina = null; esp.remove(); res.removeAttribute('aria-busy'); frena = null; c.ocupa(null); piensa(false); g._t = T; const de = local(T.P.find(p => p.k === 'de')?.id) || local(T.P.find(p => p.k === 'proyectos')?.p[0]?.[0]); if (de) previa = de;
+      guarda(); if (sesion === s) { enfoca(T); PLATICAS.abierta = s.id; enlista(); vistos(salieron()); }
+      [comoSeArmo(T), sigue(T)].filter(Boolean).forEach((e, i) => { e.classList.add('llega'); e.style.animationDelay = i * 90 + 'ms'; g.append(e); }); };
+    termina = () => { corta.abort(); if (!hayAlgo()) { hecho = true; g.remove(); return; } deUna(); while (cola.length) pone(cola.shift()); cierra(); g.querySelector('.e-sig')?.remove(); };
+    frena = () => { para = true; corta.abort(); const Q = cola.filter(p => p.k === 'sigue'); cola.length = 0; T.P.push(...Q); pl?.ya(); }; c.ocupa(() => { frena?.(); });
 
     const r = fija || CHAT.responder(q, previa, previa), platica = s.T.slice(-8).map(t => ({q:tx(t.q), ...(t.s && {a:t.s.a, f:t.s.f})}));
     await Promise.race([IA.lista, espera(3000)]); if (mio !== turno) return;
     const x = IA.puede ? await IA.corre('agente', {idioma:X.L, pregunta:q, nota:fija && P[fija.id] ? CHAT.nota(fija.id) : null, platica}, {entera:true, pieza:mete, borra, paso(p) { if (p.k === 'lee' && p.ids) enciende(p.ids); if (p.k === 'busca' && p.q) { nLee++; pon(que, [`Looking for “${p.q}” in the notes`, `Buscando «${p.q}» en las notas`]); } }}, corta.signal) : {fallo:'ia', piezas:[]};
     if (mio !== turno) return;
-    const hayAlgo = () => T.P.concat(cola).some(p => !['de', 'sigue'].includes(p.k));
-    if (para) { cola.length = 0; clearTimeout(sale); if (!hayAlgo()) { g.remove(); deja(); if (!par) { c.campo.value = q; c.mide(); } const u = hilo.lastElementChild; if (u) ultimo(u); sugiere(); return; } }
+    if (para) { if (!hayAlgo()) { hecho = true; termina = null; g.remove(); deja(); if (!par) { c.campo.value = q; c.mide(); } const u = hilo.lastElementChild; if (u) ultimo(u); sugiere(); return; } }
     else if (x.fallo || !hayAlgo()) {
       // Sin IA: lo que dejé escrito. Si de eso no escribí nada, se dice y ya
       borra(); T.m = 1; T.aviso = (MOTIVO[x.fallo] || MOTIVO.otro)(x.en || 60); res.insertBefore(el('p', 'e-aviso llega', T.aviso), esp); escrita(r || {id:'nose'}).forEach(mete);
     } else { T.r = {ids:[...leidas], ...(x.revision || {}), seg:Math.round(x.seg) || 0}; if (x.apunte) T.s = {a:x.apunte.a, f:x.apunte.f}; }
-    if (!para) { aparte(r && (fija || ['experience', 'contact', 'codigo', 'projects', 'inventado'].includes(r.id) || T.m) ? r : null, T.P.concat(cola), apartes()).forEach(mete); await vacia(); if (mio !== turno) return; }
-
-    esp.remove(); frena = null; c.ocupa(null); piensa(false); g._t = T; if (sesion === s) enfoca(T); const de = local(T.P.find(p => p.k === 'de')?.id) || local(T.P.find(p => p.k === 'proyectos')?.p[0]?.[0]); if (de) previa = de;
-    if (sesion === s) { s.T.push(T); s.T = s.T.slice(-40); s.f = Date.now(); PLATICAS.guarda(s); PLATICAS.abierta = s.id; enlista(); vistos(salieron()); }
-    const p = comoSeArmo(T), sg = sigue(T); [p, sg].filter(Boolean).forEach((e, i) => { e.classList.add('llega'); e.style.animationDelay = i * 90 + 'ms'; g.append(e); });
+    if (!para) { aparte(r && (fija || ['experience', 'contact', 'codigo', 'projects', 'inventado'].includes(r.id) || T.m) ? r : null, T.P.concat(cola), apartes()).forEach(mete); PLATICAS.guarda({...sesion, f:Date.now(), T:[...sesion.T, {...T, P:T.P.concat(cola)}].slice(-40)}); /* completa desde ya, por si se cierra la página mientras se escribe */ }
+    await vacia(); if (mio === turno) cierra();
   }
 
-  // ---- Moverse rápido por la página: de la plática al cerebro, a lo último o a las demos. Sale al desplazarse y se quita solo (pagina.js) ----
-  const salta = el('nav', 'd-salta', null, {'aria-label':['Move around the page','Moverse por la página']}), bu = boton('', ['Latest','Lo último'], () => baja(hilo.lastElementChild), 'baja'); bu.hidden = true;
-  salta.append(boton('', ['My brain','Mi cerebro'], () => PAGINA.sube(), 'sube'), bu, boton('', ['Demos','Demos'], () => PAGINA.lleva($('#demos')), 'baja')); dock.prepend(salta);
-  // Fuera de la plática, el campo se recoge en un botón. Al tocarlo se abre listo para escribir, y se vuelve a recoger si no se escribió nada
-  const abrir = boton('d-abre', ['Ask me','Pregúntame'], () => { dock.classList.add('abierto'); void f.offsetWidth; c.campo.focus({preventScroll:true}); }, 'chat', {'aria-expanded':'false'}); dock.append(abrir);
-  dock.addEventListener('focusout', () => setTimeout(() => { if (!dock.contains(document.activeElement) && !c.campo.value.trim() && document.hasFocus()) dock.classList.remove('abierto'); }, 120));
-  c.campo.addEventListener('keydown', e => { if (e.key === 'Escape' && dock.classList.contains('abierto')) { e.preventDefault(); dock.classList.remove('abierto'); abrir.focus({preventScroll:true}); } });
+  // Al desplazarse, el campo se quita y queda este botón. Al tocarlo vuelve, listo para escribir; con Esc se quita
+  dock.append(boton('d-abre', ['Ask me','Pregúntame'], () => { PAGINA.campo(true); void f.offsetWidth; c.campo.focus({preventScroll:true}); }, 'chat'));
+  c.campo.addEventListener('keydown', e => { if (e.key === 'Escape' && PAGINA.campo(false)) { e.preventDefault(); $('.d-abre').focus({preventScroll:true}); } });
 
   // Cada visita empieza con una plática limpia; las de antes quedan en el cajón. Solo sigue la misma si la página se cambió sola por una versión nueva
   { const x = VERSION.cambio && PLATICAS.lee().find(y => y.id === PLATICAS.abierta); if (x) abre(x); else empieza(); } X.oyen.push(enlista);
-  return {pregunta:va, nueva:empieza, foco:c.foco, /** Verdadero si hay plática. De paso, enseña «Lo último» si quedó más abajo de lo que se ve */ lejos() { const u = hilo.querySelector('.a-turno:last-child'); bu.hidden = !u || u.getBoundingClientRect().top < innerHeight * .7; return !!u; }, recoge() { if (!c.campo.value.trim()) { dock.classList.remove('abierto'); if (document.activeElement === c.campo) c.campo.blur(); } else dock.classList.add('abierto'); }, sigue:() => baja(hilo.lastElementChild || n)};
+  return {pregunta:pide, directo:va, nueva:empieza, foco:c.foco, /** Verdadero si hay plática */ hay:() => !!hilo.childElementCount, /** Verdadero si se está escribiendo sola una pregunta */ sola:() => !!sola, sigue:() => baja(hilo.lastElementChild || n)};
 };
 return {crea};
 })();

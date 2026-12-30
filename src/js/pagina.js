@@ -8,9 +8,24 @@ let nd = 0; const icono = id => { const g = 'ig' + (++nd), C = {alba:['#3ddc75',
 
 // ---- Recorrer la página: llevar a la persona a un punto, sin que se sienta un salto ----
 const barra = $('#barra'), tope = () => barra.getBoundingClientRect().bottom + 14; let viaje = 0, llevando = 0; const alto = () => { viaje++; }; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, alto, {passive:true, capture:true})); // si la persona toca algo, ella manda
-/** Baja o sube hasta que «e» queda bajo la barra, o a «aire» pixeles de arriba. Sin «e», hasta arriba. */
-const lleva = (e, aire) => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, e ? scrollY + e.getBoundingClientRect().top - (aire ?? tope()) : 0)), D = Math.abs(donde() - de); if (D < 3) return; if (quieto.matches) return scrollTo({top:donde(), behavior:'instant'});
-  const T = Math.min(1150, 520 + D * .42), t0 = performance.now(), suave = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; let antes = de; const paso = t => { if (yo !== viaje) return; if (Math.abs(scrollY - antes) > 60 && t - t0 > 60) return; const u = Math.max(0, Math.min(1, (t - t0) / T)), y = de + (donde() - de) * suave(u); llevando = t; scrollTo({top:y, behavior:'instant'}); antes = scrollY; if (u < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+/** Baja o sube hasta que «e» queda bajo la barra, o a «aire» pixeles de arriba. Sin «e», hasta arriba. «e» también puede ser una función que diga a qué altura. Con «llega», entra ya andando: se usa al acomodar una sección. */
+const lleva = (e, aire, llega) => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, typeof e === 'function' ? e() : e ? scrollY + e.getBoundingClientRect().top - (aire ?? tope()) : 0)), D = Math.abs(donde() - de); if (D < 3) return; if (quieto.matches) { llevando = performance.now(); return scrollTo({top:donde(), behavior:'instant'}); }
+  const T = llega ? Math.min(900, 420 + D * .7) : Math.min(1150, 520 + D * .42), t0 = performance.now(), suave = llega ? u => 1 - (1 - u) ** 3 * (1 + 2 * u) : u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; let antes = de; llevando = t0; const paso = t => { if (yo !== viaje) return; if (Math.abs(scrollY - antes) > 60 && t - t0 > 60) return; const u = Math.max(0, Math.min(1, (t - t0) / T)), y = de + (donde() - de) * suave(u); llevando = performance.now(); scrollTo({top:y, behavior:'instant'}); antes = scrollY; if (u < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); };
+
+// ---- Dónde se para cada sección: centrada en lo que se ve debajo de la barra. Si no cabe, su principio queda bajo la barra ----
+const regla = el('i', 'regla', null, {'aria-hidden':'true'}); document.body.append(regla); // mide lo que ocupa la barra
+/** Entre qué alturas de la página se lee bien una sección: [donde empieza, donde termina]. Si cabe completa, las dos son la misma */
+const lugar = (a, b = a) => { const y = scrollY, B = regla.offsetHeight, H = innerHeight, t = a.getBoundingClientRect().top + y, f = b.getBoundingClientRect().bottom + y, libre = H - B, h = f - t; if (h <= libre - 12) { const x = t - B - (libre - h) / 2; return [x, x]; } return [t - B - 10, Math.max(t - B - 10, f - H + 24)]; };
+const PARADAS = [() => [0, 0], () => { const n = $('#ask'); return agente?.hay() ? [n.offsetTop, n.offsetTop + n.offsetHeight - innerHeight] : lugar($('.i-ini')); }, () => lugar($('#demos .titulo'), $('#vitrina')), () => lugar($('#life .titulo'), $('.album')), () => { const m = document.documentElement.scrollHeight - innerHeight, [x] = lugar($('.adios')); return [Math.min(x, m), m]; }];
+const demos = () => { campo(false, true); lleva(() => PARADAS[2]()[0]); };
+// Ayuda al desplazarse con el dedo o la rueda: si se suelta a medio camino entre dos secciones, la página termina de llegar a la que sigue. Dentro de una sección larga o de la plática no toca nada
+{ let con = '', dedos = 0, previo = scrollY, baja = true, espera = 0; // con: con qué se desplazó; baja: hacia dónde iba al soltar
+  const M = () => document.documentElement.scrollHeight - innerHeight;
+  const acomoda = () => { if (dedos || !con || quieto.matches || v.open || $('html.con-lado') || $('#cerebro').dataset.nivel !== '0' || dock.classList.contains('teclado') || agente?.sola() || String(getSelection()).length) return; con = ''; const y = scrollY, H = innerHeight, L = PARADAS.map(f => f().map(x => Math.max(0, Math.min(M(), x)))), i = L.findIndex((x, n) => y >= x[1] - 2 && (!L[n + 1] || y < L[n + 1][0] - 2)); if (i < 0 || !L[i + 1]) return; const a = L[i][1], b = L[i + 1][0]; if (y - a < 3 || b - y < 3) return; const va = baja ? (y - a > H * .09 ? b : a) : (b - y > H * .09 ? a : b); if (Math.abs(va - y) < H * .85) lleva(() => va, 0, true); };
+  const luego = ms => { clearTimeout(espera); espera = setTimeout(acomoda, ms); };
+  addEventListener('wheel', () => { con = 'rueda'; }, {passive:true, capture:true}); addEventListener('keydown', () => { con = ''; }, true); addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') con = ''; }, true);
+  addEventListener('touchstart', e => { dedos = e.touches.length; con = 'dedo'; clearTimeout(espera); }, {passive:true, capture:true}); ['touchend', 'touchcancel'].forEach(k => addEventListener(k, e => { dedos = e.touches.length; if (!dedos) luego(200); }, {passive:true, capture:true}));
+  addEventListener('scroll', () => { const d = scrollY - previo; previo = scrollY; if (clavada()) { con = ''; return; } if (performance.now() - llevando < 120) return; if (Math.abs(d) > .5) baja = d > 0; if (con) luego(170); }, {passive:true}); }
 
 // ---- El agente vive en la página ----
 let agente = null; const pregunta = (t, fija) => agente.pregunta(t, fija), caso = p => pregunta(CHAT.POR[p].q, CHAT.POR[p]);
@@ -21,7 +36,7 @@ $('#cerrar').append(ic('atras'), el('span', '', ['Back','Volver'])); $('#cerrar'
 const recorte = e => { const r = e?.isConnected && e.getBoundingClientRect(); if (!r || !r.width || r.bottom < 0 || r.top > innerHeight) return null; return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round ${Math.min(24, r.height * .24)}px)`; };
 // Mientras una ventana está abierta, la página se queda clavada donde iba: ni el teclado ni «atrás» la mueven
 // Al soltarla, Safari todavía acomoda su barra y el teclado: se cuida el lugar un momento, hasta que la persona toca
-let yPag = 0, cuida = 0; const suya = () => { cuida = 0; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, suya, {passive:true, capture:true}));
+let yPag = 0, cuida = 0; /** Una ventana está abierta, o se acaba de cerrar y la página está volviendo a su lugar */ const clavada = () => document.documentElement.classList.contains('quieta') || performance.now() < cuida, suya = () => { cuida = 0; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, suya, {passive:true, capture:true}));
 const regresa = t => { cuida = t; const paso = () => { if (performance.now() >= cuida) return; if (Math.abs(scrollY - yPag) > 1) scrollTo({top:yPag, behavior:'instant'}); if (performance.now() < cuida) requestAnimationFrame(paso); }; paso(); };
 const recuerda = modo => { try { history.scrollRestoration = modo; } catch {} }, clava = () => { yPag = scrollY; recuerda('manual'); document.documentElement.classList.add('quieta'); document.body.style.top = -yPag + 'px'; }, libera = () => { document.documentElement.classList.remove('quieta', 'tecla'); document.body.style.top = ''; regresa(performance.now() + 700); recuerda('auto'); };
 const muestra = (id, de) => { anima?.cancel(); if (!hechas[id]) { hechas[id] = APPS[id].crea(); escena.append(hechas[id].n); } for (const k in hechas) hechas[k].n.hidden = k !== id; const ya = v.open; abierta = id; v.dataset.app = id; pon($('#v-titulo'), APPS[id].t); tema.content = innerWidth <= 700 ? APPS[id].color : '#12151d'; document.documentElement.style.setProperty('--fa', APPS[id].color);
@@ -44,25 +59,29 @@ const vv = globalThis.visualViewport, dock = $('#dock'), sobre = () => { if (!vv
 DEMOS.forEach(id => { const a = APPS[id], c = el('canvas', 'fig', null, {'aria-hidden':'true'}), b = boton('demo ' + id, null, () => abre(id, null, c), null, {'aria-label':['Open demo: ' + a.t[0], 'Abrir demo: ' + a.t[1]]}), d = el('span', 'd-t'); d.append(el('strong', '', a.t), el('span', '', a.s)); b.append(c, d, (() => { const a = el('span', 'd-a liga'); a.append(ic('abre'), el('span', '', ['Open','Abrir'])); return a; })()); $('#vitrina').append(b); const f = FIGURA(c, id); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && f.viva(1)); b.addEventListener('pointerleave', () => f.viva(0)); b.addEventListener('focus', () => b.matches(':focus-visible') && f.viva(1)); b.addEventListener('blur', () => f.viva(0)); });
 
 // ---- La barra y el campo. La barra va suelta en la portada, oscura de noche y clara de día; en la plática se difumina y sale al subir, al acercar el mouse o con el teclado.
-// Los botones para moverse salen al desplazarse y se quitan solos. Fuera de la plática, el campo se recoge en un botón ----
-{ const dias = $$('.dia'), mesa = $('#mesa'), QUIETO = 2600; let q = 0, antes = scrollY, subio = -1e4, movio = -1e4, cerca = false, reloj = 0;
+// El campo se ve en la portada y mientras se pregunta. En cuanto la persona se desplaza, para arriba o para abajo, se quita y queda el botón «Pregúntame» ----
+const PORTADA = () => scrollY < innerHeight * .06; let abrio = 0;
+/** Muestra o quita el campo. Devuelve verdadero si cambió. En la portada solo se quita si se obliga */
+const campo = (si, obliga) => { const no = !si && (obliga || !PORTADA()); if (si) abrio = performance.now(); if (dock.classList.contains('recogido') === !!no) return false; dock.classList.toggle('recogido', !!no); if (no && dock.contains(document.activeElement)) document.activeElement.blur(); return true; };
+{ const dias = $$('.dia'), mesa = $('#mesa'), QUIETO = 2600; let q = 0, antes = scrollY, corrido = 0, subio = -1e4, cerca = false, reloj = 0;
   const enDia = y => [...dias].some(d => { const r = d.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
-  const tono = () => { q = 0; if (v.open) return; const y = barra.getBoundingClientRect(), t = performance.now(), va = scrollY < innerHeight * .28 ? 'portada' : mesa.getBoundingClientRect().bottom > innerHeight * .5 ? 'platica' : 'fuera'; barra.dataset.tono = scrollY < 24 ? 'alto' : enDia(y.top + y.height / 2) ? 'dia' : 'noche';
-    if (dock.dataset.va !== va) { dock.dataset.va = va; if (va === 'fuera') agente?.recoge(); }
-    const hay = va === 'platica' && agente?.lejos(); // sin plática no hay nada que tapar ni de dónde moverse
-    document.documentElement.classList.toggle('sin-barra', hay && !cerca && t - subio > QUIETO && !barra.contains(document.activeElement)); dock.classList.toggle('mueve', hay && t - movio < QUIETO); };
+  const tono = () => { q = 0; if (v.open) return; const y = barra.getBoundingClientRect(), t = performance.now(), va = scrollY < innerHeight * .28 ? 'portada' : mesa.getBoundingClientRect().bottom > innerHeight * .5 ? 'platica' : 'fuera'; barra.dataset.tono = scrollY < 24 ? 'alto' : enDia(y.top + y.height / 2) ? 'dia' : 'noche'; dock.dataset.va = va;
+    document.documentElement.classList.toggle('sin-barra', va === 'platica' && !!agente?.hay() && !cerca && t - subio > QUIETO && !barra.contains(document.activeElement)); }; // sin plática no hay nada que tapar
   const pide = () => { q ||= requestAnimationFrame(tono); }, luego = () => { clearTimeout(reloj); reloj = setTimeout(pide, QUIETO + 40); };
-  addEventListener('scroll', () => { const d = scrollY - antes, t = performance.now(); if (Math.abs(d) > 3) { antes = scrollY; if (t - llevando > 120) movio = t; /* si la página se mueve sola, no estorban */ subio = d < 0 ? t : -1e4; luego(); } pide(); }, {passive:true}); addEventListener('resize', pide);
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = e.clientY < 96; if (c !== cerca) { cerca = c; pide(); } if (e.clientY > innerHeight - 170 && dock.dataset.va === 'platica') { movio = performance.now(); if (!dock.classList.contains('mueve')) pide(); luego(); } }, {passive:true}); ['focusin', 'focusout'].forEach(k => barra.addEventListener(k, () => setTimeout(pide))); tono(); }
+  addEventListener('scroll', () => { const d = scrollY - antes, t = performance.now(), sola = t - llevando < 120, c = $('#dock textarea'); if (clavada()) { antes = scrollY; return; } // sola: la página se mueve por su cuenta, no por la persona
+    if (Math.abs(d) > 3) { antes = scrollY; subio = d < 0 ? t : -1e4; luego(); }
+    if (sola) { corrido = 0; if (scrollY < 4 && d < 0) campo(true); antes = scrollY; } else if (PORTADA()) { corrido = 0; campo(true); } else { corrido += Math.abs(d); if (corrido > 10 && t - abrio > 700 && !v.open && !(c && document.activeElement === c && c.value.trim())) campo(false); }
+    pide(); }, {passive:true}); addEventListener('resize', pide);
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = e.clientY < 96; if (c !== cerca) { cerca = c; pide(); } }, {passive:true}); ['focusin', 'focusout'].forEach(k => barra.addEventListener(k, () => setTimeout(pide))); tono(); campo(false); }
 
 // El cerebro vive en cerebro.js, que corre antes que todo esto
 X.iconos();
 
-$('#barra .cer').addEventListener('click', e => { e.preventDefault(); lleva(); }); $('.salto').addEventListener('click', e => { e.preventDefault(); $('#dock textarea').focus(); });
+$('#barra .cer').addEventListener('click', e => { e.preventDefault(); lleva(); }); $('#barra a[href="#demos"]').addEventListener('click', e => { e.preventDefault(); demos(); }); $('.salto').addEventListener('click', e => { e.preventDefault(); campo(true); void dock.offsetWidth; $('#dock textarea').focus({preventScroll:true}); });
 $('#idioma').onclick = () => { X.idioma(X.L ? 0 : 1); try { localStorage.setItem('lengua', X.L ? 'es' : 'en'); } catch {} }; X.oyen.push(l => { $('#idioma').setAttribute('aria-label', l ? 'Switch to English' : 'Cambiar a español'); document.title = l ? 'Tomás Díaz | Arquitecto de IA, datos y nube' : 'Tomás Díaz | AI, data and cloud architect'; }); X.inicia();
 // Las fotos de abajo se piden al terminar la portada, para que ya estén cuando alguien llegue. Con ahorro de datos esperan su turno
 addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.saveData) $$('.album img, .adios img').forEach(i => { i.loading = 'eager'; }); }, 1200));
-globalThis.PAGINA = {abre, caso, pregunta, cierra, icono, lleva, sube:() => lleva()};
+globalThis.PAGINA = {abre, caso, pregunta, cierra, icono, lleva, campo, sube:() => lleva()};
 agente = APPS.ask.crea();
 // Con una plática limpia no hay a dónde regresar: la página empieza arriba, salvo que se haya cambiado sola o que venga con una dirección
 if (!VERSION.cambio && !location.hash) { recuerda('manual'); const arriba = () => scrollTo({top:0, behavior:'instant'}), suelta = () => { removeEventListener('scroll', arriba); toca.forEach(k => removeEventListener(k, suelta, true)); }, toca = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'];
@@ -74,6 +93,6 @@ addEventListener('pagehide', () => recuerda(VERSION.cambio ? 'auto' : 'manual'))
 if (deLugar()) { muestra(deLugar()); anima?.finish?.(); }
 { const h = location.hash.slice(1), p = h.replace(/^proyecto-/, ''), va = p !== h && P[p]; if (va || h === 'chat') { try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (va) { agente.nueva(); caso(p); } else agente.sigue(); } }
 // Si la página se acaba de cambiar por una versión nueva, sigue en el mismo idioma y hace la pregunta que quedó pendiente
-const queda = VERSION.pendiente(); if (queda) { if (queda.l !== X.L) X.idioma(queda.l); if (queda.q) { const f = CHAT.POR[queda.q.id]; pregunta(f ? f.q : queda.q.t, f); } }
+const queda = VERSION.pendiente(); if (queda) { if (queda.l !== X.L) X.idioma(queda.l); if (queda.q) { const f = CHAT.POR[queda.q.id]; agente.directo(f ? f.q : queda.q.t, f); } }
 return PAGINA;
 })();
