@@ -2,7 +2,7 @@
 // Cada renglón: [[título en, es], [explicación en, es]]. Solo lo que se puede sostener; sin clientes, montos de nadie ni debilidades de seguridad.
 (g => {
 const F = {
- diagnose:{m:['The hardest part is always connecting to production systems in a safe and efficient way. Reaching the sources so you can monitor them is not simple. This proof of concept used simulated data, so that connection belongs to the implementation.','Lo más difícil es siempre conectar los sistemas en producción de forma segura y eficiente. Llegar a las fuentes para poder vigilarlas no es sencillo. Esta prueba de concepto usó datos simulados, así que esa conexión le toca a la implementación.'],
+ diagnose:{m:['The hardest part is always connecting to production systems in a safe and efficient way. Reaching the sources so you can monitor them is not simple. That’s why I designed a simulated source that answers like a real system, and an agent that only reads and notifies.','Lo más difícil es siempre conectar los sistemas en producción de forma segura y eficiente. Llegar a las fuentes para poder vigilarlas no es sencillo. Por eso diseñé una fuente simulada que contesta como un sistema de verdad, y un agente que solo lee y avisa.'],
   d:[
   [['Two ways in','Dos formas de entrar'],['If it only started with an error, it would never see a silent failure. That’s why it also does a round every hour.','Si solo entrara con un error, nunca vería una falla silenciosa. Por eso también hace una ronda cada hora.']],
   [['Few tools, and none to fix things','Pocas herramientas, y ninguna para arreglar'],['It can read logs, code, files and warehouse records, and send a card. A person decides on the fix.','Puede leer registros, código, archivos y lo que anota el almacén, y mandar una tarjeta. El arreglo lo decide una persona.']],
@@ -13,7 +13,7 @@ const F = {
   [['There was no data source we could use','No había una fuente de datos que se pudiera usar'],['We built a simulated one: a Lambda function behind API Gateway, which answers like a real system. It gives good data or data with a failure on purpose. That way we could test without touching real data.','Se construyó una simulada: una función de Lambda detrás de API Gateway, que contesta como un sistema de verdad. Da datos buenos o con una falla a propósito. Así se pudo probar sin tocar datos reales.']]]},
  health:{d:[
   [['One small model, chosen by testing','Un modelo pequeño, elegido con pruebas'],['We compared several in our own test. The open model that won got 91% of the points at a fraction of a cent per answer. The others cost 4 to 19 times more and scored lower.','Comparamos varios en una prueba propia. El modelo abierto que ganó sacó 91 % de los puntos por una fracción de centavo por respuesta. Los otros costaban de 4 a 19 veces más y sacaron menos.']],
-  [['Guide first, sell later','Orientar primero, vender después'],['The delicate part was tested first. Selling and paying stayed as a design.','Primero se probó lo delicado. Vender y cobrar se quedaron en diseño.']],
+  [['Guide first, sell later','Orientar primero, vender después'],['The delicate part goes first: guiding well. Selling and paying were designed as a later stage.','Primero va lo delicado: orientar bien. Vender y cobrar se diseñaron como una etapa posterior.']],
   [['Permissions per person, in AWS','Permisos por persona, en AWS'],['The model can’t mix two people because it can’t read what AWS doesn’t give it.','El modelo no puede mezclar a dos personas porque no puede leer lo que AWS no le da.']],
   [['The catalog as a file and not as a database','El catálogo como archivo y no como base'],['People write with typos, and you have to search for what is similar, not what is identical.','La gente escribe con errores, y hay que buscar lo parecido, no lo idéntico.']]],
  p:[
@@ -112,7 +112,7 @@ const F = {
   [['The tool that was already approved','La herramienta que ya estaba aprobada'],['Jenkins had already been audited. A newer one would have needed to start over.','Jenkins ya estaba auditado. Una más nueva habría tenido que empezar de cero.']],
   [['Review by another person','Revisión de otra persona'],['Before testing and before production.','Antes de pruebas y antes de producción.']]],
  p:[
-  [['Not everything was automatic','No todo fue automático'],['The first step, from Databricks to the repository, was done by hand because the direct connection wasn’t available.','El primer paso, de Databricks al repositorio, se hacía a mano porque no había conexión directa.']],
+  [['Databricks wasn’t connected to the repository','Databricks no estaba conectado al repositorio'],['The first step was done by hand, always in the same way. From there on, everything was automated.','El primer paso se hacía a mano, siempre igual. De ahí en adelante, todo quedó automático.']],
   [['It couldn’t see the models','No veía los modelos'],['The deployment user was missing read permission. It is now granted when a model is registered.','Al usuario de despliegue le faltaba permiso de lectura. Ahora se le da al registrar un modelo.']]]},
  fast:{d:[
   [['Rewrite and not just move','Reescribir y no solo mover'],['The same code in the cloud would still use a single machine.','El mismo código en la nube seguiría usando una sola máquina.']],
@@ -183,7 +183,7 @@ const F = {
   [['To grow, more machines','Para crecer, más máquinas'],['And not more copies in the same one.','Y no más copias en la misma.']],
   [['Long audios, on their own','Los audios largos, solos'],['The memory they use depends on their duration.','La memoria que usan depende de su duración.']]],
  p:[
-  [['The problem wasn’t the calculation','El problema no era el cálculo'],['A good part of the time went into reading and loading, with the card waiting.','Buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando.']]]},
+  [['The problem wasn’t the calculation','El problema no era el cálculo'],['Measuring each stage showed that a good part of the time went into reading and loading, with the card waiting. With two copies of the model, that wait gets used.','Al medir cada etapa se vio que buena parte del tiempo se iba en leer y cargar, con la tarjeta esperando. Con dos copias del modelo, esa espera se aprovecha.']]]},
  collect:{d:[
   [['Four models and not one','Cuatro modelos y no uno'],['One for each stage of the delay.','Uno para cada etapa del atraso.']],
   [['By files, not calculated in advance','Por archivos, no calculado por adelantado'],['The result depends on which institution asks.','El resultado depende de qué entidad pregunta.']],
@@ -235,7 +235,6 @@ const F = {
   [['Don’t touch what already worked','No tocar lo que ya funcionaba'],['The company had its own automation, and the system was designed next to it.','La empresa tenía su propia automatización, y el sistema se diseñó a un lado.']]],
  p:[
   [['Tables inside other tables','Tablas dentro de otras tablas'],['They are easy to misread. That is one of the mistakes the second reading looks for.','Es fácil leerlas mal. Es uno de los errores que busca la segunda lectura.']],
-  [['Scanned documents','Documentos escaneados'],['They were left out of the scope of the proposal.','Se dejaron fuera del alcance de la propuesta.']],
   [['A stage fails and nobody notices','Que una etapa falle y nadie lo note'],['Each stage has a separate queue for what failed, and an alarm.','Cada etapa tiene una fila aparte para lo que falló, y una alarma.']]]},
  stock:{d:[
   [['Two authorities, each over something different','Dos autoridades, cada una de algo distinto'],['The store has the last word on the shelf, and the referee on what is promised online. A separate copy of the stock for WhatsApp was ruled out, because it broke that guarantee.','La tienda tiene la última palabra sobre el anaquel, y el árbitro sobre lo que se promete en línea. Se descartó una copia aparte del inventario para WhatsApp, porque rompía esa garantía.']],
@@ -258,14 +257,14 @@ const F = {
   [['Complete, and not redo','Completar, y no rehacer'],['The platform already existed. What was missing was added.','La plataforma ya existía. Se agregó lo que faltaba.']],
   [['Don’t promise real time','No prometer tiempo real'],['For each table it is decided whether to use a saved copy or query directly.','En cada tabla se decide si conviene una copia guardada o consultar directo.']]],
  p:[
-  [['Each customer has different fields','Cada cliente tiene campos distintos'],['It was noted as one of the hardest parts, because a single source has to accept those differences.','Se señaló como una de las partes más difíciles, porque una sola fuente tiene que aceptar esas diferencias.']],
-  [['There was no place to test','No había dónde probar'],['There was no development environment. Adding to the platform, without redoing it, reduces what gets touched.','No existía un ambiente de desarrollo. Sumar a la plataforma, sin rehacerla, reduce lo que se toca.']]]},
+  [['Each customer has different fields','Cada cliente tiene campos distintos'],['If one of them renames a field, the dashboard ends up with gaps. The proposed rules check those joins and warn the team before the customer notices.','Si uno cambia el nombre de un campo, el tablero sale con huecos. Las reglas propuestas revisan esas uniones y avisan al equipo antes de que el cliente lo note.']],
+  [['There was no place to test','No había dónde probar'],['There was no development environment. That is why the plan only adds to the platform, without redoing it, and tries each rule first on a small part of the data.','No existía un ambiente de desarrollo. Por eso el plan solo suma a la plataforma, sin rehacerla, y prueba cada regla primero en una parte pequeña de los datos.']]]},
  askdata:{d:[
   [['The separation, in the data','La separación, en los datos'],['Each row says whose it is. That way the limit is the same for the dashboard and for the questions.','Cada fila dice de quién es. Así el límite es el mismo para el tablero y para las preguntas.']],
   [['Teach the vocabulary before asking','Enseñar el vocabulario antes de preguntar'],['The tool receives names, synonyms and context, because customers don’t talk like a database.','La herramienta recibe nombres, sinónimos y contexto, porque los clientes no hablan como una base de datos.']],
   [['First in a test application','Primero en una aplicación de prueba'],['It was planned to try it there before taking it to the company’s application.','Se planeó probarlo ahí antes de llevarlo a la aplicación de la empresa.']]],
  p:[
-  [['You couldn’t upload an outside file and ask about it','No se podía subir un archivo de fuera y preguntar sobre él'],['It was a limit of the tool. The questions stayed on the data already prepared.','Era un límite de la herramienta. Las preguntas se quedaron sobre los datos ya preparados.']],
+  [['You couldn’t upload an outside file and ask about it','No se podía subir un archivo de fuera y preguntar sobre él'],['It was a limit of the tool. That is why the questions work on data already prepared, with the vocabulary of the business.','Era un límite de la herramienta. Por eso las preguntas trabajan sobre datos ya preparados, con el vocabulario del negocio.']],
   [['A customer sees another’s data','Que un cliente vea datos de otro'],['Security by row was part of the design from the data itself, and not something added on the screen.','La seguridad por fila fue parte del diseño desde los datos, y no algo agregado en la pantalla.']]]},
  counter:{d:[
   [['A copilot, and not cameras','Un copiloto, y no cámaras'],['Compliance comes out of the same data the copilot produces when it helps to sell.','El cumplimiento sale de los mismos datos que deja el copiloto al ayudar a vender.']],
@@ -273,7 +272,7 @@ const F = {
   [['No AI installed in each store','Sin IA instalada en cada tienda'],['It was considered and ruled out. The copilot works only with a connection.','Se consideró y se descartó. El copiloto trabaja solo con conexión.']]],
  p:[
   [['The internet goes down','Que se caiga internet'],['The copilot switches off, but never the sale.','Se apaga el copiloto, pero nunca la venta.']],
-  [['It depends on another piece','Depende de otra pieza'],['It needs the company’s own point of sale. That is why it was left among the last parts of the program.','Necesita un punto de venta propio de la empresa. Por eso quedó entre las últimas partes del programa.']]]},
+  [['It depends on another piece','Depende de otra pieza'],['It needs the company’s own point of sale. That is why the plan places it right after that piece.','Necesita un punto de venta propio de la empresa. Por eso el plan lo pone después de esa pieza.']]]},
  investors:{d:[
   [['From free to expensive','De lo gratis a lo caro'],['The bureau is never consulted for an application that was just sent.','El buró nunca se consulta con una solicitud recién enviada.']],
   [['An AI that sees the page, and not only a text reader','Una IA que ve la página, y no solo un lector de texto'],['Each bank delivers its statements in a different format.','Cada banco entrega sus estados de cuenta con un formato distinto.']],
@@ -281,7 +280,7 @@ const F = {
   [['An intermediary, and not a direct contract with the bureau','Un intermediario, y no un contrato directo con el buró'],['The company isn’t a financial institution.','La empresa no es una institución financiera.']]],
  p:[
   [['An altered document','Un documento alterado'],['It was proposed to check that the balances add up and to compare them with other sources. Anything doubtful goes to a person.','Se propuso revisar que los saldos cuadren y compararlos con otras fuentes. Lo dudoso pasa a una persona.']],
-  [['Pending: adjust the limits','Pendiente: ajustar los límites'],['The point at which someone is rated high, medium or low was left without calibrating. Each rating shows its reasons and a person always closes.','Quedó sin calibrar a partir de dónde alguien es alta, media o baja. Cada calificación muestra sus razones y siempre cierra una persona.']]]}
+  [['Where high ends and medium begins','Dónde termina «alta» y empieza «media»'],['Those limits have to be adjusted with real cases. That is why each rating shows its reasons and a person always closes.','Esos límites se tienen que ajustar con casos reales. Por eso cada calificación muestra sus razones y siempre cierra una persona.']]]}
 };
 g.DATOS.FONDO = F;
 })(globalThis);

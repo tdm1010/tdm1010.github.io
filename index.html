@@ -26,63 +26,59 @@
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="Tomás Díaz">
 <!-- La política de seguridad de aquí arriba hace que el navegador pida los programas uno por uno. Con esto pide juntos los de la portada -->
-<link rel="preload" href="css/pagina.css?v=9be6ef0b" as="style">
+<link rel="preload" href="css/pagina.css?v=87e07c45" as="style">
 <link rel="preload" href="js/datos-cerebro.js?v=03f750e7" as="script">
-<link rel="preload" href="js/datos.js?v=6a4235c7" as="script">
+<link rel="preload" href="js/datos.js?v=113c0de5" as="script">
 <link rel="preload" href="js/base.js?v=8a4510e9" as="script">
-<link rel="preload" href="js/mundo.js?v=18e135ea" as="script">
-<link rel="preload" href="js/cerebro.js?v=627e6826" as="script">
+<link rel="preload" href="js/mundo.js?v=b7456eeb" as="script">
+<link rel="preload" href="js/cerebro.js?v=b6155c71" as="script">
 <script src="js/lengua.js?v=f711ebb5"></script>
 <link rel="preload" href="letras/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/pagina.css?v=9be6ef0b">
+<link rel="stylesheet" href="css/pagina.css?v=87e07c45">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Tomás Díaz Mancilla","url":"https://tdm1010.github.io/","image":"https://tdm1010.github.io/img/compartir.jpg","jobTitle":"Arquitecto de IA, datos y nube","sameAs":["https://www.linkedin.com/in/tomas-diaz-mancilla/","https://github.com/tdm1010"]}</script>
-<meta name="version" content="96b279fe1938">
+<meta name="version" content="1bc8ee58db79">
 </head>
 <body>
-<a class="salto" href="#ask" data-en="Skip to the chat">Ir al chat</a>
+<a class="salto" href="#dock" data-en="Skip to the question box">Ir al campo para preguntar</a>
 <div class="velo" aria-hidden="true"></div>
 <header id="barra" data-tono="alto">
   <a class="nombre" href="#top">Tomás Díaz</a>
-  <nav aria-label="Principal" data-en-de="aria-label:Main"><a href="#demos" data-ic="rejilla"><span>Demos</span></a><a href="#ask" data-ic="chat"><span data-en="Ask me">Pregúntame</span></a><a class="in" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="me noopener noreferrer" data-ic="in"><span>LinkedIn</span></a><a class="in" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span>GitHub</span></a></nav>
+  <nav aria-label="Principal" data-en-de="aria-label:Main"><a class="cer" href="#top" data-ic="red"><span data-en="My brain">Mi cerebro</span></a><a href="#demos" data-ic="rejilla"><span>Demos</span></a><a class="in" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="me noopener noreferrer" data-ic="in"><span>LinkedIn</span></a><a class="in" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span>GitHub</span></a></nav>
   <button id="idioma" type="button" aria-label="Switch to English"><span aria-hidden="true">ES</span><span aria-hidden="true">EN</span></button>
 </header>
 <main>
-<section id="top" class="noche portada">
+<!-- La mesa: la portada y la plática, una debajo de la otra. El cerebro se queda fijo detrás de las dos y se encoge al bajar -->
+<div id="mesa">
+<div class="cielo"><i class="m-luz" aria-hidden="true"></i><canvas id="globo" aria-hidden="true"></canvas><span class="m-rot" aria-hidden="true" hidden></span><p class="m-pie" aria-hidden="true" data-en="Each dot is a project. The ones I’m reading light up.">Cada punto es un proyecto. Se encienden los que estoy leyendo.</p></div>
+<section id="top" class="portada">
   <div class="frente">
-    <img class="cara" src="img/cara.webp" fetchpriority="high" width="104" height="104" alt="Tomás Díaz" draggable="false">
+    <img class="cara" src="img/cara.webp" fetchpriority="high" width="96" height="96" alt="Tomás Díaz" draggable="false">
     <h1 data-en="I’m Tomás Díaz, an&nbsp;AI, data and cloud architect">Soy Tomás Díaz, arquitecto de&nbsp;IA, datos y&nbsp;nube</h1>
     <p class="guia" data-en="I love turning ideas into something real: AI agents and data platforms with an impact you can measure.">Me apasiona volver reales las ideas: agentes de IA y plataformas de datos con un impacto que se puede medir.</p>
   </div>
   <noscript><p class="guia sinjs">Las demos y el chat necesitan JavaScript. Mis proyectos también están escritos en <a href="https://github.com/tdm1010/tdm1010.github.io/blob/main/PORTAFOLIO.md">español</a> y en <a href="https://github.com/tdm1010/tdm1010.github.io/blob/main/PORTFOLIO.md" lang="en">English</a>.</p></noscript>
   <div id="cerebro" data-nivel="0" role="region" aria-label="Mi cerebro, un mapa de mis proyectos" data-en-de="aria-label:My brain, a map of my projects">
-    <canvas id="globo" aria-hidden="true"></canvas>
     <div id="rotulos"></div>
     <div class="c-sube"><button id="c-atras" type="button"></button><span id="c-pasa"></span></div>
     <div id="fichas"></div>
   </div>
 </section>
+<section id="ask" class="ask" aria-label="Pregúntame" data-en-de="aria-label:Ask me"></section>
+</div>
 <!-- Primero la portada y su cerebro. El chat y las demos llegan después -->
 <script src="js/datos-cerebro.js?v=03f750e7"></script>
-<script src="js/datos.js?v=6a4235c7"></script>
+<script src="js/datos.js?v=113c0de5"></script>
 <script src="js/base.js?v=8a4510e9"></script>
-<script src="js/mundo.js?v=18e135ea"></script>
-<script src="js/cerebro.js?v=627e6826"></script>
-<link rel="stylesheet" href="css/apps.css?v=a770adc9">
+<script src="js/mundo.js?v=b7456eeb"></script>
+<script src="js/cerebro.js?v=b6155c71"></script>
+<link rel="stylesheet" href="css/apps.css?v=7f65efa9">
 <link rel="stylesheet" href="css/teams.css?v=85fe112a">
-<link rel="stylesheet" href="css/agente.css?v=a972f8b5">
+<link rel="stylesheet" href="css/agente.css?v=d16e410c">
 
 <section id="demos" class="noche">
   <div class="titulo"><h2 data-en="Demos you can use">Demos para usar</h2></div>
   <div id="vitrina"></div>
   <p class="nota" data-en="Companies, people and numbers are made up.">Empresas, personas y números inventados.</p>
-</section>
-
-<section id="ask" class="noche">
-  <div class="titulo"><h2 data-en="Ask me anything">Pregúntame lo que quieras</h2></div>
-  <div class="platica">
-    <div class="retrato"><img src="img/tomas.webp" loading="lazy" width="1152" height="1440" alt="Tomás de pie bajo unos árboles llenos de luces" data-en-de="alt:Tomás standing under trees full of lights" draggable="false"></div>
-    <div id="platica" class="vidrio"></div>
-  </div>
 </section>
 
 <div class="amanecer" aria-hidden="true"></div>
@@ -103,32 +99,36 @@
 </section>
 <div class="ocaso" aria-hidden="true"></div>
 
-<section id="contact" class="noche centro fin">
+<section id="contact" class="noche fin">
+  <div class="adios">
+  <img src="img/tomas.webp" loading="lazy" width="1152" height="1440" alt="Tomás de pie bajo unos árboles llenos de luces" data-en-de="alt:Tomás standing under trees full of lights" draggable="false">
+  <div>
   <h2 data-en="Let’s talk">Platiquemos</h2>
   <p class="guia" data-en="If you have a real problem that AI could solve, write to me.">Si tienes un problema real que la IA pueda resolver, escríbeme.</p>
   <p class="acciones"><a class="boton" href="https://www.linkedin.com/in/tomas-diaz-mancilla/" target="_blank" rel="noopener noreferrer" data-en="Message me on LinkedIn">Escríbeme por LinkedIn</a><a class="suelto" href="https://github.com/tdm1010" target="_blank" rel="me noopener noreferrer" data-ic="gh"><span data-en="See my GitHub">Ver mi GitHub</span></a></p>
+  </div></div>
   <footer><span>Tomás Díaz Mancilla</span><span data-en="I keep the agent’s questions and answers for 90 days, without names.">Guardo las preguntas y respuestas del agente por 90 días, sin nombres.</span></footer>
 </section>
 </main>
+<div id="dock"></div>
 <dialog id="ventana" aria-labelledby="v-titulo" tabindex="-1"><div class="marco"><button id="cerrar" type="button" aria-label="Volver" data-en-de="aria-label:Back"></button><p id="v-titulo"></p><span></span></div><div id="escena"></div></dialog>
 <script src="js/iconos.js?v=768e7586" defer fetchpriority="low"></script>
-<script src="js/arquitecturas.js?v=44f9ec74" defer fetchpriority="low"></script>
-<script src="js/casos.js?v=8eef23d3" defer fetchpriority="low"></script>
-<script src="js/mas.js?v=d9c87271" defer fetchpriority="low"></script>
-<script src="js/fondo.js?v=9d3ff435" defer fetchpriority="low"></script>
+<script src="js/arquitecturas.js?v=678f2695" defer fetchpriority="low"></script>
+<script src="js/casos.js?v=f925319b" defer fetchpriority="low"></script>
+<script src="js/mas.js?v=854a0698" defer fetchpriority="low"></script>
+<script src="js/fondo.js?v=12b3e444" defer fetchpriority="low"></script>
 <script src="js/ia.js?v=fd39f749" defer fetchpriority="low"></script>
 <script src="js/charla.js?v=f5742d7b" defer fetchpriority="low"></script>
-<script src="js/dibujo.js?v=f645a664" defer fetchpriority="low"></script>
-<script src="js/fichas.js?v=653c2625" defer fetchpriority="low"></script>
-<script src="js/vistas.js?v=0d88a2d6" defer fetchpriority="low"></script>
+<script src="js/dibujo.js?v=f32d7c68" defer fetchpriority="low"></script>
+<script src="js/fichas.js?v=ce40dac8" defer fetchpriority="low"></script>
+<script src="js/vistas.js?v=633225b2" defer fetchpriority="low"></script>
 <script src="js/dedo.js?v=a43ac1ec" defer fetchpriority="low"></script>
-<script src="js/muestra.js?v=f5200623" defer fetchpriority="low"></script>
+<script src="js/muestra.js?v=c0b1e142" defer fetchpriority="low"></script>
 <script src="js/chat.js?v=95fdeddf" defer fetchpriority="low"></script>
-<script src="js/constela.js?v=9c51b3c0" defer fetchpriority="low"></script>
 <script src="js/platicas.js?v=f7f5bd3f" defer fetchpriority="low"></script>
-<script src="js/version.js?v=c8e75420" defer fetchpriority="low"></script>
-<script src="js/piezas.js?v=ed194374" defer fetchpriority="low"></script>
-<script src="js/agente.js?v=7cc539ba" defer fetchpriority="low"></script>
+<script src="js/version.js?v=d3274e39" defer fetchpriority="low"></script>
+<script src="js/piezas.js?v=2837e5cd" defer fetchpriority="low"></script>
+<script src="js/agente.js?v=b686b9b6" defer fetchpriority="low"></script>
 <script src="js/salud.js?v=a33f30ff" defer fetchpriority="low"></script>
 <script src="js/urgencias.js?v=ce1a73fe" defer fetchpriority="low"></script>
 <script src="js/iphone.js?v=625fa415" defer fetchpriority="low"></script>
@@ -137,6 +137,6 @@
 <script src="js/teams.js?v=48bdd4ff" defer fetchpriority="low"></script>
 <script src="js/more.js?v=ea3e260d" defer fetchpriority="low"></script>
 <script src="js/figuras.js?v=2ee37c58" defer fetchpriority="low"></script>
-<script src="js/pagina.js?v=d4f5ebae" defer fetchpriority="low"></script>
+<script src="js/pagina.js?v=8d2a09a5" defer fetchpriority="low"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 /* ---- Ventana ---- capas: contenido 0 · barra 2 · menú y velo 4 · hoja 6 */
 #ventana{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--h);color:var(--b);overflow:hidden;outline:0;overscroll-behavior:none}#ventana[open]{display:flex;flex-direction:column}#ventana::backdrop{background:none}
-#ventana[data-app=ask]{will-change:transform}#ventana[data-app=ask]::backdrop{background:rgba(12,15,22,var(--bk,.74))}#ventana.teclado[data-app=ask]::backdrop{background:var(--n,#191d27)}.yaesta{animation:none!important}
+.yaesta{animation:none!important}
 #escena{flex:1;min-height:0;display:flex;position:relative}#escena>*{flex:1;min-width:0;min-height:0}[hidden]{display:none!important}
 .marco{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;flex:none;height:56px;padding:0 14px}.marco p{font:300 20px/1.2 var(--ser);letter-spacing:-.01em;color:#dfe2e8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cerrar{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 9px;border-radius:12px;font-size:15px;color:#cfd3dc}
 .volver{display:none}
 /* El chat trae una sola barra en todos los tamaños */
-#ventana[data-app=ask] .marco{display:none}#ventana[data-app=alba] .marco{position:absolute;z-index:3;left:0;top:0}#ventana[data-app=alba] .marco p{display:none}#ventana .a-cab .volver{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}.volver .ic{width:25px;height:25px;stroke-width:2.1}
+#ventana[data-app=alba] .marco{position:absolute;z-index:3;left:0;top:0}#ventana[data-app=alba] .marco p{display:none}.volver .ic{width:25px;height:25px;stroke-width:2.1}
 .a-zona,.wa-zona,.tm-zona{position:absolute;inset:0;overflow-anchor:none;overflow-y:auto;overscroll-behavior:contain;outline:0;-webkit-overflow-scrolling:touch}.a-caja,.wa-caja,.tm-caja{position:relative;flex:1;min-height:0}
 .llega{animation:llega .36s cubic-bezier(.2,.8,.2,1) both}@keyframes llega{from{opacity:0;transform:translateY(10px)}}
 .nv{animation:tinta .42s ease-out}@keyframes tinta{from{opacity:0}}
@@ -22,11 +22,11 @@
 .cs-s h3{margin-bottom:12px;font:300 24px/1.2 var(--ser);letter-spacing:-.01em;color:#fff}.cs-s p{max-width:42em;color:#d3d7df;text-wrap:pretty}
 
 /* ---- Chat sobre mí ---- */
-.ask,#ventana .marco{--ti:var(--ser);--tx:var(--san)}.ask{display:flex;flex-direction:column;font-family:var(--san);background:radial-gradient(70% 60% at 50% 42%,rgba(44,72,124,.42),transparent 74%),var(--n);font-size:17px;line-height:1.6}.a-cab{position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0 8px;align-items:center;flex:none;padding:10px max(16px,calc(50% - 432px)) 10px max(16px,calc(50% - 432px))}.ask .a-zona{-webkit-mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
-.a-quien{display:flex;align-items:center;gap:11px}.a-quien img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}.a-quien strong{display:block;font-weight:600;font-size:16px;line-height:1.25}.a-quien small{display:block;font-size:13px;line-height:1.3;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a-ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--g);flex:none}
+.ask,#ventana .marco{--ti:var(--ser);--tx:var(--san)}.ask{font-family:var(--san);font-size:17px;line-height:1.6}.ask .a-zona{-webkit-mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 26px),transparent)}
+.a-ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--g);flex:none}
 .a-col{max-width:800px;margin:0 auto;padding:22px 20px 8px;--hueco:0}.a-turno{display:flex;flex-direction:column;gap:20px;padding-bottom:28px}.a-turno.ultimo{min-height:var(--hueco)}
 .a-res{display:flex;flex-direction:column;gap:18px}
-.a-asa{display:none}@keyframes brilla{to{background-position:0 0}}@keyframes pulso{50%{transform:scale(.55);opacity:.5}}
+@keyframes brilla{to{background-position:0 0}}@keyframes pulso{50%{transform:scale(.55);opacity:.5}}
 
 /* Las arquitecturas: cajas en orden y una luz que avanza. A lo ancho si caben; si no, hacia abajo */
 .dj{margin:2px 0;padding:18px 0 4px;border-top:1px solid var(--r)}.dj figcaption{font:300 23px/1.2 var(--ser);letter-spacing:-.01em;margin-bottom:16px}.dq-d{display:block;margin-top:5px;font:500 14px/1.3 var(--san,inherit);letter-spacing:0;color:var(--a)}.dj-w{margin-top:18px;font-size:16px;line-height:1.55;color:#c6cad4}.dj-w b{font-weight:600;color:#fff}.dj-e{margin-top:8px;font-size:13.5px;color:#9da1ab}
@@ -53,9 +53,8 @@
 @media(prefers-reduced-motion:reduce){.dq-l,.dq-z>li,.dq-f{animation:none}.dr-on .dq-l .si .dq-c,.dr-on .dq-l .si .dq-c2{animation:none}}
 .a-avi{background:var(--v);border:1px solid var(--r);border-radius:18px;padding:18px 20px 20px;max-width:560px}.a-bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 /* El mismo chat, dentro de la página. Nunca atrapa el scroll: con el dedo la página sigue de largo (tocarlo lo abre completo) y con mouse, al llegar a su orilla */
-.emb .a-zona{overscroll-behavior:auto}@media(max-width:700px),(max-height:480px),(hover:none){.emb .a-zona{overflow:hidden}.emb .abajo{display:none}}
-.ask.emb{background:none}.emb .volver{display:none!important}.emb .a-cab{grid-template-columns:minmax(0,1fr) 44px;padding:12px 12px 8px 24px}.emb .a-quien{visibility:hidden}.emb.va .a-quien{visibility:visible}.emb .a-col{padding:14px 24px 8px}.emb .a-pie{padding:6px 20px 16px}.emb:not(.va) .a-cab{display:none}
-.a-pie{position:relative;z-index:2;flex:none;padding:6px max(16px,calc(50% - 380px)) max(12px,env(safe-area-inset-bottom));}.a-nota{font-size:13px;line-height:1.35;color:#9da1ab;text-align:center;margin-top:10px}
+
+.a-nota{font-size:13px;line-height:1.35;color:#9da1ab;text-align:center;margin-top:10px}
 
 /* ---- WhatsApp ---- */
 .ve{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:0 clamp(20px,3vw,48px);}#ventana{background:radial-gradient(60% 60% at 50% 46%,rgba(44,72,124,.62),transparent 74%),radial-gradient(90% 260px at 50% 100%,rgba(222,174,157,.2),rgba(84,84,142,.2) 50%,transparent),var(--n)}.ve-l{max-width:300px;font-size:16px;line-height:1.45;color:#d5d9e0}.ve-l:first-child{justify-self:end}.ve h3{font:300 25px/1.2 var(--ser);color:#fff;margin-bottom:14px}
@@ -102,14 +101,14 @@
 @media(max-width:1080px){.ve{grid-template-columns:auto minmax(0,290px);grid-template-rows:auto auto;align-content:center;justify-content:center;row-gap:34px}.ip{grid-row:1/3;grid-column:1}.ve-l:first-child{grid-column:2;align-self:end;justify-self:start}.ve-l:last-child{align-self:start}.ve-t h2{font-size:27px}.ve-t{margin-bottom:22px}.ve-de{min-height:230px}}
 /* ---- Celular y tableta angosta: la app ocupa todo y trae su propio «volver» ---- */
 @media(max-width:700px){html.quieta,html.quieta body,#ventana,#ventana[data-app=alba]{background:var(--fa,var(--n))}html.tecla body>:not(#ventana){visibility:hidden;opacity:0}.marco{display:none}.volver{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;margin-left:-8px}.volver .ic{width:25px;height:25px;stroke-width:2.100}
-.a-cab,.wa-cab,.tm-cab{box-sizing:content-box;padding-top:env(safe-area-inset-top)}.a-cab{padding-inline:12px;padding-bottom:6px;padding-top:calc(6px + env(safe-area-inset-top));box-sizing:border-box}.a-cab{gap:0 2px}.a-cab .volver{margin-left:0}.a-col{padding:18px 18px 6px}.emb .a-col{padding:16px 20px 6px}.emb .a-pie{padding:6px 12px 12px}.emb .a-pie{pointer-events:none}.emb.va .a-zona{overflow:hidden}.a-pie{padding-inline:12px}
+.wa-cab,.tm-cab{box-sizing:content-box;padding-top:env(safe-area-inset-top)}.a-col{padding:18px 18px 6px}
 .ve{display:flex;align-items:stretch;padding:0}.ve-l{display:none}.ip{flex:1;width:auto;height:auto;min-width:0}.ip-c{position:static;width:auto;height:100%;padding:0;border-radius:0;transform:none;background:none;box-shadow:none}.ip-p{width:auto;height:100%;border-radius:0}.ip-b,.ip-r,.ip-t{display:none}.ip .wa-pie{padding-bottom:max(8px,env(safe-area-inset-bottom))}.wa-in .solo-c{display:block}
 .tm,.mo{width:100%;margin:0;border-radius:0;box-shadow:none}#escena>.tm,#escena>.mo{flex:1}
 .mo{grid-template-columns:minmax(0,1fr)}
 .teclado .a-nota,.teclado .tm-sug,.teclado .wa-ini{display:none}.teclado .ip .wa-pie{padding-bottom:7px}}
 
 /* Celular acostado */
-@media(max-height:480px){html.quieta,html.quieta body,#ventana,#ventana[data-app=alba]{background:var(--fa,var(--n))}html.tecla body>:not(#ventana){visibility:hidden;opacity:0}.teclado .a-nota,.teclado .tm-sug,.teclado .wa-ini{display:none}.teclado .wa-pie,.teclado .a-pie,.teclado .tm-abajo{padding-bottom:7px}/* con teclado casi no hay alto: queda lo que se escribe */.apretado .wa-cab,.apretado .tm-cab,.apretado .a-cab{display:none}.apretado .wa-pie,.apretado .a-pie,.apretado .tm-abajo{padding-block:3px!important}.apretado .tm-pie{margin-block:0}.marco{display:none}.volver{display:grid;place-items:center;width:44px;height:44px;flex:none}.ve-l{display:none}.ve{display:flex;align-items:stretch;padding:0}.ip{flex:1;width:auto;height:auto;min-width:0}.ip-c{position:static;width:auto;height:100%;padding:0;border-radius:0;transform:none;background:none;box-shadow:none}.ip-p{width:auto;height:100%;border-radius:0}.ip-b,.ip-r,.ip-t{display:none}.tm,.mo{width:100%;margin:0;border-radius:0}#escena>.tm,#escena>.mo{flex:1}.a-nota{display:none}.a-cab,.wa-cab,.tm-cab,.a-pie,.wa-pie{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.wa-hilo,.a-col,.tm-hilo{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+@media(max-height:480px){html.quieta,html.quieta body,#ventana,#ventana[data-app=alba]{background:var(--fa,var(--n))}html.tecla body>:not(#ventana){visibility:hidden;opacity:0}.teclado .a-nota,.teclado .tm-sug,.teclado .wa-ini{display:none}.teclado .wa-pie,.teclado .tm-abajo{padding-bottom:7px}/* con teclado casi no hay alto: queda lo que se escribe */.apretado .wa-cab,.apretado .tm-cab{display:none}.apretado .wa-pie,.apretado .tm-abajo{padding-block:3px!important}.apretado .tm-pie{margin-block:0}.marco{display:none}.volver{display:grid;place-items:center;width:44px;height:44px;flex:none}.ve-l{display:none}.ve{display:flex;align-items:stretch;padding:0}.ip{flex:1;width:auto;height:auto;min-width:0}.ip-c{position:static;width:auto;height:100%;padding:0;border-radius:0;transform:none;background:none;box-shadow:none}.ip-p{width:auto;height:100%;border-radius:0}.ip-b,.ip-r,.ip-t{display:none}.tm,.mo{width:100%;margin:0;border-radius:0}#escena>.tm,#escena>.mo{flex:1}.a-nota{display:none}.wa-cab,.tm-cab,.wa-pie{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}.wa-hilo,.a-col,.tm-hilo{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
 /* Computadora: las hojas salen al centro */
 @media(min-width:701px){.velo-h{align-items:center}.hoja{width:min(460px,calc(100% - 48px));max-height:min(80%,640px);border-radius:20px;transform:translateY(14px) scale(.97);opacity:0;transition:transform .24s cubic-bezier(.2,.86,.24,1),opacity .2s}.hoja.more{width:min(620px,calc(100% - 48px))}.velo-h.si .hoja{opacity:1}.h-asa{display:none}.h-cab{padding-top:12px}.wa .velo-h{align-items:flex-end}.wa .hoja{width:100%;border-radius:24px 24px 0 0;opacity:1;transform:translateY(102%);max-height:86%}.wa .velo-h.si .hoja{transform:none}.wa .h-cu{padding-bottom:26px}}
 textarea::placeholder{white-space:nowrap}
@@ -117,7 +116,6 @@ textarea::placeholder{white-space:nowrap}
 @media(max-width:700px),(max-height:480px){#ventana[data-app=more]{background:#263457}#ventana[data-app=more] .marco{display:grid;box-sizing:content-box;height:44px;padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))}#ventana[data-app=more] .marco p{font-size:17px;color:#c4cce0}#ventana[data-app=more] #cerrar{min-height:44px;color:#fff}#ventana[data-app=more] #escena{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#escena>.mo{box-shadow:none}.teclado[data-app=more] #escena{padding-bottom:0}}
 
 /* En celular y tableta el chat es una hoja: su asa dice que se jala */
-@media(max-width:700px),(max-height:480px),(hover:none){#ventana[data-app=ask] .a-cab{padding-top:calc(14px + env(safe-area-inset-top))}#ventana[data-app=ask] .a-asa{display:block;position:absolute;left:50%;top:calc(6px + env(safe-area-inset-top));width:40px;height:5px;margin-left:-20px;border-radius:5px;background:rgba(255,255,255,.3)}}
 
 .a-nota{text-wrap:balance}
 
