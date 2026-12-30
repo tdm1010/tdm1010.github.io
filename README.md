@@ -22,7 +22,7 @@ Las empresas, los productos y los datos de las demos son inventados. El texto b�
 HTML, CSS y JavaScript, sin dependencias, sin cookies y sin rastreadores.
 
 - `src/js/datos.js` y `src/js/arquitecturas.js` tienen todo lo que el chat sabe, y nada más.
-- `src/js/mundo.js` dibuja el cerebro y su cámara; `src/js/pagina.js` lo navega.
+- `src/js/mundo.js` dibuja el cerebro y su cámara; `src/js/cerebro.js` lo navega y carga antes que lo demás.
 - `src/js/chat.js` es el chat. La IA escribe y el código decide qué se muestra: las cifras y los nombres que no están en los datos no pasan.
 - La IA de las demos y del chat corre en [cerebro-publico](https://github.com/tdm1010/cerebro-publico), otro repo: las notas de donde contesta, los datos inventados y la función que habla con Claude. `src/js/ia.js` dice a qué dirección se conecta; sin dirección, la página usa respuestas guardadas.
 

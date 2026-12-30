@@ -22,7 +22,7 @@ Companies, products and data in the demos are made up. The Bible text is the pub
 HTML, CSS and JavaScript, with no dependencies, no cookies and no trackers.
 
 - `src/js/datos.js` and `src/js/arquitecturas.js` hold everything the chat knows, and nothing else.
-- `src/js/mundo.js` draws the brain and its camera; `src/js/pagina.js` moves through it.
+- `src/js/mundo.js` draws the brain and its camera; `src/js/cerebro.js` moves through it and loads before the rest.
 - `src/js/chat.js` is the chat. AI writes and code decides what is shown: figures and names that are not in the data do not get through.
 - The AI behind the demos and the chat runs in [cerebro-publico](https://github.com/tdm1010/cerebro-publico), another repo: the notes it answers from, the invented data and the function that talks to Claude. `src/js/ia.js` holds the address; without one, the page uses saved answers.
 
