@@ -157,7 +157,9 @@
 .tm-hilo{padding:14px 12px 8px}.tm-m>.tm-av{display:none}.tm-b{flex:1}.tm-g{padding:14px 14px 16px}.ac-sh{margin:14px -14px -16px;padding:14px}
 .ac{font-size:16px}.ac.ti{font-size:18px}.ac-b{min-height:44px}.ac-sg button{min-height:38px}.gr-m button{min-height:40px}.tm-sug{padding:6px 14px 10px}.tm-sug button{min-height:44px}.tm-pie{width:calc(100% - 24px)}.tm-abajo{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
 @media(max-width:380px){.tm-yo .tm-av{width:26px;height:26px;font-size:11px}.tm-yo button{padding-inline:4px}}
-@media(max-height:480px){.tm-yo{padding-block:2px}.tm-cab{height:48px}.tm-caja:has(.tm-tu)~.tm-abajo .tm-sug{display:none}}
+@media(max-height:480px){.tm-yo{padding-block:2px}.tm-cab{height:48px}.tm-caja:has(.tm-tu)~.tm-abajo .tm-sug{display:none}
+/* Acostado hay pocos renglones: el botón de bajar tiene su propio espacio y no tapa el texto */
+.tm-hilo{padding-right:68px}}
 .apretado .tm-yo{display:none}
 @media(prefers-reduced-motion:reduce){.gr-b li>i,.ac-pr li,.tm-y{animation:none}}
 
