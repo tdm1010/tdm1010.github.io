@@ -2,7 +2,7 @@
 // Además de estos, todo proyecto con dibujo tiene «arquitectura». El servidor lee de aquí qué visuales hay y para qué sirve cada uno (d).
 // Proyecto: h: título de la ficha; g: el gancho; f: en qué terminó; uno: el visual de la ficha; abre: puertas al chat, [título, qué se ve, icono, pregunta; sin pregunta, la de su arquitectura]; v: sus visuales
 // Visual: v: tipo; h: título; p: una frase; e: etiqueta; x: nota al pie; d: qué enseña, para la IA.
-// corridas: varias corridas del mismo proceso, lado a lado · tiempos: en qué se va el tiempo, antes y ahora · compara: dos formas de hacer lo mismo · elecciones: qué se eligió y qué se dejó · tarjeta: lo que recibe una persona · ruta: pasos en orden · recorrido: la arquitectura, ya abierta en una de sus situaciones (s)
+// corridas: varias corridas del mismo proceso, lado a lado · tiempos: en qué se va el tiempo, antes y ahora · compara: dos formas de hacer lo mismo · elecciones: qué se eligió y qué se dejó · tarjeta: lo que recibe una persona · ruta: pasos en orden · recorrido: la arquitectura, ya abierta en una de sus situaciones (s) · tabla, datos y puntos: salen de fichas.js y fondo.js
 (g => {
 g.DATOS.VISTAS = {
  diagnose:{
@@ -34,6 +34,10 @@ g.DATOS.VISTAS = {
 };
 // El dibujo de cada tipo
 const TIPO = {
+ tabla(v, {el}) { const t = el('table', 'vi-tb' + (v.c.length < 3 ? ' dos' : '')), h = el('tr'), b = el('tbody'), th = el('thead'); v.c.forEach(x => h.append(el('th', '', x, {scope:'col'}))); th.append(h); v.f.forEach(f => { const r = el('tr'); f.forEach((x, i) => { const c = el(i ? 'td' : 'th', '', null, i ? {} : {scope:'row'}); if (i) { const n = el('b', 'vi-tn', v.c[i], {'aria-hidden':'true'}); c.append(n); } c.append(el('span', '', x)); r.append(c); }); b.append(r); }); t.append(th, b); return t; },
+ datos(v, {el}) { const n = el('dl', 'vi-fi'); v.c.forEach(([x, y]) => { const d = el('div'); d.append(el('dt', '', x), el('dd', '', y)); n.append(d); }); return n; },
+ puntos(v, {el}) { const n = el('dl', 'vi-pu'); v.c.forEach(([x, y]) => { const d = el('div'); d.append(el('dt', '', x), el('dd', '', y)); n.append(d); }); return n; },
+
  corridas(v, {el, ic, svg}) { const M = {1:['M5 12.500l4.500 4.500L19 7.500', ['done','hecho']], x:['M7 7l10 10M17 7L7 17', ['failed','falló']], 0:['M7 12h10', ['didn’t run','no corrió']]}, n = el('div', 'vi-3'); v.c.forEach(c => { const t = el('div', 'vi-c ' + c.c), u = el('ul'); [...c.s].forEach((s, i) => { const l = el('li', 's' + s); l.style.setProperty('--j', i); l.append(svg('svg', {viewBox:'0 0 24 24', width:18, height:18, 'aria-hidden':'true'}, svg('path', {d:M[s][0]})), el('span', '', v.n[i]), el('span', 'oculto', M[s][1])); u.append(l); }); const f = el('p', 'vi-f'); f.append(el('strong', '', c.f), el('span', '', c.r)); t.append(el('h4', '', c.t), u, f); n.append(t); }); return n; },
  tiempos(v, {el}) { const n = el('div', 'vi-t'); v.c.forEach(c => { const f = el('div', 'vi-tf'), b = el('ol'); c.b.forEach(([w, k, t, d]) => { const l = el('li', k); l.style.flexGrow = w; l.append(el('strong', '', t), el('span', '', d)); b.append(l); }); f.append(el('h4', '', c.t), b); n.append(f); }); return n; },
  compara(v, {el}) { const n = el('div', 'vi-2'); v.c.forEach(c => { const t = el('div', 'vi-c' + (c.si ? ' a' : '')), f = el('ol', 'vi-p'), u = el('ul', 'vi-l'); c.f.forEach(x => f.append(el('li', '', x))); c.l.forEach(x => u.append(el('li', '', x))); t.append(el('h4', '', c.t), f, u); n.append(t); }); return n; },
@@ -41,6 +45,18 @@ const TIPO = {
  elecciones(v, {el}) { const n = el('div', 'vi-o'); v.c.forEach(([i, si, no, por]) => { const f = el('div', 'vi-oi'), a = el('div', 'vi-os'), b = el('p', 'vi-on'); a.append(el('img', '', null, {src:ICONOS[i][3], alt:'', width:36, height:36, loading:'lazy'}), el('strong', '', si)); b.append(el('span', '', ['Instead of: ','En lugar de: ']), el('s', '', no)); f.append(a, b, el('p', 'vi-op', por)); n.append(f); }); return n; },
  ruta(v, {el}) { const n = el('ol', 'vi-r'); v.c.forEach(([x, y]) => { const l = el('li'); l.append(el('strong', '', x), el('span', '', y)); n.append(l); }); return n; }
 };
-g.VISTA = (id, k) => { if (k === 'arquitectura') return DIBUJO(id); const v = g.DATOS.VISTAS[id]?.v[k]; if (!v) return null; if (v.v === 'recorrido') return DIBUJO(id, v.s);
+// Los visuales que salen solos de los datos: la ficha y las tablas de fichas.js, y las decisiones y los problemas de fondo.js
+const FI = [['mercado',['Market','Mercado']], ['empresa',['Company','Empresa']], ['etapa',['Stage','Hasta dónde llegó']], ['papel',['My role','Mi papel']], ['alcance',['Size','Tamaño']], ['sirve',['Who it helps','A quién le sirve']]];
+const solos = id => {
+ const d = g.DATOS, f = d.FICHAS?.[id], x = d.FONDO?.[id] || {}, no = d.P[id]?.d, V = {};
+ if (f) V.ficha = {v:'datos', h:['The project at a glance','El proyecto de un vistazo'], c:FI.filter(([k]) => f[k]).map(([k, t]) => [t, f[k]])};
+ if (x.d) V.decisiones = {v:'puntos', h:['What was decided, and why','Qué se decidió y por qué'], c:x.d};
+ if (x.p) V.problemas = {v:'puntos', h:no ? ['What could fail, and how it’s covered','Qué podía fallar y cómo se cubre'] : ['What went wrong, and how it was solved','Qué salió mal y cómo se resolvió'], c:x.p};
+ for (const [k, t] of Object.entries(f?.tablas || {})) V[k] = {v:'tabla', ...t};
+ return V;
+};
+/** Todos los visuales de un proyecto, sin contar «arquitectura»: {nombre: visual} */
+g.DATOS.visuales = id => ({...solos(id), ...(g.DATOS.VISTAS[id]?.v || {})});
+g.VISTA = (id, k) => { if (k === 'arquitectura') return DIBUJO(id); const v = g.DATOS.visuales(id)[k]; if (!v) return null; if (v.v === 'recorrido') return DIBUJO(id, v.s);
  const {el} = g.X, s = el('div', 'cs-s vi'), t = el('div', 'vi-t0'); t.append(el('h3', '', v.h)); if (v.e) t.append(el('p', 'vi-e', v.e)); s.append(t); if (v.p) s.append(el('p', 'vi-d', v.p)); s.append(TIPO[v.v](v, g.X)); if (v.x) s.append(el('p', 'vi-x', v.x)); return s; };
 })(globalThis);

@@ -109,7 +109,7 @@ flowchart LR
 - **The AI made up calls to its tools**: They were declared in a way the framework didn’t recognize. The declaration was corrected.
 - **Slow queries**: We gave it the valid ways of joining the tables, so it doesn’t have to guess them.
 
-**The result.** It works end to end in Teams and WhatsApp, with sample data from three kinds of company: retail, pharmacy and clinic. It is made to be installed in each company’s own account.
+**The result.** It has answered in Teams and in WhatsApp, with sample data from three kinds of company: retail, pharmacy and clinic. It is made to be installed in each company’s own account.
 
 **What I learned.** Permissions belong in the data, not in the instructions you give the AI.
 
@@ -558,7 +558,7 @@ flowchart LR
 **What went wrong and how it was solved**
 
 - **The parts stopped matching each other**: The templates, the prompts and the reviewers had changed separately. An audit put them back in line.
-- **Figures that didn’t match between two files**: They used to be found late. Now a program compares the Word and the Excel before uploading them.
+- **Figures that didn’t match between two files**: They used to be found late. Now a program checks each file and an agent compares one with the other before uploading them.
 
 **The result.** It is used internally and keeps evolving. I haven’t measured how many hours it saves, so I don’t give a figure.
 
@@ -612,8 +612,8 @@ flowchart LR
 - **Gathers what is known** (Diagnosis): It turns loose notes and files into a single base to write from.
 - **Writes the proposal** (Proposal agent): It follows the templates and works on that single base.
 - **The Word and the Excel** (openpyxl + python-docx): They come out as Office files, ready to open and edit.
-- **Checks what is exact** (Python): Structure, sums and that both files say the same.
-- **Checks that it makes sense** (Reviewing agent): It reads the proposal as a demanding reviewer would.
+- **Checks what is exact** (Python): Structure, sums and names, in each file.
+- **Checks that it makes sense** (Reviewing agent): It compares both files and reads the proposal as a demanding reviewer would.
 - **Uploads the files** (FastMCP + Google Drive): A connection of its own takes them to the shared folder.
 - **The team receives it** (Lucid): With the diagrams ready for whoever is going to build it.
 
@@ -786,7 +786,7 @@ flowchart LR
 - I wrote the safety rules in code, allergies included.
 - I prepared 102 test cases that check its answers before every change.
 
-**102** test cases · **1,000+** medical documents
+**102** test cases · **21,000** products · **1,000+** medical documents
 
 **What was decided and why**
 
@@ -2419,7 +2419,7 @@ flowchart LR
   end
   subgraph z4["Service"]
     direction TB
-    n_ep["The app asks<br/>Serverless endpoint"]
+    n_ep["The app asks<br/>Endpoint"]
   end
   n_xls --> n_lam
   n_lam --> n_pre
@@ -2442,7 +2442,7 @@ flowchart LR
 - **Will they pay?** (AutoGluon): The probability of default.
 - **How much?** (AutoGluon): The amount that could be lent.
 - **Reviews and approves** (Model Registry): No model is published on its own. Not approving it is also the way to go back.
-- **The app asks** (Serverless endpoint): It costs only when it is used.
+- **The app asks** (Endpoint): It answers each request with the approved version.
 
 **Why this way.** In credit, a model shouldn’t be approved by itself. And training the four at the same time brought it down from about 60 to 20 minutes.
 
@@ -2948,7 +2948,7 @@ Today’s numbers, in one place, to decide with.
 - I led the project: the proposal, the plan and the method.
 - We started from AWS’s own open dashboards instead of building them from zero.
 - We designed how to bring together the spending of 3 accounts in one place.
-- I decided that place should be an account of the client, so the solution stays theirs even if they change providers.
+- That place was planned as an account of the client, so the solution stays theirs even if they change providers.
 - We tried it in our own test environment first, permissions and costs included.
 
 **What was decided and why**
@@ -3109,12 +3109,12 @@ flowchart LR
 
 - I keep every original file untouched, with a record of where it came from.
 - I built three layers with dbt: raw, clean and ready to use. Every row says which file and which run it came from.
-- I matched the products with the official drug registry to get the substance, the brand and whether they need a prescription. When in doubt, it says prescription.
+- I matched the products with the official drug registry to get the substance, the brand and whether they need a prescription. If the records are tied, it says prescription.
 - I wrote a test that fails if a single row is missing between the original file and the first layer.
 - I publish the catalog by versions: the agent only moves to a new one when it is complete.
 - I added the branch directory, with the location of each one on the map.
 
-**~15,000** official drug registrations matched
+**21,000+** products ready to search · **~15,000** official drug registrations matched
 
 **What was decided and why**
 
@@ -3128,7 +3128,7 @@ flowchart LR
 - **The registry contradicted itself**: The same substance appeared with and without a prescription. The majority wins, and if there is a tie, it asks for a prescription.
 - **The same brand, written in several ways**: The most registered form is used.
 
-**The result.** Thousands of products were ready to search, and the WhatsApp agent used them in its internal pilot.
+**The result.** More than 21,000 products were ready to search, and the WhatsApp agent used them in its internal pilot.
 
 Built with: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
@@ -3556,7 +3556,7 @@ flowchart LR
 - **Testing**: To try things out, with a cost alert.
 - **Its own network** (VPC): With ranges that don’t clash and the database with no way in from the internet.
 - **Access with no open doors** (Session Manager): To reach the database you open a temporary tunnel. There are no ports or SSH keys.
-- **A label with who created it** (EventBridge + Lambda): Each new resource is labeled in less than a minute. That way no cost is left without an owner.
+- **A label with who created it** (EventBridge + Lambda): New resources in eight AWS services are labeled in less than a minute. That way you know whose each cost is.
 
 **Why this way.** Separate accounts keep a mistake or a cost from spreading. And because everything is code, opening and closing one is repeatable: I already did the full cycle.
 
@@ -3573,7 +3573,7 @@ flowchart LR
 - I led the project.
 - We made a catalog of every table.
 - We described the structure of each table every day, so a change can be seen.
-- We wrote quality rules that run on their own and leave a record that can be audited.
+- We wrote quality rules that leave a record that can be audited.
 - We made it observe without stopping anything: first you learn which rules are useful.
 - I designed the next phase, so business teams could find the data on their own.
 
@@ -3588,7 +3588,7 @@ flowchart LR
 - **The service asks for one set of rules per table**: We wrote general rules that expand on their own when deploying.
 - **Order matters**: A rule can’t be created if its table isn’t in the catalog yet. The sequence was fixed: catalog, rules, evaluation.
 
-**The result.** It ran in a test environment: the data is checked on its own, and every check leaves a record that can be audited. Automatic alerts were left for the next phase.
+**The result.** It ran in a test environment: the data is checked, and every check leaves a record that can be audited. Automatic alerts were left for the next phase.
 
 **What I learned.** Good data isn’t enough if the business can’t find it.
 
@@ -3643,7 +3643,7 @@ flowchart LR
 **What I did**
 
 - I led the project: architecture and guidance for the client’s team.
-- We separated the work among specialists: alerts, score and compliance.
+- We designed three specialists: alerts, score and compliance. The one for the score worked in the demo.
 - We put permissions and tone as settings, outside the prompt.
 - We left reusable infrastructure modules, so they could continue on their own.
 

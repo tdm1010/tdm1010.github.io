@@ -109,7 +109,7 @@ flowchart LR
 - **La IA inventaba llamadas a sus herramientas**: Estaban declaradas de una forma que el framework no reconocía. Se corrigió la declaración.
 - **Consultas lentas**: Se le dieron las formas válidas de unir las tablas, para que no las adivine.
 
-**El resultado.** Ya contesta en Teams y en WhatsApp, con datos de ejemplo de tres tipos de empresa: comercio, farmacia y clínica. Está hecho para instalarse en la cuenta de cada empresa.
+**El resultado.** Ha contestado en Teams y en WhatsApp, con datos de ejemplo de tres tipos de empresa: comercio, farmacia y clínica. Está hecho para instalarse en la cuenta de cada empresa.
 
 **Lo que aprendí.** Los permisos van en los datos, no en las instrucciones que le das a la IA.
 
@@ -558,7 +558,7 @@ flowchart LR
 **Qué salió mal y cómo se resolvió**
 
 - **Las partes dejaron de coincidir entre sí**: Las plantillas, los prompts y los revisores habían cambiado cada uno por su lado. Una auditoría los volvió a alinear.
-- **Cifras que no coincidían entre dos archivos**: Antes se descubrían tarde. Ahora un programa compara el Word y el Excel antes de subirlos.
+- **Cifras que no coincidían entre dos archivos**: Antes se descubrían tarde. Ahora un programa revisa cada archivo y un agente compara uno con el otro antes de subirlos.
 
 **El resultado.** Se usa de forma interna y sigue evolucionando. No he medido cuántas horas ahorra, así que no doy una cifra.
 
@@ -612,8 +612,8 @@ flowchart LR
 - **Junta lo que se sabe** (Diagnóstico): Convierte notas y archivos sueltos en una sola base para escribir.
 - **Escribe la propuesta** (Agente de propuestas): Sigue las plantillas y trabaja sobre esa única base.
 - **El Word y el Excel** (openpyxl + python-docx): Salen como archivos de Office, listos para abrir y editar.
-- **Revisa lo exacto** (Python): Estructura, sumas y que los dos archivos digan lo mismo.
-- **Revisa que tenga sentido** (Agente revisor): Lee la propuesta como lo haría un revisor exigente.
+- **Revisa lo exacto** (Python): Estructura, sumas y nombres, en cada archivo.
+- **Revisa que tenga sentido** (Agente revisor): Compara los dos archivos y lee la propuesta como lo haría un revisor exigente.
 - **Sube los archivos** (FastMCP + Google Drive): Una conexión propia los lleva a la carpeta compartida.
 - **El equipo la recibe** (Lucid): Con los diagramas listos para quien lo va a construir.
 
@@ -786,7 +786,7 @@ flowchart LR
 - Escribí las reglas de seguridad en código, incluidas las alergias.
 - Preparé 102 casos de prueba que revisan sus respuestas antes de cada cambio.
 
-**102** casos de prueba · **1,000+** documentos médicos
+**102** casos de prueba · **21,000** productos · **1,000+** documentos médicos
 
 **Qué se decidió y por qué**
 
@@ -2419,7 +2419,7 @@ flowchart LR
   end
   subgraph z4["Servicio"]
     direction TB
-    n_ep["La app pregunta<br/>Endpoint sin servidor"]
+    n_ep["La app pregunta<br/>Endpoint"]
   end
   n_xls --> n_lam
   n_lam --> n_pre
@@ -2442,7 +2442,7 @@ flowchart LR
 - **¿Va a pagar?** (AutoGluon): La probabilidad de incumplimiento.
 - **¿Cuánto?** (AutoGluon): El monto que se podría prestar.
 - **Revisa y aprueba** (Model Registry): Ningún modelo se publica solo. No aprobarlo es también la forma de regresar.
-- **La app pregunta** (Endpoint sin servidor): Solo cuesta cuando se usa.
+- **La app pregunta** (Endpoint): Contesta cada solicitud con la versión aprobada.
 
 **Por qué así.** En crédito, un modelo no debe aprobarse solo. Y entrenar los cuatro a la vez lo bajó de unos 60 a 20 minutos.
 
@@ -2948,7 +2948,7 @@ Los números de hoy, en un solo lugar, para decidir.
 - Lideré el proyecto: la propuesta, el plan y el método.
 - Partimos de los tableros abiertos de la propia AWS, en lugar de hacerlos desde cero.
 - Diseñamos cómo juntar el gasto de 3 cuentas en un solo lugar.
-- Decidí que ese lugar fuera una cuenta del propio cliente, así la solución es suya aunque cambie de proveedor.
+- Ese lugar se planeó como una cuenta del propio cliente, así la solución es suya aunque cambie de proveedor.
 - Lo ensayamos primero en un ambiente de prueba, con todo y permisos y costos.
 
 **Qué se decidió y por qué**
@@ -3109,12 +3109,12 @@ flowchart LR
 
 - Guardo cada archivo original sin tocarlo, con un registro de dónde salió.
 - Construí tres capas con dbt: crudo, limpio y listo para usar. Cada fila dice de qué archivo y de qué corrida viene.
-- Crucé los productos con el registro sanitario oficial para saber la sustancia, la marca y si piden receta. Ante la duda, dice que con receta.
+- Crucé los productos con el registro sanitario oficial para saber la sustancia, la marca y si piden receta. Si los registros empatan, dice que con receta.
 - Escribí una prueba que falla si entre el archivo original y la primera capa falta una sola fila.
 - Publico el catálogo por versiones: el agente solo pasa a uno nuevo cuando está completo.
 - Sumé el directorio de sucursales, con la ubicación de cada una en el mapa.
 
-**~15,000** registros sanitarios oficiales cruzados
+**21,000+** productos listos para consultar · **~15,000** registros sanitarios oficiales cruzados
 
 **Qué se decidió y por qué**
 
@@ -3128,7 +3128,7 @@ flowchart LR
 - **El registro se contradecía**: Una misma sustancia salía con receta y sin receta. Gana la mayoría y, si hay empate, se pide receta.
 - **La misma marca, escrita de varias formas**: Se usa la forma más registrada.
 
-**El resultado.** Quedaron miles de productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
+**El resultado.** Quedaron más de 21,000 productos listos para consultar, y el agente de WhatsApp los usó en su piloto interno.
 
 Hecho con: Amazon S3 · AWS Glue · Amazon Athena · dbt · Apache Iceberg · Terraform
 
@@ -3556,7 +3556,7 @@ flowchart LR
 - **Pruebas**: Para experimentar, con aviso de costo.
 - **Su propia red** (VPC): Con rangos que no chocan y la base de datos sin entrada desde internet.
 - **Acceso sin puertas abiertas** (Session Manager): Para llegar a la base se abre un túnel temporal. No hay puertos ni llaves SSH.
-- **Etiqueta de quién lo creó** (EventBridge + Lambda): Cada recurso nuevo queda etiquetado en menos de un minuto. Así ningún gasto se queda sin dueño.
+- **Etiqueta de quién lo creó** (EventBridge + Lambda): Los recursos nuevos de ocho servicios de AWS quedan etiquetados en menos de un minuto. Así se sabe de quién es cada gasto.
 
 **Por qué así.** Con cuentas separadas, un error o un gasto no se contagia. Y como todo es código, abrir y cerrar una se puede repetir: ya hice el ciclo completo.
 
@@ -3573,7 +3573,7 @@ flowchart LR
 - Lideré el proyecto.
 - Hicimos un catálogo de cada tabla.
 - Describimos cada día la estructura de cada tabla, así un cambio se puede ver.
-- Escribimos reglas de calidad que corren solas y dejan un registro que se puede auditar.
+- Escribimos reglas de calidad que dejan un registro que se puede auditar.
 - Hicimos que observe sin detener nada: primero se aprende qué reglas sirven.
 - Diseñé la siguiente fase, para que los equipos de negocio encontraran los datos por su cuenta.
 
@@ -3588,7 +3588,7 @@ flowchart LR
 - **El servicio pide un juego de reglas por tabla**: Escribimos reglas generales que se expanden solas al instalar.
 - **El orden importa**: Una regla no se puede crear si su tabla aún no está en el catálogo. Se fijó la secuencia: catálogo, reglas, evaluación.
 
-**El resultado.** Funcionó en un ambiente de prueba: los datos se revisan solos y cada revisión deja un registro que se puede auditar. Los avisos automáticos quedaron para la siguiente fase.
+**El resultado.** Funcionó en un ambiente de prueba: los datos se revisan y cada revisión deja un registro que se puede auditar. Los avisos automáticos quedaron para la siguiente fase.
 
 **Lo que aprendí.** Los datos buenos no bastan si el negocio no los encuentra.
 
@@ -3643,7 +3643,7 @@ flowchart LR
 **Qué hice**
 
 - Lideré el proyecto: arquitectura y acompañamiento al equipo del cliente.
-- Separamos el trabajo entre especialistas: alertas, puntaje y cumplimiento.
+- Diseñamos tres especialistas: alertas, puntaje y cumplimiento. El de puntaje funcionó en la demostración.
 - Pusimos los permisos y el tono como ajustes, fuera del prompt.
 - Dejamos módulos de infraestructura reutilizables, para que siguieran por su cuenta.
 
