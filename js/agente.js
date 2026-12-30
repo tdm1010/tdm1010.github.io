@@ -124,7 +124,8 @@ const crea = () => {
   // ---- Una pregunta nueva ----
   async function va(txt, fija) {
     const par = Array.isArray(txt) ? txt : null, q = par ? tx(par) : txt.trim(); if (!q) return; deja();
-    const mio = turno, corta = new AbortController(), sesion = s, l = par ? X.L : lengua(q); if (l !== X.L) X.idioma(l); // quien escribe en inglés ve en inglés también los visuales y lo demás
+    const mio = turno; if (await VERSION.antes({t:txt, id:fija?.id}) || mio !== turno) return; // si hay página nueva, se cambia y allá se hace esta pregunta
+    const corta = new AbortController(), sesion = s, l = par ? X.L : lengua(q); if (l !== X.L) X.idioma(l); // quien escribe en inglés ve en inglés también los visuales y lo demás
     col.querySelector('.i-ini')?.remove(); col.querySelectorAll('.e-sig').forEach(x => x.remove());
     const g = el('article', 'a-turno'), res = el('div', 'a-res'), esp = el('div', 'e-espera', null, {role:'status'}), que = el('p', '', ['Looking through Tomás’s notes','Buscando en las notas de Tomás']), chico = el('canvas', '', null, {'aria-hidden':'true'}); esp.append(chico, que); res.append(esp); g.append(pregunta(par || q), res); col.append(g); pinta(); sube(g);
     const mapita = CONSTELA(chico), leidas = new Set(); let nLee = 0;

@@ -59,5 +59,7 @@ addEventListener('load', () => setTimeout(() => { if (!navigator.connection?.sav
 globalThis.PAGINA = {abre, caso, alCerebro, cierra, icono, acomoda};
 const deEntrada = deProyecto(); if (deLugar()) { muestra(deLugar()); [anima, velo].forEach(a => a?.finish?.()); } // con enlace directo no hay de dónde crecer: aparece de una vez
 if (deEntrada) { try { history.replaceState(null, '', '#chat'); } catch {} hechas.ask.nueva(); hechas.ask.pregunta(CHAT.POR[deEntrada].q, CHAT.POR[deEntrada]); }
+// Si la página se acaba de cambiar por una versión nueva, sigue en el mismo idioma y hace la pregunta que quedó pendiente
+const queda = VERSION.pendiente(); if (queda) { if (queda.l !== X.L) X.idioma(queda.l); if (queda.q) { const f = CHAT.POR[queda.q.id]; abre('ask', f ? f.q : queda.q.t, null, false, f); } }
 return PAGINA;
 })();
