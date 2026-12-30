@@ -183,70 +183,82 @@ flowchart LR
 
 **Qué se decidió y por qué**
 
-- **Un agente, y no solo reglas**: Una regla se dispara cuando pasa algo que alguien ya previó, y luego una persona investiga. El agente une pistas de varios lugares y explica por qué falló.
 - **Dos formas de entrar**: Si solo entrara con un error, nunca vería una falla silenciosa. Por eso también hace una ronda cada hora.
 - **Pocas herramientas, y ninguna para arreglar**: Puede leer registros, código, archivos y lo que anota el almacén, y mandar una tarjeta. El arreglo lo decide una persona.
-- **Pagar solo cuando corre**: Elegí las versiones que se apagan solas, para Spark y para el almacén. Airflow corrió en contenedores, porque la versión administrada cobra aunque no se use.
+- **EMR Serverless, y no un clúster de EMR**: Un clúster siempre encendido cobra aunque no corra nada, y alguien lo tiene que administrar. Este arranca con el trabajo y se apaga al terminar.
+- **Redshift Serverless, y no uno fijo**: La misma razón: se paga por las consultas y no hay un clúster que cuidar.
+- **Airflow en Docker, y no el administrado**: La versión administrada de Amazon (MWAA) cobra todo el tiempo. Para una prueba de concepto, bastaba un contenedor.
 
 **Qué salió mal y cómo se resolvió**
 
-- **No había una fuente de datos que se pudiera usar**: Se construyó una simulada, con corridas buenas y con fallas provocadas a propósito. Así se pudo probar sin tocar datos reales.
+- **No había una fuente de datos que se pudiera usar**: Se construyó una simulada: una función de Lambda detrás de API Gateway, que contesta como un sistema de verdad. Da datos buenos o con una falla a propósito. Así se pudo probar sin tocar datos reales.
 
-**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos. Funcionó de principio a fin con datos simulados, y se mostró atrapando un cambio en los archivos de las dos formas: la silenciosa y la que detiene el proceso. Se presentó y se aprobó para pasar a implementación, que no hizo mi equipo.
+**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos. Funcionó de principio a fin con datos simulados, y se mostró atrapando un cambio en los archivos de las dos formas: la silenciosa y la que detiene el proceso. Se presentó y se aprobó para pasar a implementación. Mi parte terminó ahí: implementarla quedó en manos de otros.
 
-Hecho con: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · EventBridge · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
+Hecho con: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · API Gateway · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["El proceso de datos"]
+  subgraph z0["La fuente de prueba"]
     direction TB
-    n_dag["Corre cada paso en orden<br/>Apache Airflow"]
-    n_emr["Transforma los datos<br/>Spark + EMR Serverless"]
-    n_red["Las tablas finales<br/>Redshift Serverless"]
+    n_src["Crea datos de prueba<br/>AWS Lambda"]
+    n_api["Los entrega<br/>API Gateway"]
   end
-  subgraph z1["Las pistas que deja"]
+  subgraph z1["Quien dirige"]
     direction TB
-    n_log["Registros y código de cada trabajo<br/>Amazon S3"]
-    n_arch["Los archivos que llegaron<br/>Amazon S3"]
-    n_sis["Registros del almacén<br/>Redshift"]
+    n_dag["Dirige cada paso<br/>Apache Airflow, en Docker"]
   end
-  subgraph z2["El agente"]
+  subgraph z2["El proceso de datos"]
     direction TB
-    n_ronda["Una ronda cada hora<br/>EventBridge + Lambda"]
-    n_ag["Razona la causa<br/>Strands + AgentCore"]
-    n_aviso["Al momento, si algo se detiene<br/>AWS Lambda"]
+    n_s1["Datos como llegan<br/>Amazon S3"]
+    n_e1["Corrige los tipos<br/>EMR Serverless"]
+    n_s2["Datos limpios<br/>Amazon S3"]
+    n_e2["Arma las tablas<br/>EMR Serverless"]
+    n_s3["Tablas terminadas<br/>Amazon S3"]
+    n_red["Tablas para consultar<br/>Redshift Serverless"]
+    n_log["Registros y código<br/>Amazon S3"]
   end
-  subgraph z3["Lo que entrega"]
+  subgraph z3["Agente"]
     direction TB
-    n_tar["Una tarjeta de incidente<br/>Amazon SNS"]
+    n_ron["Despierta al agente<br/>AWS Lambda"]
+    n_ag["Razona la causa<br/>Bedrock AgentCore + Strands"]
+    n_sns["Manda la tarjeta<br/>Amazon SNS"]
     n_per["Una persona decide"]
   end
-  n_dag --> n_emr
-  n_emr --> n_red
-  n_emr --> n_log
-  n_emr --> n_arch
-  n_red --> n_sis
+  n_src --> n_api
+  n_api --> n_dag
+  n_dag --> n_s1
+  n_s1 --> n_e1
+  n_e1 --> n_s2
+  n_s2 --> n_e2
+  n_e2 --> n_s3
+  n_s3 --> n_red
+  n_e1 --> n_log
+  n_e2 --> n_log
+  n_dag --> n_ron
+  n_ron --> n_ag
   n_log --> n_ag
-  n_arch --> n_ag
-  n_sis --> n_ag
-  n_ronda --> n_ag
-  n_aviso --> n_ag
-  n_ag --> n_tar
-  n_tar --> n_per
+  n_s1 --> n_ag
+  n_red --> n_ag
+  n_ag --> n_sns
+  n_sns --> n_per
 ```
 
-- **Corre cada paso en orden** (Apache Airflow): Decide qué corre primero y qué sigue. Va en contenedores, para no tenerlo encendido cuando nadie lo usa.
-- **Transforma los datos** (Spark + EMR Serverless): Limpia los archivos que llegan y los prepara por etapas. Se apaga al terminar.
-- **Las tablas finales** (Redshift Serverless): Lo que la gente termina usando. Si aquí llega algo mal, alguien decide con datos equivocados.
-- **Registros y código de cada trabajo** (Amazon S3): Qué hizo cada paso, cuántos renglones movió, sus mensajes y el código que corrió.
-- **Los archivos que llegaron** (Amazon S3): La lista de archivos de cada etapa. Ahí se nota qué falta o qué llegó distinto.
-- **Registros del almacén** (Redshift): Qué se cargó en las tablas y qué cargas se rechazaron.
-- **Una ronda cada hora** (EventBridge + Lambda): Busca problemas aunque todo se vea en verde. Así se encuentran las fallas silenciosas.
-- **Razona la causa** (Strands + AgentCore): Elige qué pista leer, compara lo que pasó con lo que se esperaba y explica la causa. Solo puede leer y mandar la tarjeta.
-- **Al momento, si algo se detiene** (AWS Lambda): Cuando un paso falla, el agente entra de inmediato. No espera a la siguiente ronda.
-- **Una tarjeta de incidente** (Amazon SNS): Qué falló, qué tan grave es, por qué pasó y cómo arreglarlo. Llega por correo.
+- **Crea datos de prueba** (AWS Lambda): No había una fuente que se pudiera usar, así que se construyó una. Esta función contesta con datos inventados, buenos o con una falla a propósito.
+- **Los entrega** (API Gateway): La puerta de esa fuente. El proceso pide aquí los datos, como lo haría con un sistema de verdad, y los recibe en JSON.
+- **Dirige cada paso** (Apache Airflow, en Docker): Pide los datos, guarda cada tabla por separado y arranca cada paso en su orden. También despierta al agente.
+- **Datos como llegan** (Amazon S3): La primera parada. Cada tabla se guarda tal como vino, para poder volver siempre al original.
+- **Corrige los tipos** (EMR Serverless): Un trabajo de Spark convierte textos en fechas y números, y hace la limpieza básica. Se apaga al terminar.
+- **Datos limpios** (Amazon S3): La segunda parada: los mismos datos, ya con el tipo correcto.
+- **Arma las tablas** (EMR Serverless): Otro trabajo de Spark actualiza las tablas finales con lo nuevo.
+- **Tablas terminadas** (Amazon S3): Las tablas listas para cargarse, guardadas como archivos.
+- **Tablas para consultar** (Redshift Serverless): Carga las tablas con COPY, y aquí las consulta la gente. También anota cada carga, y eso lo lee el agente.
+- **Registros y código** (Amazon S3): Aquí dejan los dos trabajos de Spark lo que hicieron, sus mensajes y el código que corrió. Es la pista principal del agente.
+- **Despierta al agente** (AWS Lambda): Llama al agente con una orden corta: revisa los registros y avisa solo si hace falta. Corre cada hora, y también cuando un paso falla.
+- **Razona la causa** (Bedrock AgentCore + Strands): Sabe qué columnas y archivos debería haber. Elige qué pista leer, compara y explica la causa. Tiene cinco herramientas: cuatro leen y una avisa.
+- **Manda la tarjeta** (Amazon SNS): La tarjeta de incidente llega por correo al equipo: qué falló, qué tan grave es, por qué y cómo arreglarlo.
 - **Una persona decide**: El agente no arregla nada por su cuenta. Quien conoce el proceso lee la tarjeta y decide.
 
 **Por qué así.** Una regla solo atrapa lo que alguien ya previó. El agente junta varias pistas, explica la causa y le deja la decisión a una persona.

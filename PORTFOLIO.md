@@ -183,70 +183,82 @@ flowchart LR
 
 **What was decided and why**
 
-- **An agent, and not only rules**: A rule fires when something someone already foresaw happens, and then a person investigates. The agent joins clues from several places and explains why it failed.
 - **Two ways in**: If it only started with an error, it would never see a silent failure. That’s why it also does a round every hour.
 - **Few tools, and none to fix things**: It can read logs, code, files and warehouse records, and send a card. A person decides on the fix.
-- **Pay only when it runs**: I chose the versions that switch off on their own, for Spark and for the warehouse. Airflow ran in containers, because the managed version charges even when idle.
+- **EMR Serverless, and not an EMR cluster**: A cluster that is always on charges even when nothing runs, and someone has to manage it. This one starts with the job and switches off when it ends.
+- **Redshift Serverless, and not a fixed one**: The same reason: you pay for the queries and there is no cluster to look after.
+- **Airflow in Docker, and not the managed one**: Amazon’s managed version (MWAA) charges all the time. For a proof of concept, a container was enough.
 
 **What went wrong and how it was solved**
 
-- **There was no data source we could use**: We built a simulated one, with good runs and with failures caused on purpose. That way we could test without touching real data.
+- **There was no data source we could use**: We built a simulated one: a Lambda function behind API Gateway, which answers like a real system. It gives good data or data with a failure on purpose. That way we could test without touching real data.
 
-**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes. It worked end to end with simulated data, and it was shown catching a change in the files in both ways: the silent one and the one that stops the process. It was presented and approved to move to implementation, which my team did not carry out.
+**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes. It worked end to end with simulated data, and it was shown catching a change in the files in both ways: the silent one and the one that stops the process. It was presented and approved to move to implementation. My part ended there: others were left in charge of implementing it.
 
-Built with: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · EventBridge · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
+Built with: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · API Gateway · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
 <details><summary>How it’s built</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["The data process"]
+  subgraph z0["The test source"]
     direction TB
-    n_dag["Runs each step in order<br/>Apache Airflow"]
-    n_emr["Transforms the data<br/>Spark + EMR Serverless"]
-    n_red["The final tables<br/>Redshift Serverless"]
+    n_src["Creates test data<br/>AWS Lambda"]
+    n_api["Hands them over<br/>API Gateway"]
   end
-  subgraph z1["The clues it leaves"]
+  subgraph z1["The conductor"]
     direction TB
-    n_log["Logs and code of each job<br/>Amazon S3"]
-    n_arch["The files that arrived<br/>Amazon S3"]
-    n_sis["Records of the warehouse<br/>Redshift"]
+    n_dag["Directs each step<br/>Apache Airflow, in Docker"]
   end
-  subgraph z2["The agent"]
+  subgraph z2["The data process"]
     direction TB
-    n_ronda["A round every hour<br/>EventBridge + Lambda"]
-    n_ag["Reasons about the cause<br/>Strands + AgentCore"]
-    n_aviso["The moment something stops<br/>AWS Lambda"]
+    n_s1["Data as it arrives<br/>Amazon S3"]
+    n_e1["Fixes the types<br/>EMR Serverless"]
+    n_s2["Clean data<br/>Amazon S3"]
+    n_e2["Builds the tables<br/>EMR Serverless"]
+    n_s3["Finished tables<br/>Amazon S3"]
+    n_red["Tables to query<br/>Redshift Serverless"]
+    n_log["Logs and code<br/>Amazon S3"]
   end
-  subgraph z3["What it delivers"]
+  subgraph z3["Agent"]
     direction TB
-    n_tar["An incident card<br/>Amazon SNS"]
+    n_ron["Wakes the agent up<br/>AWS Lambda"]
+    n_ag["Reasons about the cause<br/>Bedrock AgentCore + Strands"]
+    n_sns["Sends the card<br/>Amazon SNS"]
     n_per["A person decides"]
   end
-  n_dag --> n_emr
-  n_emr --> n_red
-  n_emr --> n_log
-  n_emr --> n_arch
-  n_red --> n_sis
+  n_src --> n_api
+  n_api --> n_dag
+  n_dag --> n_s1
+  n_s1 --> n_e1
+  n_e1 --> n_s2
+  n_s2 --> n_e2
+  n_e2 --> n_s3
+  n_s3 --> n_red
+  n_e1 --> n_log
+  n_e2 --> n_log
+  n_dag --> n_ron
+  n_ron --> n_ag
   n_log --> n_ag
-  n_arch --> n_ag
-  n_sis --> n_ag
-  n_ronda --> n_ag
-  n_aviso --> n_ag
-  n_ag --> n_tar
-  n_tar --> n_per
+  n_s1 --> n_ag
+  n_red --> n_ag
+  n_ag --> n_sns
+  n_sns --> n_per
 ```
 
-- **Runs each step in order** (Apache Airflow): It decides what runs first and what comes next. It runs in containers, so it isn’t on when nobody uses it.
-- **Transforms the data** (Spark + EMR Serverless): It cleans the files that arrive and prepares them in stages. It switches off when it finishes.
-- **The final tables** (Redshift Serverless): What people end up using. If something arrives wrong here, someone decides with bad data.
-- **Logs and code of each job** (Amazon S3): What each step did, how many rows it moved, its messages, and the code that ran.
-- **The files that arrived** (Amazon S3): The list of files at each stage. It shows what is missing or what came in different.
-- **Records of the warehouse** (Redshift): What was loaded into the tables, and which loads were rejected.
-- **A round every hour** (EventBridge + Lambda): It looks for problems even when everything shows green. This is how silent failures get found.
-- **Reasons about the cause** (Strands + AgentCore): It chooses which clue to read, compares what happened with what was expected, and explains the cause. It can only read and send the card.
-- **The moment something stops** (AWS Lambda): When a step fails, the agent starts right away. It doesn’t wait for the next round.
-- **An incident card** (Amazon SNS): What failed, how serious it is, why it happened and how to fix it. It arrives by email.
+- **Creates test data** (AWS Lambda): There was no source we could use, so we built one. This function answers with invented data, good or with a failure on purpose.
+- **Hands them over** (API Gateway): The door to that source. The process asks for the data here, the way it would with a real system, and gets it as JSON.
+- **Directs each step** (Apache Airflow, in Docker): It asks for the data, saves each table separately and starts each step in its order. It also wakes the agent up.
+- **Data as it arrives** (Amazon S3): The first stop. Each table is saved exactly as it came, so you can always go back to the original.
+- **Fixes the types** (EMR Serverless): A Spark job turns text into dates and numbers, and does the basic cleaning. It switches off when it finishes.
+- **Clean data** (Amazon S3): The second stop: the same data, now with the right types.
+- **Builds the tables** (EMR Serverless): Another Spark job updates the final tables with what is new.
+- **Finished tables** (Amazon S3): The tables ready to load, kept as files.
+- **Tables to query** (Redshift Serverless): It loads the tables with COPY, and people query them here. It also records each load, and the agent reads that.
+- **Logs and code** (Amazon S3): The two Spark jobs leave here what they did, their messages and the code that ran. It is the agent’s main clue.
+- **Wakes the agent up** (AWS Lambda): It calls the agent with a short order: check the logs and report only if it’s needed. It runs every hour, and also when a step fails.
+- **Reasons about the cause** (Bedrock AgentCore + Strands): It knows which columns and files should be there. It chooses which clue to read, compares and explains the cause. It has five tools: four read and one notifies.
+- **Sends the card** (Amazon SNS): The incident card reaches the team by email: what failed, how serious it is, why and how to fix it.
 - **A person decides**: The agent doesn’t fix anything on its own. Whoever knows the process reads the card and decides.
 
 **Why this way.** A rule only catches what someone already foresaw. The agent joins several clues, explains the cause and leaves the decision to a person.
