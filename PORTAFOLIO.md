@@ -171,59 +171,85 @@ flowchart LR
 
 *De unas 2 horas a minutos · EY*
 
-**El reto.** Cuando un proceso de datos fallaba, alguien tenía que revisar sus registros para saber por qué. Tomaba unas 2 horas.
+**El reto.** Un proceso de datos puede fallar de dos formas. A veces se detiene y salta una alerta. Otras veces todo sale en verde, pero los datos están mal: pueden pasar días o semanas antes de que alguien lo note. Y luego un experto pasaba unas 2 horas revisando registros para hallar la causa.
 
 **Qué hice**
 
-- Lideré la prueba de concepto.
-- Le dimos al agente los registros que cada proceso deja al correr.
-- Le pedimos dos cosas: la causa, explicada, y el arreglo recomendado.
+- Fui el líder técnico y el arquitecto: diseñé la solución y dirigí el trabajo, en tres etapas cortas.
+- Diseñé dos formas de entrar: una ronda cada hora, que encuentra las fallas silenciosas, y otra inmediata para cuando algo se detiene.
+- Le di al agente solo las herramientas que necesita: cuatro para leer pistas y una para mandar la tarjeta.
+- Definí lo que entrega: una tarjeta con qué falló, qué tan grave es, la causa y el arreglo.
+- Elegí servicios que se pagan solo cuando corren.
 
-**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos.
+**Qué se decidió y por qué**
 
-Hecho con: Amazon Bedrock
+- **Un agente, y no solo reglas**: Una regla se dispara cuando pasa algo que alguien ya previó, y luego una persona investiga. El agente une pistas de varios lugares y explica por qué falló.
+- **Dos formas de entrar**: Si solo entrara con un error, nunca vería una falla silenciosa. Por eso también hace una ronda cada hora.
+- **Pocas herramientas, y ninguna para arreglar**: Puede leer registros, código, archivos y lo que anota el almacén, y mandar una tarjeta. El arreglo lo decide una persona.
+- **Pagar solo cuando corre**: Elegí las versiones que se apagan solas, para Spark y para el almacén. Airflow corrió en contenedores, porque la versión administrada cobra aunque no se use.
+
+**Qué salió mal y cómo se resolvió**
+
+- **No había una fuente de datos que se pudiera usar**: Se construyó una simulada, con corridas buenas y con fallas provocadas a propósito. Así se pudo probar sin tocar datos reales.
+
+**El resultado.** En la prueba de concepto, un diagnóstico pasó de unas 2 horas a minutos. Funcionó de principio a fin con datos simulados, y se mostró atrapando un cambio en los archivos de las dos formas: la silenciosa y la que detiene el proceso. Se presentó y se aprobó para pasar a implementación, que no hizo mi equipo.
+
+Hecho con: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · EventBridge · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Lo que pasa"]
+  subgraph z0["El proceso de datos"]
     direction TB
-    n_falla["Un proceso de datos falla"]
+    n_dag["Corre cada paso en orden<br/>Apache Airflow"]
+    n_emr["Transforma los datos<br/>Spark + EMR Serverless"]
+    n_red["Las tablas finales<br/>Redshift Serverless"]
   end
-  subgraph z1["Las pistas"]
+  subgraph z1["Las pistas que deja"]
     direction TB
-    n_log["Lo que dejó cada corrida<br/>Registros"]
+    n_log["Registros y código de cada trabajo<br/>Amazon S3"]
+    n_arch["Los archivos que llegaron<br/>Amazon S3"]
+    n_sis["Registros del almacén<br/>Redshift"]
   end
   subgraph z2["El agente"]
     direction TB
-    n_ag["Busca la causa<br/>Amazon Bedrock"]
+    n_ronda["Una ronda cada hora<br/>EventBridge + Lambda"]
+    n_ag["Razona la causa<br/>Strands + AgentCore"]
+    n_aviso["Al momento, si algo se detiene<br/>AWS Lambda"]
   end
   subgraph z3["Lo que entrega"]
     direction TB
-    n_causa["La causa, explicada"]
-    n_arr["El arreglo recomendado"]
-  end
-  subgraph z4["La decisión"]
-    direction TB
+    n_tar["Una tarjeta de incidente<br/>Amazon SNS"]
     n_per["Una persona decide"]
   end
-  n_falla --> n_log
+  n_dag --> n_emr
+  n_emr --> n_red
+  n_emr --> n_log
+  n_emr --> n_arch
+  n_red --> n_sis
   n_log --> n_ag
-  n_ag --> n_causa
-  n_ag --> n_arr
-  n_causa --> n_per
-  n_arr --> n_per
+  n_arch --> n_ag
+  n_sis --> n_ag
+  n_ronda --> n_ag
+  n_aviso --> n_ag
+  n_ag --> n_tar
+  n_tar --> n_per
 ```
 
-- **Un proceso de datos falla**: Antes, una persona leía los registros para saber por qué. Tomaba unas 2 horas.
-- **Lo que dejó cada corrida** (Registros): Qué hizo y dónde se detuvo.
-- **Busca la causa** (Amazon Bedrock): Lee las pistas y razona qué causó la falla.
-- **La causa, explicada**: En palabras sencillas, sin tener que ser experto en ese proceso.
-- **El arreglo recomendado**: Qué cambiaría para que vuelva a correr.
-- **Una persona decide**: El agente no toca nada por su cuenta.
+- **Corre cada paso en orden** (Apache Airflow): Decide qué corre primero y qué sigue. Va en contenedores, para no tenerlo encendido cuando nadie lo usa.
+- **Transforma los datos** (Spark + EMR Serverless): Limpia los archivos que llegan y los prepara por etapas. Se apaga al terminar.
+- **Las tablas finales** (Redshift Serverless): Lo que la gente termina usando. Si aquí llega algo mal, alguien decide con datos equivocados.
+- **Registros y código de cada trabajo** (Amazon S3): Qué hizo cada paso, cuántos renglones movió, sus mensajes y el código que corrió.
+- **Los archivos que llegaron** (Amazon S3): La lista de archivos de cada etapa. Ahí se nota qué falta o qué llegó distinto.
+- **Registros del almacén** (Redshift): Qué se cargó en las tablas y qué cargas se rechazaron.
+- **Una ronda cada hora** (EventBridge + Lambda): Busca problemas aunque todo se vea en verde. Así se encuentran las fallas silenciosas.
+- **Razona la causa** (Strands + AgentCore): Elige qué pista leer, compara lo que pasó con lo que se esperaba y explica la causa. Solo puede leer y mandar la tarjeta.
+- **Al momento, si algo se detiene** (AWS Lambda): Cuando un paso falla, el agente entra de inmediato. No espera a la siguiente ronda.
+- **Una tarjeta de incidente** (Amazon SNS): Qué falló, qué tan grave es, por qué pasó y cómo arreglarlo. Llega por correo.
+- **Una persona decide**: El agente no arregla nada por su cuenta. Quien conoce el proceso lee la tarjeta y decide.
 
-**Por qué así.** El agente explica y recomienda, pero una persona decide.
+**Por qué así.** Una regla solo atrapa lo que alguien ya previó. El agente junta varias pistas, explica la causa y le deja la decisión a una persona.
 
 </details>
 

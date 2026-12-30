@@ -171,59 +171,85 @@ flowchart LR
 
 *From about 2 hours to minutes · EY*
 
-**The challenge.** When a data process failed, someone had to read through its logs to find out why. It took about 2 hours.
+**The challenge.** A data process can fail in two ways. Sometimes it stops and an alert goes off. Other times everything shows green, but the data is wrong: days or weeks can go by before someone notices. After that, an expert spent about 2 hours going through logs to find the cause.
 
 **What I did**
 
-- I led the proof of concept.
-- We gave the agent the logs each process leaves when it runs.
-- We asked it for two things: the cause, explained, and the recommended fix.
+- I was the technical lead and the architect: I designed the solution and led the work, in three short stages.
+- I designed two ways in: a round every hour, which finds silent failures, and an immediate one for when something stops.
+- I gave the agent only the tools it needs: four to read clues and one to send the card.
+- I defined what it delivers: one card with what failed, how serious it is, the cause and the fix.
+- I chose services that are paid only when they run.
 
-**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes.
+**What was decided and why**
 
-Built with: Amazon Bedrock
+- **An agent, and not only rules**: A rule fires when something someone already foresaw happens, and then a person investigates. The agent joins clues from several places and explains why it failed.
+- **Two ways in**: If it only started with an error, it would never see a silent failure. That’s why it also does a round every hour.
+- **Few tools, and none to fix things**: It can read logs, code, files and warehouse records, and send a card. A person decides on the fix.
+- **Pay only when it runs**: I chose the versions that switch off on their own, for Spark and for the warehouse. Airflow ran in containers, because the managed version charges even when idle.
+
+**What went wrong and how it was solved**
+
+- **There was no data source we could use**: We built a simulated one, with good runs and with failures caused on purpose. That way we could test without touching real data.
+
+**The result.** In the proof of concept, a diagnosis went from about 2 hours to minutes. It worked end to end with simulated data, and it was shown catching a change in the files in both ways: the silent one and the one that stops the process. It was presented and approved to move to implementation, which my team did not carry out.
+
+Built with: Amazon Bedrock AgentCore · Strands Agents · AWS Lambda · EventBridge · SNS · S3 · EMR Serverless · Redshift Serverless · Apache Airflow
 
 <details><summary>How it’s built</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["What happens"]
+  subgraph z0["The data process"]
     direction TB
-    n_falla["A data process fails"]
+    n_dag["Runs each step in order<br/>Apache Airflow"]
+    n_emr["Transforms the data<br/>Spark + EMR Serverless"]
+    n_red["The final tables<br/>Redshift Serverless"]
   end
-  subgraph z1["The clues"]
+  subgraph z1["The clues it leaves"]
     direction TB
-    n_log["What each run left behind<br/>Logs"]
+    n_log["Logs and code of each job<br/>Amazon S3"]
+    n_arch["The files that arrived<br/>Amazon S3"]
+    n_sis["Records of the warehouse<br/>Redshift"]
   end
   subgraph z2["The agent"]
     direction TB
-    n_ag["Looks for the cause<br/>Amazon Bedrock"]
+    n_ronda["A round every hour<br/>EventBridge + Lambda"]
+    n_ag["Reasons about the cause<br/>Strands + AgentCore"]
+    n_aviso["The moment something stops<br/>AWS Lambda"]
   end
   subgraph z3["What it delivers"]
     direction TB
-    n_causa["The cause, explained"]
-    n_arr["The recommended fix"]
-  end
-  subgraph z4["The decision"]
-    direction TB
+    n_tar["An incident card<br/>Amazon SNS"]
     n_per["A person decides"]
   end
-  n_falla --> n_log
+  n_dag --> n_emr
+  n_emr --> n_red
+  n_emr --> n_log
+  n_emr --> n_arch
+  n_red --> n_sis
   n_log --> n_ag
-  n_ag --> n_causa
-  n_ag --> n_arr
-  n_causa --> n_per
-  n_arr --> n_per
+  n_arch --> n_ag
+  n_sis --> n_ag
+  n_ronda --> n_ag
+  n_aviso --> n_ag
+  n_ag --> n_tar
+  n_tar --> n_per
 ```
 
-- **A data process fails**: Before, a person had to read the logs to find out why. It took about 2 hours.
-- **What each run left behind** (Logs): What it did and where it stopped.
-- **Looks for the cause** (Amazon Bedrock): It reads the clues and reasons what caused the failure.
-- **The cause, explained**: In plain words, so you don’t have to be an expert in that process.
-- **The recommended fix**: What it would change to get it running again.
-- **A person decides**: The agent doesn’t touch anything on its own.
+- **Runs each step in order** (Apache Airflow): It decides what runs first and what comes next. It runs in containers, so it isn’t on when nobody uses it.
+- **Transforms the data** (Spark + EMR Serverless): It cleans the files that arrive and prepares them in stages. It switches off when it finishes.
+- **The final tables** (Redshift Serverless): What people end up using. If something arrives wrong here, someone decides with bad data.
+- **Logs and code of each job** (Amazon S3): What each step did, how many rows it moved, its messages, and the code that ran.
+- **The files that arrived** (Amazon S3): The list of files at each stage. It shows what is missing or what came in different.
+- **Records of the warehouse** (Redshift): What was loaded into the tables, and which loads were rejected.
+- **A round every hour** (EventBridge + Lambda): It looks for problems even when everything shows green. This is how silent failures get found.
+- **Reasons about the cause** (Strands + AgentCore): It chooses which clue to read, compares what happened with what was expected, and explains the cause. It can only read and send the card.
+- **The moment something stops** (AWS Lambda): When a step fails, the agent starts right away. It doesn’t wait for the next round.
+- **An incident card** (Amazon SNS): What failed, how serious it is, why it happened and how to fix it. It arrives by email.
+- **A person decides**: The agent doesn’t fix anything on its own. Whoever knows the process reads the card and decides.
 
-**Why this way.** The agent explains and recommends, but a person decides.
+**Why this way.** A rule only catches what someone already foresaw. The agent joins several clues, explains the cause and leaves the decision to a person.
 
 </details>
 
