@@ -18,6 +18,20 @@ const rio = (caja, o = {}) => { let meta = '', visto = 0, cruda = '', cerrado = 
     llega(t) { const a = meta.slice(0, Math.min(visto, 24)).trimEnd(); meta = parte(t); if (visto && !meta.startsWith(a)) { /* la IA empezó otra vez, después de buscar algo */ filas.forEach(f => f.e?.remove()); filas.length = 0; visto = 0; } if (quieto.matches) visto = meta.length; anda(); }, acaba(t) { if (t !== undefined) meta = parte(t); cerrado = true; if (quieto.matches) visto = meta.length; anda(); return new Promise(r => { listo = r; }); },
     corta() { meta = meta.slice(0, visto).replace(/\s+\S*$/, ''); visto = meta.length; cerrado = true; anda(); } }; };
 
+// Escribe una pieza ya dibujada: su texto sale letra por letra y sus renglones, iconos y dibujos aparecen al llegar a ellos.
+// La pieza ocupa su lugar desde el principio, así que nada brinca. «falta» dice cuántas letras siguen esperando: con mucho por decir, va más rápido.
+const pluma = (raiz, falta = () => 0) => { const pasos = [], nada = {ya() {}, fin:Promise.resolve()}; if (quieto.matches || document.hidden) return nada;
+  const suelto = e => /^(svg|img|canvas|figure)$/i.test(e.tagName) || e.matches('.vi,.p-tira,.icono');
+  const anda = e => { if (!e.offsetWidth && !e.offsetHeight && !e.getClientRects().length) return; e.classList.add('aun'); pasos.push({e}); if (suelto(e)) return; for (const x of [...e.childNodes]) { if (x.nodeType === 3 && x.data.trim()) { const ya = el('a-ya'), por = el('a-por', '', x.data); x.replaceWith(ya, por); pasos.push({ya, por, t:x.data}); } else if (x.nodeType === 1 && !(e.tagName === 'DETAILS' && !e.open && x.tagName !== 'SUMMARY')) anda(x); } };
+  anda(raiz); let total = pasos.reduce((n, p) => n + (p.t?.length || 0), 0), i = 0, k = 0, antes = 0, resto = 0, pausa = 0, lejos = 1, vez = 0, cuadro = 0, listo; const fin = new Promise(r => { listo = r; });
+  const deja = p => { if (p.t !== undefined) { if (p.ya.isConnected) { const n = p.ya.parentNode; p.ya.replaceWith(p.t); p.por.remove(); n.normalize(); } } else p.e.classList.remove('aun'); };
+  const ya = () => { cancelAnimationFrame(cuadro); clearTimeout(cuadro); while (i < pasos.length) deja(pasos[i++]); listo(); };
+  const paso = t => { if (document.hidden) return ya(); const dt = Math.min(50, t - (antes || t - 16)); antes = t; if (pausa > 0) pausa -= dt; else { if (!(vez++ % 12)) { const p = pasos[i], e = p?.por || p?.e; lejos = e && e.getBoundingClientRect().top > innerHeight ? 3 : 1; } /* lo que se escribe más abajo de lo que se ve no hace esperar */
+      resto += dt * Math.max(.13, Math.min(.45, (total + falta()) / 2300)) * lejos; while (i < pasos.length && resto >= 1) { const p = pasos[i]; if (p.t === undefined) { p.e.classList.remove('aun'); i++; if (suelto(p.e)) { const g = /^figure$/i.test(p.e.tagName) || p.e.matches('.vi'); p.e.classList.add('llega'); pausa = (g ? 420 : 45) / lejos; resto = 0; } continue; }
+        const n = Math.min(resto | 0, p.t.length - k); k += n; resto -= n; total -= n; if (k >= p.t.length) { deja(p); i++; k = 0; } else { p.ya.textContent = p.t.slice(0, k); p.ya.classList.add('va'); p.por.textContent = p.t.slice(k); } } }
+    if (i < pasos.length) cuadro = requestAnimationFrame(paso); else listo(); }; const alEsconder = () => { if (document.hidden) ya(); }; document.addEventListener('visibilitychange', alEsconder); fin.then(() => document.removeEventListener('visibilitychange', alEsconder)); cuadro = requestAnimationFrame(paso);
+  return {ya, fin}; };
+
 // La pregunta nueva sube arriba y la respuesta crece debajo; nadie persigue el final. Si falta por ver, sale el botón de bajar.
 const lector = (zona, hilo, marco = zona.parentNode) => { const b = boton('abajo', null, () => zona.scrollTo({top:1e7, behavior:quieto.matches ? 'auto' : 'smooth'}), 'baja', {'aria-label':['Go to the latest','Ir a lo último'], tabindex:'-1'}); marco.append(b);
   const fondo = () => { const u = hilo.lastElementChild; if (!u) return 0; const z = zona.getBoundingClientRect(); let m = 0; for (const h of u.children) if (h.offsetHeight) m = Math.max(m, h.getBoundingClientRect().bottom); return m - z.bottom; }; let t = 0;
@@ -41,5 +55,5 @@ const volver = () => boton('volver', null, () => PAGINA.cierra(), 'atras', {'ari
 const hora = (d = new Date()) => d.toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit', hour12:false});
 // Copiar con su confirmación, sin cambiar de tamaño
 const copia = (c, da) => { const b = boton(c, null, async () => { try { await navigator.clipboard.writeText(da()); b.replaceChildren(ic('ok', 18)); atr(b, 'aria-label', ['Copied','Copiado']); setTimeout(() => { b.replaceChildren(ic('copia', 18)); atr(b, 'aria-label', ['Copy','Copiar']); }, 1600); } catch {} }, null, {'aria-label':['Copy','Copiar']}); b.append(ic('copia', 18)); return b; };
-return {rio, lector, hoja, escapa, volver, hora, copia};
+return {rio, pluma, lector, hoja, escapa, volver, hora, copia};
 })();
