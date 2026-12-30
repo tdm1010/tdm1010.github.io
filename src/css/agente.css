@@ -1,0 +1,45 @@
+/* El agente: ocupa toda la pantalla. En computadora, las pláticas a un lado; en celular y tableta, en un cajón */
+#ventana .ask{position:relative;flex-direction:row;background:radial-gradient(60% 55% at 56% 40%,rgba(44,72,124,.36),transparent 74%),var(--n)}
+.g-centro{position:relative;flex:1;min-width:0;display:flex;flex-direction:column}
+.g-centro .a-col{max-width:960px;padding:30px 28px 10px}.g-centro .a-pie{padding-inline:max(16px,calc(50% - 452px))}
+.g-lado{display:flex;flex-direction:column;gap:2px;flex:none;box-sizing:border-box;width:272px;padding:18px 12px 16px;background:rgba(15,18,26,.62);border-right:1px solid var(--r);font-size:15px;line-height:1.35}
+.g-l{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;text-align:left;font-size:16px}.g-l .ic{color:var(--a)}
+.g-lado h2{margin:20px 12px 6px;font:500 14px/1.4 var(--san);letter-spacing:0;color:#a9b0bf}
+.g-his{flex:0 1 auto;min-height:0;margin:0;padding:0 0 8px;overflow-y:auto;overscroll-behavior:contain;list-style:none;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.g-his li{position:relative;display:flex;align-items:center;border-radius:12px}.g-his li.si{background:rgba(255,255,255,.08)}
+.g-his li>button:first-child{flex:1;min-width:0;min-height:44px;padding:9px 4px 9px 12px;text-align:left;color:#d5d9e0}.g-his li>button:first-child span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.g-his li.si>button:first-child{color:#fff}
+.g-x{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;color:#9da1ab}.g-x .ic{width:16px;height:16px}
+.g-vacio{margin:4px 12px;color:#9da1ab}.g-des:not(:empty){display:flex;align-items:center;justify-content:space-between;margin:4px 0;padding:0 4px 0 12px;border-radius:12px;background:var(--n3)}.g-des button{min-height:44px;padding:0 10px;color:var(--a);font-weight:500}
+.g-pie{margin-top:auto;padding:14px 12px 0;border-top:1px solid var(--r)}.g-pie p{font-size:13.5px;line-height:1.45;color:#9da1ab}.g-redes{display:flex;flex-wrap:wrap;gap:0 13px;margin-top:6px}.g-redes>*{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:#d5d9e0;text-decoration:none}
+.g-velo{display:none}.g-cer{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:500;color:var(--a);white-space:nowrap}
+@media(min-width:1101px){.g-lado{order:-1}.g-centro .a-cab{display:none}}
+@media(max-width:1100px){.g-centro .a-cab{grid-template-columns:44px minmax(0,1fr) auto;padding-inline:max(12px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+.g-lado{position:absolute;z-index:6;inset:0 auto 0 0;width:min(330px,86vw);padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));background:var(--n);visibility:hidden;transform:translateX(-102%);transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s .34s}
+.con-lado .g-lado{visibility:visible;transform:none;transition-delay:0s}.g-velo{display:block;position:absolute;z-index:5;inset:0;background:rgba(8,10,15,.62);opacity:0;pointer-events:none;transition:opacity .3s}.con-lado .g-velo{opacity:1;pointer-events:auto}}
+@media(max-width:700px){.g-centro .a-col{padding:20px 20px 8px}.g-centro .a-pie{padding-inline:12px}.g-cer .ic{display:none}.g-centro .a-quien{gap:9px}.g-centro .a-quien img{width:36px;height:36px}}
+@media(max-width:374px){.g-centro .a-quien img{display:none}.g-centro .a-quien{padding-left:4px}}
+@media(max-height:480px){.g-lado{overflow-y:auto}.g-his{flex:none;overflow:visible}.g-pie{margin-top:12px}}
+
+/* La respuesta: la primera frase contesta y se lee primero; lo demás la explica */
+#ventana .a-res{gap:22px}#ventana .a-txt{gap:14px;max-width:43em;font-size:17.5px;line-height:1.62;color:#dfe2e9}
+#ventana .a-txt>p:first-child{max-width:31em;margin-bottom:4px;font:300 clamp(23px,2.1vw,28px)/1.34 var(--ser);letter-spacing:-.012em;color:#fff;text-wrap:pretty}#ventana .a-txt>p:first-child b{font-weight:500}
+#ventana .a-txt .r-v{padding-left:20px}#ventana .a-txt .r-v+.r-v{margin-top:-4px}
+#ventana .a-yo{background:rgba(255,255,255,.1);border-radius:20px;padding:10px 17px;font-size:16.5px;line-height:1.45}
+.g-h{--c:var(--a)}.g-h p{display:flex;align-items:center;gap:9px;font-size:14.5px;line-height:1.4;color:#b9c0ce}.g-h .ic{flex:none;color:var(--c)}.g-h h3{max-width:20em;margin-top:9px;font:300 clamp(31px,3.6vw,46px)/1.1 var(--ser);letter-spacing:-.022em;color:#fff;text-wrap:balance}
+#ventana .g-h+.a-txt>p:first-child{font:400 clamp(18.5px,1.5vw,20px)/1.55 var(--san);letter-spacing:0;color:#fff;max-width:36em}
+/* Proyectos en pequeño: por dónde pasan, qué son y su cifra */
+.g-pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}
+.g-pro{display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;padding:18px;border-radius:18px;background:rgba(255,255,255,.055);text-align:left;transition:background .16s}
+.g-tira{position:relative;display:inline-flex;gap:14px}.g-tira::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:1px;background:rgba(255,255,255,.24)}.g-tira i{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#2d3444;color:var(--c)}.g-tira i.real{background:none}.g-tira img{display:block;width:36px;height:36px;border-radius:8px}.g-tira .dq-g{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.g-tira .dq-m{fill:currentColor}
+.g-pt{display:block}.g-pt small{display:block;margin-bottom:3px;font-size:14px;color:#a9b0bf}.g-pt strong{display:block;font-weight:500;font-size:17px;line-height:1.3;color:#fff}.g-pt span{display:block;margin-top:4px;font-size:15px;line-height:1.42;color:#c3c8d2}
+.g-num{margin-top:auto;font-size:14.5px;line-height:1.35;color:#c3c8d2}.g-num b{margin-right:4px;font:300 25px/1 var(--ser);color:var(--a)}
+.g-mas{border-block:1px solid var(--r)}.g-todo .g-mas+.g-mas{border-top:0}.g-mas summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}.g-mas summary::-webkit-details-marker{display:none}.g-mas summary strong{flex:1;font-weight:500}.g-mas summary>span{font-size:15px;color:#a9b0bf}.g-mas summary>.ic:first-child{color:var(--a)}.g-mas summary>.ic:last-child{flex:none;color:#9da1ab;transition:transform .2s}.g-mas[open] summary>.ic:last-child{transform:rotate(90deg)}.g-mas summary:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:8px}
+.g-ren{display:block;width:100%;min-height:52px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);text-align:left}.g-ren strong{display:block;font-weight:500;font-size:16px;line-height:1.35}.g-ren span{display:block;margin-top:2px;font-size:15px;line-height:1.4;color:#c3c8d2}
+.g-sig{display:grid;gap:18px 28px;align-items:start}.g-sig .a-sug{border-top:1px solid var(--r)}@media(min-width:861px){.g-sig:has(.g-pro){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#ventana .a-ac{margin:-14px 0 -12px -12px}@media(max-width:700px){.g-pros{grid-template-columns:minmax(0,1fr)}#ventana .a-txt>p:first-child{font-size:21.5px;line-height:1.36}.g-pros{gap:10px}.g-pro{padding:16px;gap:12px}#ventana .a-txt{font-size:17px;line-height:1.58}}
+/* Falta por ver: un botón chico a un lado, fuera del texto */
+.g-centro .abajo{left:auto;right:max(14px,calc(50% - 470px));bottom:2px;width:44px;height:44px;margin:0;background:none;box-shadow:none;color:#fff}.g-centro .abajo::before{content:"";position:absolute;z-index:-1;inset:5px;border-radius:50%;background:#3b4356;box-shadow:0 2px 12px rgba(0,0,0,.35)}.g-centro .abajo .ic{width:17px;height:17px}
+/* En la portada: el saludo y, si ya platicaron, cómo volver */
+.g-vuelve{display:flex;align-items:center;gap:10px;align-self:flex-start;max-width:calc(100% - 48px);min-height:44px;margin:0 24px;color:var(--a);font-size:15.5px;font-weight:500;text-align:left}.g-vuelve span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emb>.a-ini{flex:1;min-height:0;padding:22px 24px 8px;justify-content:center}@media(max-width:700px){.emb>.a-ini{padding:20px 20px 6px}.g-vuelve{margin:0 20px}}
+@media(hover:hover){.g-l:hover,.g-his li:hover,.g-cer:hover{background:rgba(255,255,255,.07)}.g-x:hover{color:#fff}.g-pro:hover{background:rgba(255,255,255,.1)}.g-ren:hover strong,.g-redes>*:hover{color:var(--a)}.g-centro .abajo:hover{background:none}.g-centro .abajo:hover::before{background:#4a5369}}
+@media(prefers-reduced-motion:reduce){.g-lado,.g-velo,.g-mas summary>.ic:last-child{transition:none!important}}
