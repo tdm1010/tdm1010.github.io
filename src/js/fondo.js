@@ -212,7 +212,76 @@ const F = {
   [['Buy the invoicing and the card terminal','Comprar la facturación y la terminal'],['Not everything is worth building.','No todo conviene construirlo.']]]},
  cyber:{d:[
   [['Specialists instead of one that does everything','Especialistas en lugar de uno que hace todo'],['Each one is tested and improved separately.','Cada uno se prueba y se mejora por separado.']],
-  [['Permissions and tone outside the prompt','Permisos y tono, fuera del prompt'],['They change without touching the agent.','Se cambian sin tocar al agente.']]]}
+  [['Permissions and tone outside the prompt','Permisos y tono, fuera del prompt'],['They change without touching the agent.','Se cambian sin tocar al agente.']]]},
+ proposals:{d:[
+  [['Office files, and not Google documents','Archivos de Office, y no documentos de Google'],['They give more control over the format, and a proposal has to look right.','Dan más control del formato, y una propuesta tiene que verse bien.']],
+  [['Two different reviews','Dos revisiones distintas'],['A program checks sums and structure without getting tired. An agent reads for what doesn’t sound right.','Un programa revisa sumas y estructura sin cansarse. Un agente lee para encontrar lo que no suena bien.']],
+  [['Find each section by its name, and not by its position','Buscar cada sección por su nombre, y no por su posición'],['Templates change. If the program looks for “row 12”, it breaks at the first change.','Las plantillas cambian. Si el programa busca «el renglón 12», se rompe con el primer cambio.']],
+  [['Choose the model by comparing','Elegir el modelo comparando'],['I tried two before deciding.','Probé dos antes de decidir.']]],
+ p:[
+  [['The parts stopped matching each other','Las partes dejaron de coincidir entre sí'],['The templates, the prompts and the reviewers had changed separately. An audit put them back in line.','Las plantillas, los prompts y los revisores habían cambiado cada uno por su lado. Una auditoría los volvió a alinear.']],
+  [['Figures that didn’t match between two files','Cifras que no coincidían entre dos archivos'],['They used to be found late. Now a program compares the Word and the Excel before uploading them.','Antes se descubrían tarde. Ahora un programa compara el Word y el Excel antes de subirlos.']]]},
+ assembly:{d:[
+  [['A queue at the entrance','Una fila en la entrada'],['On the day of the assembly everything arrives together. The queue keeps each message until it can be answered.','El día de la asamblea todo llega junto. La fila guarda cada mensaje hasta que se puede contestar.']],
+  [['Rules first and AI after','Reglas primero e IA después'],['A repeated question doesn’t need a model. The AI only comes in when the question is ambiguous.','Una pregunta repetida no necesita un modelo. La IA entra solo cuando la pregunta es ambigua.']],
+  [['Review before sending, and not after','Revisar antes de enviar, y no después'],['Once a message goes out on WhatsApp, it has already been read.','Cuando un mensaje sale por WhatsApp, ya lo leyeron.']]],
+ p:[
+  [['Everyone writes at once','Que todos escriban a la vez'],['The queue absorbs the peak, so no message is lost even if the answer takes a little longer.','La fila absorbe el pico, así que no se pierde ningún mensaje aunque la respuesta tarde un poco más.']],
+  [['An answer that shows private data','Una respuesta que muestre datos privados'],['A separate step checks the privacy and that nothing is missing before it goes out.','Un paso aparte revisa la privacidad y que no falte nada antes de que salga.']]]},
+ tenders:{d:[
+  [['Read the same document twice','Leer dos veces el mismo documento'],['One tool pulls out the text and the tables. The AI also sees the image of the first pages and checks that they match.','Una herramienta saca el texto y las tablas. La IA ve además la imagen de las primeras páginas y revisa que coincidan.']],
+  [['No agents and no document search engine','Sin agentes y sin buscador de documentos'],['The questions are always the same. One well-written request, with its versions saved, is enough and easier to check.','Las preguntas son siempre las mismas. Una petición bien escrita, con sus versiones guardadas, basta y es más fácil de revisar.']],
+  [['Lambda, and not containers with Fargate','Lambda, y no contenedores con Fargate'],['Because of the cost. A tool to coordinate steps would come in only if the volume grew.','Por costo. Una herramienta para coordinar pasos entraría solo si creciera el volumen.']],
+  [['Don’t touch what already worked','No tocar lo que ya funcionaba'],['The company had its own automation, and the system was designed next to it.','La empresa tenía su propia automatización, y el sistema se diseñó a un lado.']]],
+ p:[
+  [['Tables inside other tables','Tablas dentro de otras tablas'],['They are easy to misread. That is one of the mistakes the second reading looks for.','Es fácil leerlas mal. Es uno de los errores que busca la segunda lectura.']],
+  [['Scanned documents','Documentos escaneados'],['They were left out of the scope of the proposal.','Se dejaron fuera del alcance de la propuesta.']],
+  [['A stage fails and nobody notices','Que una etapa falle y nadie lo note'],['Each stage has a separate queue for what failed, and an alarm.','Cada etapa tiene una fila aparte para lo que falló, y una alarma.']]]},
+ stock:{d:[
+  [['Two authorities, each over something different','Dos autoridades, cada una de algo distinto'],['The store has the last word on the shelf, and the referee on what is promised online. A separate copy of the stock for WhatsApp was ruled out, because it broke that guarantee.','La tienda tiene la última palabra sobre el anaquel, y el árbitro sobre lo que se promete en línea. Se descartó una copia aparte del inventario para WhatsApp, porque rompía esa garantía.']],
+  [['Reserve the whole cart or nothing','Apartar todo el carrito o nada'],['A half-reserved cart leaves boxes stuck. And since WhatsApp can repeat a message, each request carries a key so it isn’t counted twice.','Un carrito a medias deja cajas atoradas. Y como WhatsApp puede repetir un mensaje, cada petición lleva una clave para no contarla dos veces.']],
+  [['The reservation carries its expiry time','La reserva lleva su hora de vencimiento'],['The database can also delete expired data by itself, but it may take a long time. That is why the time is checked and not the deletion.','La base también puede borrar sola lo vencido, pero puede tardar mucho. Por eso se revisa la hora y no el borrado.']],
+  [['The order, separate from the agent','El pedido, aparte del agente'],['A conversation lasts minutes. An order lasts hours, with retries and changes of store.','Una conversación dura minutos. Un pedido dura horas, con reintentos y cambios de tienda.']]],
+ p:[
+  [['The first design had forgotten the store','El primer diseño se había olvidado de la tienda'],['A review looking for flaws found that nobody had defined how the store finds out about an order and answers. It was added to the design.','Una revisión que buscaba fallas encontró que nadie había definido cómo se entera la tienda de un pedido y cómo contesta. Se agregó al diseño.']],
+  [['The box isn’t on the shelf','Que la caja no esté en el anaquel'],['The physical stock is sometimes wrong. That is why a store’s “no” is part of the normal flow, and the order looks for another one.','El inventario físico a veces falla. Por eso el «no» de una tienda es parte normal del flujo, y el pedido busca otra.']]]},
+ channels:{d:[
+  [['One module per channel, with common logic','Un módulo por canal, con lógica común'],['Each channel has its own way of talking. What is done with the case is the same for all of them.','Cada canal tiene su forma de hablar. Lo que se hace con el caso es igual para todos.']],
+  [['Calls with a menu of keys','Llamadas con un menú de teclas'],['A robot that talks was left out. The menu is simpler, and the recording is saved.','Se dejó fuera un robot que hable. El menú es más sencillo, y la grabación se guarda.']],
+  [['A version without the search engine','Una versión sin el buscador'],['To start with less cost.','Para empezar con menos costo.']]],
+ p:[
+  [['The customer repeats their story','Que el cliente repita su historia'],['All the channels write in the same case, so whoever answers sees what came before.','Todos los canales escriben en el mismo expediente, así que quien contesta ve lo anterior.']],
+  [['The cost of searching documents','El costo de buscar en documentos'],['The search engine was planned as a part that can be removed, without losing the channels or the case.','El buscador se planeó como una parte que se puede quitar, sin perder los canales ni el expediente.']]]},
+ onetruth:{d:[
+  [['A single source for both','Una sola fuente para los dos'],['Correcting the report and the dashboard separately would have left the same problem for later.','Corregir por separado el reporte y el tablero dejaba el mismo problema para después.']],
+  [['A single official date','Una sola fecha oficial'],['There were two. With different dates, two correct totals don’t match.','Había dos. Con fechas distintas, dos totales correctos no coinciden.']],
+  [['Complete, and not redo','Completar, y no rehacer'],['The platform already existed. What was missing was added.','La plataforma ya existía. Se agregó lo que faltaba.']],
+  [['Don’t promise real time','No prometer tiempo real'],['For each table it is decided whether to use a saved copy or query directly.','En cada tabla se decide si conviene una copia guardada o consultar directo.']]],
+ p:[
+  [['Each customer has different fields','Cada cliente tiene campos distintos'],['It was noted as one of the hardest parts, because a single source has to accept those differences.','Se señaló como una de las partes más difíciles, porque una sola fuente tiene que aceptar esas diferencias.']],
+  [['There was no place to test','No había dónde probar'],['There was no development environment. Adding to the platform, without redoing it, reduces what gets touched.','No existía un ambiente de desarrollo. Sumar a la plataforma, sin rehacerla, reduce lo que se toca.']]]},
+ askdata:{d:[
+  [['The separation, in the data','La separación, en los datos'],['Each row says whose it is. That way the limit is the same for the dashboard and for the questions.','Cada fila dice de quién es. Así el límite es el mismo para el tablero y para las preguntas.']],
+  [['Teach the vocabulary before asking','Enseñar el vocabulario antes de preguntar'],['The tool receives names, synonyms and context, because customers don’t talk like a database.','La herramienta recibe nombres, sinónimos y contexto, porque los clientes no hablan como una base de datos.']],
+  [['First in a test application','Primero en una aplicación de prueba'],['It was planned to try it there before taking it to the company’s application.','Se planeó probarlo ahí antes de llevarlo a la aplicación de la empresa.']]],
+ p:[
+  [['You couldn’t upload an outside file and ask about it','No se podía subir un archivo de fuera y preguntar sobre él'],['It was a limit of the tool. The questions stayed on the data already prepared.','Era un límite de la herramienta. Las preguntas se quedaron sobre los datos ya preparados.']],
+  [['A customer sees another’s data','Que un cliente vea datos de otro'],['Security by row was part of the design from the data itself, and not something added on the screen.','La seguridad por fila fue parte del diseño desde los datos, y no algo agregado en la pantalla.']]]},
+ counter:{d:[
+  [['A copilot, and not cameras','Un copiloto, y no cámaras'],['Compliance comes out of the same data the copilot produces when it helps to sell.','El cumplimiento sale de los mismos datos que deja el copiloto al ayudar a vender.']],
+  [['Recommendations prepared beforehand, and not live','Recomendaciones preparadas desde antes, y no en vivo'],['The goal at the counter was to answer in 1 to 2 seconds. Querying all the history at that moment takes longer.','La meta en el mostrador era contestar en 1 a 2 segundos. Consultar todo el historial en ese momento tarda más.']],
+  [['No AI installed in each store','Sin IA instalada en cada tienda'],['It was considered and ruled out. The copilot works only with a connection.','Se consideró y se descartó. El copiloto trabaja solo con conexión.']]],
+ p:[
+  [['The internet goes down','Que se caiga internet'],['The copilot switches off, but never the sale.','Se apaga el copiloto, pero nunca la venta.']],
+  [['It depends on another piece','Depende de otra pieza'],['It needs the company’s own point of sale. That is why it was left among the last parts of the program.','Necesita un punto de venta propio de la empresa. Por eso quedó entre las últimas partes del programa.']]]},
+ investors:{d:[
+  [['From free to expensive','De lo gratis a lo caro'],['The bureau is never consulted for an application that was just sent.','El buró nunca se consulta con una solicitud recién enviada.']],
+  [['An AI that sees the page, and not only a text reader','Una IA que ve la página, y no solo un lector de texto'],['Each bank delivers its statements in a different format.','Cada banco entrega sus estados de cuenta con un formato distinto.']],
+  [['Don’t measure an investor as a debtor','No medir a un inversionista como deudor'],['They contribute capital, they don’t ask for credit. That is why the classic credit score was ruled out.','Aporta capital, no pide un crédito. Por eso se descartó el puntaje de crédito clásico.']],
+  [['An intermediary, and not a direct contract with the bureau','Un intermediario, y no un contrato directo con el buró'],['The company isn’t a financial institution.','La empresa no es una institución financiera.']]],
+ p:[
+  [['An altered document','Un documento alterado'],['It was proposed to check that the balances add up and to compare them with other sources. Anything doubtful goes to a person.','Se propuso revisar que los saldos cuadren y compararlos con otras fuentes. Lo dudoso pasa a una persona.']],
+  [['Pending: adjust the limits','Pendiente: ajustar los límites'],['The point at which someone is rated high, medium or low was left without calibrating. Each rating shows its reasons and a person always closes.','Quedó sin calibrar a partir de dónde alguien es alta, media o baja. Cada calificación muestra sus razones y siempre cierra una persona.']]]}
 };
 g.DATOS.FONDO = F;
 })(globalThis);

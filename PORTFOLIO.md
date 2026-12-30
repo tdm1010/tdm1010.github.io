@@ -2,16 +2,16 @@
 
 [My page](https://tdm1010.github.io) · [LinkedIn](https://www.linkedin.com/in/tomas-diaz-mancilla/) · [My GitHub profile](https://github.com/tdm1010)
 
-Forty-three projects in eight areas. Four of them are designs that weren’t built, and they say so. The drawings are general: they show how each solution works, with no client data.
+Fifty-two projects in eight areas. Eleven of them are designs that weren’t built, and they say so. The drawings are general: they show how each solution works, with no client data.
 
-- [AI agents](#ai-agents): Multi-Agent Platform on AWS · Lakehouse Analyst Agent · Pipeline Observability Agent · App Testing Agent · Daily Cloud Cost Agent · Agent for Soil Diagnosis · Lost Order Alerts
-- [RAG](#rag): Moré AI Bible Assistant · WhatsApp Health Agent · RAG for Complex Documents · Children’s Health Assistant · AI Search Review for Education · Air Waybills to Customs
-- [Architecture](#architecture): Data Architecture for Biopharma · Data Lake Assessment for Energy · ML Platform for Virus Images · Point of Sale that Works Offline · Orderly Platform Shutdown
-- [Data engineering](#data-engineering): USDM Clinical Study Pipeline · Smart Meter Lakehouse · Global Financial Lakehouse · Contact Center Data Platform · Electricity Market Data Automation
+- [AI agents](#ai-agents): Multi-Agent Platform on AWS · Lakehouse Analyst Agent · Pipeline Observability Agent · App Testing Agent · Daily Cloud Cost Agent · Agent for Soil Diagnosis · Lost Order Alerts · Proposal Factory with AI Agents · Homeowners’ Assembly Assistant
+- [RAG](#rag): Moré AI Bible Assistant · WhatsApp Health Agent · RAG for Complex Documents · Children’s Health Assistant · AI Search Review for Education · Air Waybills to Customs · Tender Reader
+- [Architecture](#architecture): Data Architecture for Biopharma · Data Lake Assessment for Energy · ML Platform for Virus Images · Point of Sale that Works Offline · Orderly Platform Shutdown · Stock Referee · Every Channel, One Case
+- [Data engineering](#data-engineering): USDM Clinical Study Pipeline · Smart Meter Lakehouse · Global Financial Lakehouse · Contact Center Data Platform · Electricity Market Data Automation · One Version of the Truth
 - [Data science](#data-science): Real-Time Credit Scoring · LLM Evaluation for Voice AI · Electricity Market Forecasting · Credit Risk Models for Solar Energy · Audio Transcription on GPU · Collections Score · Activity Sensor for Diabetes
 - [Infrastructure](#infrastructure): Analytics Migration to Databricks · MLOps Orchestrator on Databricks · CI/CD for Databricks · Low-Cost Cloud Base for a Store Site
-- [Analytics and BI](#analytics-and-bi): FinOps Dashboards on AWS · E-commerce Data Lake · Pharmacy Data Platform · Sales Data Warehouse
-- [Security and governance](#security-and-governance): Encrypted Credit Scoring API · Multi-Account AWS Landing Zone · Data Governance for a Fintech · Agents for a Cybersecurity Company · Complaints Agent for a Regulated Fintech
+- [Analytics and BI](#analytics-and-bi): FinOps Dashboards on AWS · E-commerce Data Lake · Pharmacy Data Platform · Sales Data Warehouse · Ask Your Dashboard · Sales Counter Copilot
+- [Security and governance](#security-and-governance): Encrypted Credit Scoring API · Multi-Account AWS Landing Zone · Data Governance for a Fintech · Agents for a Cybersecurity Company · Complaints Agent for a Regulated Fintech · Investor Funnel by Stages
 
 ## AI agents
 
@@ -480,7 +480,7 @@ flowchart LR
 - **Read the changes, without touching the systems**: So as not to slow down the ones that sell.
 - **Watch the watcher**: The most important alarm is the one that says the copy stopped.
 
-**What went wrong and how it was solved**
+**What could fail and how the design handles it**
 
 - **The first design revolved around the chat**: In the third version I turned it around: first the alert.
 
@@ -531,6 +531,170 @@ flowchart LR
 - **Alert in the team’s chat** (Microsoft Teams): If there is nothing to warn about, silence. Each salesperson sees only their own.
 
 **Why this way.** Alerts first and the chat later. If you have to ask, the order is already lost.
+
+</details>
+
+### Proposal Factory with AI Agents
+
+*Some agents write and others check · 2026*
+
+**The challenge.** The mistakes were found late. For example, a total that said one thing in the Word file and another in the Excel.
+
+**What I did**
+
+- I built it from start to finish.
+- I gave each agent a single job: qualify, gather what is known, write or review.
+- I put two reviews before the delivery: programs for what is exact and an agent for what has to make sense.
+- I built the connection that uploads the files to Google Drive.
+- I compared two models before choosing one.
+
+**What was decided and why**
+
+- **Office files, and not Google documents**: They give more control over the format, and a proposal has to look right.
+- **Two different reviews**: A program checks sums and structure without getting tired. An agent reads for what doesn’t sound right.
+- **Find each section by its name, and not by its position**: Templates change. If the program looks for “row 12”, it breaks at the first change.
+- **Choose the model by comparing**: I tried two before deciding.
+
+**What went wrong and how it was solved**
+
+- **The parts stopped matching each other**: The templates, the prompts and the reviewers had changed separately. An audit put them back in line.
+- **Figures that didn’t match between two files**: They used to be found late. Now a program compares the Word and the Excel before uploading them.
+
+**The result.** It is used internally and keeps evolving. I haven’t measured how many hours it saves, so I don’t give a figure.
+
+**What I learned.** An agent that writes needs another one that doubts.
+
+Built with: Claude Code · MCP · FastMCP · Python · openpyxl · python-docx · Google Drive · Lucid
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The opportunity"]
+    direction TB
+    n_opo["Notes and documents"]
+    n_orq["Decides who is next<br/>Claude Code"]
+  end
+  subgraph z1["Understand"]
+    direction TB
+    n_cal["Is it worth it?<br/>Qualifying agent"]
+    n_dia["Gathers what is known<br/>Diagnosis"]
+  end
+  subgraph z2["Write"]
+    direction TB
+    n_pro["Writes the proposal<br/>Proposal agent"]
+    n_off["The Word and the Excel<br/>openpyxl + python-docx"]
+  end
+  subgraph z3["Doubt"]
+    direction TB
+    n_val["Checks what is exact<br/>Python"]
+    n_sen["Checks that it makes sense<br/>Reviewing agent"]
+  end
+  subgraph z4["Deliver"]
+    direction TB
+    n_mcp["Uploads the files<br/>FastMCP + Google Drive"]
+    n_equ["The team receives it<br/>Lucid"]
+  end
+  n_opo --> n_orq
+  n_orq --> n_cal
+  n_cal --> n_dia
+  n_dia --> n_pro
+  n_pro --> n_off
+  n_off --> n_val
+  n_val --> n_sen
+  n_sen --> n_mcp
+  n_mcp --> n_equ
+```
+
+- **Notes and documents**: What is known about the company and what it needs.
+- **Decides who is next** (Claude Code): It receives the opportunity and calls the right agent for each stage.
+- **Is it worth it?** (Qualifying agent): It evaluates the opportunity and delivers a report, before anyone spends hours on it.
+- **Gathers what is known** (Diagnosis): It turns loose notes and files into a single base to write from.
+- **Writes the proposal** (Proposal agent): It follows the templates and works on that single base.
+- **The Word and the Excel** (openpyxl + python-docx): They come out as Office files, ready to open and edit.
+- **Checks what is exact** (Python): Structure, sums and that both files say the same.
+- **Checks that it makes sense** (Reviewing agent): It reads the proposal as a demanding reviewer would.
+- **Uploads the files** (FastMCP + Google Drive): A connection of its own takes them to the shared folder.
+- **The team receives it** (Lucid): With the diagrams ready for whoever is going to build it.
+
+**Why this way.** A program catches what is exact, like a sum. An agent catches what doesn’t make sense. Neither one is enough on its own.
+
+</details>
+
+### Homeowners’ Assembly Assistant
+
+*A proposal: everyone asks at the same time · 2025 · Design, not built*
+
+**The challenge.** All the work arrives in a few hours, and most of the questions are the same ones.
+
+**What I did**
+
+- The team proposed a queue that receives all the messages and hands them out at a pace the system can handle.
+- We separated the simple questions from the ambiguous ones before using AI.
+- We added a review before sending: that the answer is complete and doesn’t reveal private data.
+- We planned a version for the help desk, which closes the request or passes it to a person.
+
+**What was decided and why**
+
+- **A queue at the entrance**: On the day of the assembly everything arrives together. The queue keeps each message until it can be answered.
+- **Rules first and AI after**: A repeated question doesn’t need a model. The AI only comes in when the question is ambiguous.
+- **Review before sending, and not after**: Once a message goes out on WhatsApp, it has already been read.
+
+**What could fail and how the design handles it**
+
+- **Everyone writes at once**: The queue absorbs the peak, so no message is lost even if the answer takes a little longer.
+- **An answer that shows private data**: A separate step checks the privacy and that nothing is missing before it goes out.
+
+**The result.** It stayed as a proposal. There are no measured results.
+
+**What I learned.** If most of the questions are repeated, start with rules. The AI is for the rest.
+
+Built with: Twilio · Amazon API Gateway · Amazon SQS · AWS Lambda · Amazon Bedrock · DocumentDB · DynamoDB · Amazon S3
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The neighbor"]
+    direction TB
+    n_wa["Writes on WhatsApp<br/>WhatsApp + Twilio"]
+    n_api["The message comes in<br/>API Gateway + Lambda"]
+  end
+  subgraph z1["Order"]
+    direction TB
+    n_fila["A queue for the peak<br/>Amazon SQS"]
+    n_cla["Simple or difficult?<br/>AWS Lambda"]
+  end
+  subgraph z2["Answer"]
+    direction TB
+    n_bd["Simple ones, directly<br/>DocumentDB"]
+    n_ia["Ambiguous ones, with AI<br/>Bedrock Agents"]
+  end
+  subgraph z3["Last check"]
+    direction TB
+    n_rev["A last review<br/>A separate step"]
+    n_sal["The answer arrives<br/>WhatsApp"]
+  end
+  n_wa --> n_api
+  n_api --> n_fila
+  n_fila --> n_cla
+  n_cla --> n_bd
+  n_cla --> n_ia
+  n_bd --> n_rev
+  n_ia --> n_rev
+  n_rev --> n_sal
+```
+
+- **Writes on WhatsApp** (WhatsApp + Twilio): From the same app they already use. There is nothing to install.
+- **The message comes in** (API Gateway + Lambda): It receives each message and leaves it in the queue.
+- **A queue for the peak** (Amazon SQS): It keeps the messages when everyone writes at once.
+- **Simple or difficult?** (AWS Lambda): A classifier with rules decides the path, with no AI.
+- **Simple ones, directly** (DocumentDB): It is looked up in the database and answered.
+- **Ambiguous ones, with AI** (Bedrock Agents): The agent comes in only when the rules aren’t enough.
+- **A last review** (A separate step): It checks the privacy and that the answer is complete.
+- **The answer arrives** (WhatsApp): In the same conversation where the neighbor asked.
+
+**Why this way.** The hard part isn’t answering, it is answering everyone in the same hour. The queue takes care of the peak, and the rules leave the AI only what it is needed for.
 
 </details>
 
@@ -920,7 +1084,7 @@ flowchart LR
 - **Empty rather than guessed**: At customs, a made-up figure costs more than a missing one.
 - **No new screen**: The team already works with email and Excel.
 
-**What went wrong and how it was solved**
+**What could fail and how the design handles it**
 
 - **The volume was misunderstood**: When we clarified it, the estimated cost doubled. Now I ask for volumes in writing.
 
@@ -973,6 +1137,84 @@ flowchart LR
 - **A person submits it**: The system prepares. The person is responsible to customs.
 
 **Why this way.** Empty is better than guessed: at customs, a made-up figure costs more than a missing one.
+
+</details>
+
+### Tender Reader
+
+*A proposal: from hours of reading to a daily summary · 2026 · Design, not built*
+
+**The challenge.** The reading depended on a technical director, and the deadlines kept running in the meantime.
+
+**What I did**
+
+- I took part as the consultant on the proposal.
+- We proposed two readings of the same document, so that one catches the mistakes of the other.
+- We decided not to use agents or a document search engine, because the task didn’t need them.
+- We left alone the automation that the company already had.
+
+**What was decided and why**
+
+- **Read the same document twice**: One tool pulls out the text and the tables. The AI also sees the image of the first pages and checks that they match.
+- **No agents and no document search engine**: The questions are always the same. One well-written request, with its versions saved, is enough and easier to check.
+- **Lambda, and not containers with Fargate**: Because of the cost. A tool to coordinate steps would come in only if the volume grew.
+- **Don’t touch what already worked**: The company had its own automation, and the system was designed next to it.
+
+**What could fail and how the design handles it**
+
+- **Tables inside other tables**: They are easy to misread. That is one of the mistakes the second reading looks for.
+- **Scanned documents**: They were left out of the scope of the proposal.
+- **A stage fails and nobody notices**: Each stage has a separate queue for what failed, and an alarm.
+
+**The result.** It stayed as a proposal. The goal was to go from hours to minutes, with a level of accuracy agreed with the company. There are no measured results.
+
+**What I learned.** Not everything needs an agent. If one well-written request is enough, the rest is cost.
+
+Built with: Amazon Textract · Amazon Bedrock · AWS Lambda · Amazon S3 · Amazon EventBridge · Amazon AppFlow · DynamoDB · Aurora PostgreSQL · Amazon SES · AWS CDK
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["Search"]
+    direction TB
+    n_bus["Looks for new tenders<br/>EventBridge + Lambda"]
+    n_doc["Brings the documents<br/>AppFlow + SharePoint"]
+  end
+  subgraph z1["Prepare"]
+    direction TB
+    n_s3["Keeps the original<br/>Amazon S3"]
+    n_pdf["Everything to PDF<br/>AWS Lambda"]
+  end
+  subgraph z2["Read twice"]
+    direction TB
+    n_ocr["Pulls out text and tables<br/>Amazon Textract"]
+    n_ia["Understands and checks<br/>Claude + Bedrock"]
+  end
+  subgraph z3["Deliver"]
+    direction TB
+    n_pg["Saves the key data<br/>Aurora PostgreSQL"]
+    n_rep["The summary of the day<br/>Amazon SES + Slack"]
+  end
+  n_bus --> n_s3
+  n_doc --> n_s3
+  n_s3 --> n_pdf
+  n_pdf --> n_ocr
+  n_ocr --> n_ia
+  n_ia --> n_pg
+  n_pg --> n_rep
+```
+
+- **Looks for new tenders** (EventBridge + Lambda): It checks the public source by itself and remembers the ones it already saw.
+- **Brings the documents** (AppFlow + SharePoint): From the folder where the company already keeps them.
+- **Keeps the original** (Amazon S3): Encrypted and with its versions.
+- **Everything to PDF** (AWS Lambda): It separates by type and converts the Word files.
+- **Pulls out text and tables** (Amazon Textract): First reading: what the document says, just as it is.
+- **Understands and checks** (Claude + Bedrock): Second reading: it also sees the image of the first pages, organizes the data and checks it.
+- **Saves the key data** (Aurora PostgreSQL): With a record of each run.
+- **The summary of the day** (Amazon SES + Slack): It arrives where the team already is. There is no new screen.
+
+**Why this way.** The questions about a tender are always the same. That is why a fixed path is enough, cheaper and easier to check than an agent.
 
 </details>
 
@@ -1326,6 +1568,159 @@ flowchart LR
 
 </details>
 
+### Stock Referee
+
+*A design: don’t sell the same last box twice · 2026 · Design, not built*
+
+**The challenge.** The store knows what is on the shelf, but the website and WhatsApp find out later. In those seconds, two people can buy the same thing.
+
+**What I did**
+
+- I designed the solution and made the decisions.
+- I separated two responsibilities: the store decides what physically exists, and the referee decides what can be promised online.
+- I made WhatsApp and the website ask the referee, without touching the database.
+- I had the first design reviewed to look for its flaws, and I corrected it.
+
+**What was decided and why**
+
+- **Two authorities, each over something different**: The store has the last word on the shelf, and the referee on what is promised online. A separate copy of the stock for WhatsApp was ruled out, because it broke that guarantee.
+- **Reserve the whole cart or nothing**: A half-reserved cart leaves boxes stuck. And since WhatsApp can repeat a message, each request carries a key so it isn’t counted twice.
+- **The reservation carries its expiry time**: The database can also delete expired data by itself, but it may take a long time. That is why the time is checked and not the deletion.
+- **The order, separate from the agent**: A conversation lasts minutes. An order lasts hours, with retries and changes of store.
+
+**What could fail and how the design handles it**
+
+- **The first design had forgotten the store**: A review looking for flaws found that nobody had defined how the store finds out about an order and answers. It was added to the design.
+- **The box isn’t on the shelf**: The physical stock is sometimes wrong. That is why a store’s “no” is part of the normal flow, and the order looks for another one.
+
+**The result.** It stayed as a design, with its decisions in writing. There are no results, because it wasn’t built.
+
+**What I learned.** When two systems can promise the same thing, first decide which one has the last word.
+
+Built with: SQLite · DynamoDB · DynamoDB Streams · Amazon EventBridge · AWS Lambda · Amazon Bedrock AgentCore
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The store"]
+    direction TB
+    n_tie["The shelf has the last word<br/>SQLite"]
+    n_avi["Reports each movement<br/>Change capture"]
+  end
+  subgraph z1["The copy"]
+    direction TB
+    n_act["Updates the copy<br/>AWS Lambda"]
+    n_vis["Answers “is there any?”<br/>DynamoDB"]
+  end
+  subgraph z2["The referee"]
+    direction TB
+    n_can["WhatsApp and web ask<br/>AgentCore Gateway"]
+    n_arb["Reserves the box<br/>DynamoDB"]
+  end
+  subgraph z3["The order"]
+    direction TB
+    n_eve["Announces the reservation<br/>EventBridge"]
+    n_ped["Finds which store delivers<br/>Order service"]
+  end
+  n_tie --> n_avi
+  n_avi --> n_act
+  n_act --> n_vis
+  n_vis --> n_arb
+  n_can --> n_arb
+  n_arb --> n_eve
+  n_eve --> n_ped
+```
+
+- **The shelf has the last word** (SQLite): Each store has its own database. What is physically there is decided here.
+- **Reports each movement** (Change capture): Each sale and each delivery is sent to the cloud.
+- **Updates the copy** (AWS Lambda): The goal was to be less than 10 seconds behind.
+- **Answers “is there any?”** (DynamoDB): A view made to answer fast, without asking the store each time.
+- **WhatsApp and web ask** (AgentCore Gateway): They can only do two things: check availability and reserve.
+- **Reserves the box** (DynamoDB): It takes what the store has, subtracts what is already reserved and leaves a safety margin.
+- **Announces the reservation** (EventBridge): The order starts only when the reservation is confirmed.
+- **Finds which store delivers** (Order service): It follows each status. If a store says no, it looks for another one.
+
+**Why this way.** Two systems can’t have the last word on the same thing. The store has it on the shelf, and the referee on what is promised online.
+
+</details>
+
+### Every Channel, One Case
+
+*A proposal: the customer doesn’t repeat their story · 2025 · Design, not built*
+
+**The challenge.** Each channel kept its own part of the conversation. To know what had happened with a customer, someone had to look in several places.
+
+**What I did**
+
+- The team proposed one module per channel, all with the same logic behind them.
+- We made every contact end up in the same case.
+- We kept the calls simple: a menu with the phone keys, without a robot that talks.
+- We prepared a simpler version, without the search engine, to lower the cost.
+
+**What was decided and why**
+
+- **One module per channel, with common logic**: Each channel has its own way of talking. What is done with the case is the same for all of them.
+- **Calls with a menu of keys**: A robot that talks was left out. The menu is simpler, and the recording is saved.
+- **A version without the search engine**: To start with less cost.
+
+**What could fail and how the design handles it**
+
+- **The customer repeats their story**: All the channels write in the same case, so whoever answers sees what came before.
+- **The cost of searching documents**: The search engine was planned as a part that can be removed, without losing the channels or the case.
+
+**The result.** It stayed as a proposal and didn’t go ahead. There are no results, because it wasn’t built.
+
+**What I learned.** Adding channels is easy. What matters is that they all write in the same place.
+
+Built with: Amazon Connect · Amazon Lex · Amazon Bedrock · Amazon Kendra · Amazon OpenSearch · Amazon SES · Salesforce · DynamoDB
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["How they arrive"]
+    direction TB
+    n_wa["WhatsApp<br/>Twilio + Amazon Lex"]
+    n_voz["Calls<br/>Amazon Connect"]
+    n_mail["Email and website<br/>Amazon SES + API Gateway"]
+  end
+  subgraph z1["One logic"]
+    direction TB
+    n_log["Decides what to do<br/>AWS Lambda"]
+    n_ia["Prepares the answer<br/>Bedrock + search engine"]
+  end
+  subgraph z2["A single case"]
+    direction TB
+    n_crm["The complete record<br/>Salesforce"]
+    n_est["Where each one is<br/>DynamoDB"]
+  end
+  subgraph z3["The service"]
+    direction TB
+    n_per["They see everything"]
+  end
+  n_wa --> n_log
+  n_voz --> n_log
+  n_mail --> n_log
+  n_log --> n_ia
+  n_log --> n_crm
+  n_crm --> n_est
+  n_crm --> n_per
+```
+
+- **WhatsApp** (Twilio + Amazon Lex): It understands what the person wants before passing it on.
+- **Calls** (Amazon Connect): A menu with the phone keys. The recording is saved.
+- **Email and website** (Amazon SES + API Gateway): Each email or form also opens or continues a case.
+- **Decides what to do** (AWS Lambda): The rules are written once, for all the channels.
+- **Prepares the answer** (Bedrock + search engine): It looks in the company’s documents before writing.
+- **The complete record** (Salesforce): The whole story of the customer, from any channel.
+- **Where each one is** (DynamoDB): The status of each conversation.
+- **They see everything**: Whoever answers already knows what happened before.
+
+**Why this way.** Each channel has its own door, but there is only one record. That way a new channel is added without splitting the story again.
+
+</details>
+
 ## Data engineering
 
 Bring data together, clean it and make it reliable.
@@ -1655,6 +2050,81 @@ flowchart LR
 - **Forecasts** (Python + R): They learn from the same history.
 
 **Why this way.** With its own history, the same data serves for reports, billing and forecasts. If it were only downloaded, it would be lost the next day.
+
+</details>
+
+### One Version of the Truth
+
+*A proposal: the report and the dashboard agree · 2026 · Design, not built*
+
+**The challenge.** The report and the dashboard came from two different systems, and there were two dates that could be taken as the official one.
+
+**What I did**
+
+- The team looked for the causes before proposing the solution.
+- We proposed a single final version of the data for the report and for the dashboard.
+- We added quality rules that check the data, and alerts when something doesn’t add up.
+- We chose to complete the platform that already existed, without redoing it.
+
+**What was decided and why**
+
+- **A single source for both**: Correcting the report and the dashboard separately would have left the same problem for later.
+- **A single official date**: There were two. With different dates, two correct totals don’t match.
+- **Complete, and not redo**: The platform already existed. What was missing was added.
+- **Don’t promise real time**: For each table it is decided whether to use a saved copy or query directly.
+
+**What could fail and how the design handles it**
+
+- **Each customer has different fields**: It was noted as one of the hardest parts, because a single source has to accept those differences.
+- **There was no place to test**: There was no development environment. Adding to the platform, without redoing it, reduces what gets touched.
+
+**The result.** It stayed as a proposal. There are no measured results.
+
+**What I learned.** If two reports calculate the same thing separately, sooner or later they will disagree.
+
+Built with: AWS Glue · Glue Data Quality · Amazon Athena · AWS Lambda · Amazon API Gateway · Amazon S3 · Amazon QuickSight · Amazon CloudWatch
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The data"]
+    direction TB
+    n_raw["As they arrive<br/>Amazon S3"]
+    n_lim["Cleaned<br/>AWS Glue"]
+  end
+  subgraph z1["A single source"]
+    direction TB
+    n_oro["The official version<br/>AWS Glue"]
+    n_cal["Checks the quality<br/>Glue Data Quality"]
+  end
+  subgraph z2["Two outputs"]
+    direction TB
+    n_rep["The report<br/>API Gateway + Athena"]
+    n_tab["The dashboard<br/>QuickSight"]
+  end
+  subgraph z3["The customer"]
+    direction TB
+    n_cli["Sees the same number"]
+  end
+  n_raw --> n_lim
+  n_lim --> n_oro
+  n_oro --> n_cal
+  n_cal --> n_rep
+  n_cal --> n_tab
+  n_rep --> n_cli
+  n_tab --> n_cli
+```
+
+- **As they arrive** (Amazon S3): The original is kept, so you can always go back to it.
+- **Cleaned** (AWS Glue): Formats are corrected before calculating anything.
+- **The official version** (AWS Glue): The totals are calculated here once, with a single official date.
+- **Checks the quality** (Glue Data Quality): The rules review the data and leave a record that can be consulted.
+- **The report** (API Gateway + Athena): It queries the official version and delivers the file with a temporary link.
+- **The dashboard** (QuickSight): It uses the same version and only updates what is new.
+- **Sees the same number**: In the file and on the screen.
+
+**Why this way.** Two reports that calculate separately end up disagreeing. If the total is calculated once, there is nothing to reconcile.
 
 </details>
 
@@ -2786,6 +3256,152 @@ flowchart LR
 
 </details>
 
+### Ask Your Dashboard
+
+*Each customer asks in their own words and sees only their data · 2025 – 2026*
+
+**The challenge.** Without this, each new question ended up as a new dashboard. And with many customers in the same application, none of them should see another’s data.
+
+**What I did**
+
+- I led the project.
+- We planned a dictionary with the names, synonyms and context of the business.
+- We put the separation between customers in the data, row by row.
+- We set the order: first a test application and then the company’s own.
+
+**What was decided and why**
+
+- **The separation, in the data**: Each row says whose it is. That way the limit is the same for the dashboard and for the questions.
+- **Teach the vocabulary before asking**: The tool receives names, synonyms and context, because customers don’t talk like a database.
+- **First in a test application**: It was planned to try it there before taking it to the company’s application.
+
+**What went wrong and how it was solved**
+
+- **You couldn’t upload an outside file and ask about it**: It was a limit of the tool. The questions stayed on the data already prepared.
+- **A customer sees another’s data**: Security by row was part of the design from the data itself, and not something added on the screen.
+
+**The result.** The project was formally closed. I have no measurement of how much it was used, so I don’t give a figure.
+
+**What I learned.** For a tool to understand the question, first you have to teach it how the business talks.
+
+Built with: Amazon QuickSight · Amazon Q · AWS IAM
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The data"]
+    direction TB
+    n_dat["Data already prepared<br/>QuickSight"]
+    n_fil["Each customer, their rows<br/>Row-level security"]
+  end
+  subgraph z1["The language"]
+    direction TB
+    n_voc["How the business talks<br/>Amazon Q"]
+  end
+  subgraph z2["The access"]
+    direction TB
+    n_acc["Opens the right view<br/>AWS IAM + scripts"]
+  end
+  subgraph z3["The application"]
+    direction TB
+    n_app["Dashboard and questions<br/>Embedded QuickSight"]
+    n_per["The customer asks"]
+  end
+  n_dat --> n_fil
+  n_fil --> n_voc
+  n_voc --> n_acc
+  n_acc --> n_app
+  n_app --> n_per
+```
+
+- **Data already prepared** (QuickSight): Clean and organized before anyone asks.
+- **Each customer, their rows** (Row-level security): The limit is in the data. It applies to the dashboard and to the questions.
+- **How the business talks** (Amazon Q): Names, synonyms and context, to understand a question written by a person.
+- **Opens the right view** (AWS IAM + scripts): The scripts create the access of each person and generate their view.
+- **Dashboard and questions** (Embedded QuickSight): Inside the company’s own application, without going to another tool.
+- **The customer asks**: In their own words, without knowing how the data is stored.
+
+**Why this way.** If the separation were on the screen, a well-asked question could go around it. In the data, the limit is the same whatever is asked.
+
+</details>
+
+### Sales Counter Copilot
+
+*A design: it helps sell and shows how people are served · 2026 · Design, not built*
+
+**The challenge.** Watching people doesn’t sell. And nobody knew what the customer was asking for or whether the sale was closed.
+
+**What I did**
+
+- I designed the solution and made the decisions.
+- I changed the focus: instead of watching the cashier, helping them.
+- I left the recommendations calculated beforehand, so nobody waits at the counter.
+- I linked each interaction to its ticket, to know whether there was a sale.
+
+**What was decided and why**
+
+- **A copilot, and not cameras**: Compliance comes out of the same data the copilot produces when it helps to sell.
+- **Recommendations prepared beforehand, and not live**: The goal at the counter was to answer in 1 to 2 seconds. Querying all the history at that moment takes longer.
+- **No AI installed in each store**: It was considered and ruled out. The copilot works only with a connection.
+
+**What could fail and how the design handles it**
+
+- **The internet goes down**: The copilot switches off, but never the sale.
+- **It depends on another piece**: It needs the company’s own point of sale. That is why it was left among the last parts of the program.
+
+**The result.** It stayed as a finished design. There are no results, because it wasn’t built.
+
+**What I learned.** Before building what they ask for, find out what they need it for.
+
+Built with: Strands Agents · Amazon Bedrock AgentCore · Amazon API Gateway · DynamoDB · dbt · Amazon Athena · Amazon EventBridge · Amazon Data Firehose · Apache Iceberg · Amazon QuickSight
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The counter"]
+    direction TB
+    n_caj["A panel at the register<br/>Point of sale"]
+    n_api["The way in<br/>API Gateway"]
+  end
+  subgraph z1["The copilot"]
+    direction TB
+    n_cop["Suggests what to offer<br/>AgentCore + Strands"]
+    n_rec["Suggestions already prepared<br/>DynamoDB + dbt"]
+  end
+  subgraph z2["The record"]
+    direction TB
+    n_eve["Each interaction is recorded<br/>EventBridge + Firehose"]
+    n_ice["It is joined with the ticket<br/>Apache Iceberg"]
+  end
+  subgraph z3["The supervision"]
+    direction TB
+    n_tab["How people are served<br/>QuickSight"]
+    n_sup["Someone acts"]
+  end
+  n_caj --> n_api
+  n_api --> n_cop
+  n_cop --> n_rec
+  n_cop --> n_eve
+  n_eve --> n_ice
+  n_ice --> n_tab
+  n_tab --> n_sup
+```
+
+- **A panel at the register** (Point of sale): The cashier opens an interaction without changing screens.
+- **The way in** (API Gateway): It takes the query to the copilot.
+- **Suggests what to offer** (AgentCore + Strands): It identifies the customer if they gave permission, checks the stock and suggests.
+- **Suggestions already prepared** (DynamoDB + dbt): They are calculated beforehand, so the answer is immediate.
+- **Each interaction is recorded** (EventBridge + Firehose): Without the cashier filling in anything else.
+- **It is joined with the ticket** (Apache Iceberg): The ticket carries the number of the interaction. That way you know whether there was a sale.
+- **How people are served** (QuickSight): Ratings and alerts by branch.
+- **Someone acts**: They see what customers ask for and where a sale is lost.
+
+**Why this way.** A system that watches makes people uncomfortable and doesn’t sell. One that helps gets used, and by being used it leaves the data to supervise.
+
+</details>
+
 ## Security and governance
 
 Each person sees only what they should, and there is a record.
@@ -3163,5 +3779,82 @@ flowchart LR
 - **Passes it to a person**: With a summary, so they don’t start from zero.
 
 **Why this way.** In a regulated company, security is designed first and with the security team at the table.
+
+</details>
+
+### Investor Funnel by Stages
+
+*Mostly a design: it spends only when the interest is serious · 2026 · Design, not built*
+
+**The challenge.** You have to know soon who is serious, without spending on everyone and without asking for sensitive data before its time.
+
+**What I did**
+
+- I designed the architecture and made the decisions. The website was programmed mainly by another person on the team.
+- I ordered the steps by cost: first rules, then AI and at the end the credit bureau.
+- I made each rating come with its reasons in writing.
+- I left whatever is doubtful, and the closing, to a person.
+
+**What was decided and why**
+
+- **From free to expensive**: The bureau is never consulted for an application that was just sent.
+- **An AI that sees the page, and not only a text reader**: Each bank delivers its statements in a different format.
+- **Don’t measure an investor as a debtor**: They contribute capital, they don’t ask for credit. That is why the classic credit score was ruled out.
+- **An intermediary, and not a direct contract with the bureau**: The company isn’t a financial institution.
+
+**What could fail and how the design handles it**
+
+- **An altered document**: It was proposed to check that the balances add up and to compare them with other sources. Anything doubtful goes to a person.
+- **Pending: adjust the limits**: The point at which someone is rated high, medium or low was left without calibrating. Each rating shows its reasons and a person always closes.
+
+**The result.** The account, the application, the privacy notice and the calendar worked in development. Reading documents, checking the bureau and rating stayed as a design. There are no measured results.
+
+**What I learned.** Ask the cheap questions first. The expensive ones are for those who get that far.
+
+Built with: Amazon Bedrock · AWS Lambda · DynamoDB · Amazon Cognito · AWS KMS · AWS Lake Formation · Amazon QuickSight
+
+<details><summary>How it’s built</summary>
+
+```mermaid
+flowchart LR
+  subgraph z0["The entry"]
+    direction TB
+    n_web["Application and permission<br/>Website + Cognito"]
+    n_sol["Saves the application<br/>Lambda + DynamoDB"]
+  end
+  subgraph z1["Free or almost"]
+    direction TB
+    n_fil["First filter<br/>Rules"]
+    n_mot["Summarizes the motivation<br/>Amazon Bedrock"]
+  end
+  subgraph z2["If serious"]
+    direction TB
+    n_est["Reads the bank statement<br/>Claude + Bedrock"]
+    n_bur["Checks the bureau<br/>Through an intermediary"]
+  end
+  subgraph z3["The decision"]
+    direction TB
+    n_cal["High, medium or low<br/>Rules engine"]
+    n_per["A person closes<br/>QuickSight + CRM"]
+  end
+  n_web --> n_sol
+  n_sol --> n_fil
+  n_fil --> n_mot
+  n_mot --> n_est
+  n_est --> n_bur
+  n_bur --> n_cal
+  n_cal --> n_per
+```
+
+- **Application and permission** (Website + Cognito): The person creates their account, reads the privacy notice and sends their details.
+- **Saves the application** (Lambda + DynamoDB): With the record of what was authorized.
+- **First filter** (Rules): Simple rules, with no cost for each application.
+- **Summarizes the motivation** (Amazon Bedrock): So that whoever reviews understands quickly what the person is looking for.
+- **Reads the bank statement** (Claude + Bedrock): It says how sure it is of each piece of data. What is doubtful goes to a person.
+- **Checks the bureau** (Through an intermediary): It is the last expense, and only with the person’s authorization.
+- **High, medium or low** (Rules engine): With the reasons in writing, so it can be explained.
+- **A person closes** (QuickSight + CRM): They see the complete case and decide.
+
+**Why this way.** Each step costs more than the previous one, so each step has to earn the next. And a rating without reasons is no use to whoever decides.
 
 </details>
