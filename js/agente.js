@@ -1,4 +1,4 @@
-// Mi agente: se lee como una entrevista. Quien pregunta ve su pregunta, un titular y la respuesta armada por piezas; al lado, el mapa de mi
+// Mi agente: se lee como una plática. Quien pregunta ve su pregunta y la respuesta en texto seguido, con una tabla o un dibujo si ayuda; al lado, el mapa de mi
 // cerebro enciende las notas que se están leyendo. El agente corre en cerebro-publico (modo «agente»), que revisa cada pieza antes de mandarla.
 // Aquí se pide, se dibuja y se guarda en el navegador. Si la IA no puede contestar, sale lo que dejé escrito y se dice.
 APPS.ask = (() => {
@@ -27,10 +27,8 @@ function inicio(va, corto) {
 
 // ---- Cuando la IA no puede contestar: lo que dejé escrito, con las mismas piezas ----
 function escrita(r) {
-  const base = P[r.id] ? r.id : null, L = CHAT.escrito(r, X.L).split(/\n+/).map(x => x.trim()).filter(Boolean), z = [{k:'de', id:base}], m = L[0].match(/^(.{20,150}?[^E\s][.!?])\s+(?=[\p{Lu}¿¡*])(.+)$/u);
-  const [tit, resto] = m ? [m[1], [m[2], ...L.slice(1)]] : L[0].length <= 150 && !/^[-•*]/.test(L[0]) ? [L[0], L.slice(1)] : [null, L]; if (tit) z.push({k:'titular', t:tit.replace(/\*\*/g, '')});
-  const punto = x => /^[-•]\s+/.test(x), limpia = x => x.replace(/^[-•]\s+/, ''); if (resto.length) z.push({k:'parte', h:'', t:resto.filter(x => !punto(x)), p:resto.filter(punto).map(x => ['', limpia(x)])});
-  if (r.n) z.push({k:'cifras', c:r.n.map(([a, b]) => [tx(a), tx(b)])});
+  const base = P[r.id] ? r.id : null, z = [{k:'de', id:base}], punto = x => /^[-•]\s+/.test(x), L = CHAT.escrito(r, X.L).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  z.push({k:'parte', h:'', t:L.filter(x => !punto(x)), p:L.filter(punto).map(x => ['', x.replace(/^[-•]\s+/, '')])});
   const de = r.a || base, v = r.vis || (r.a ? 'arquitectura' : null); if (de && v) z.push({k:'visual', id:de, v});
   if (r.p?.length) z.push({k:'proyectos', p:r.p.filter(i => i !== base).slice(0, 3).map(i => [i, ''])});
   if (r.g) z.push({k:'aparte', v:'aptitudes'});
@@ -114,7 +112,7 @@ const crea = () => {
     const Q = t.P.filter(p => p.k === 'sigue').flatMap(p => p.q), ya = new Set(s.T.map(x => CHAT.norm(tx(x.q)))), L = Q.filter(q => !ya.has(CHAT.norm(q))).slice(0, 2); if (!L.length) return null;
     const d = el('nav', 'e-sig', null, {'aria-label':['Next question','La siguiente pregunta']}); L.forEach(q => d.append(boton('', q, () => va(q), 'sig'))); return d;
   }
-  function quieta(t, i) { const g = el('article', 'a-turno'), res = el('div', 'a-res'); g.append(pregunta(t.q), res); if (t.aviso) res.append(el('p', 'e-aviso', t.aviso)); res.append(...t.P.map(p => dibuja(p.k === 'de' && s.T.slice(0, i).some(x => x.P.some(y => y.k === 'de' && y.id === p.id)) ? {...p, sin:1} : p, ctx)).filter(Boolean)); g.append(comoSeArmo(t)); return g; }
+  function quieta(t) { const g = el('article', 'a-turno'), res = el('div', 'a-res'); g.append(pregunta(t.q), res); if (t.aviso) res.append(el('p', 'e-aviso', t.aviso)); res.append(...t.P.map(p => dibuja(p, ctx)).filter(Boolean)); g.append(comoSeArmo(t)); return g; }
 
   const deja = () => { turno++; frena?.(); frena = null; c.ocupa(null); mapa.lee([]); };
   function empieza() { deja(); previa = null; s = PLATICAS.nueva(); PLATICAS.abierta = null; const d = inicio(va); d.classList.add('llega'); col.replaceChildren(d); mapa.vistos(new Set()); alto(); pinta(); zona.scrollTop = 0; lee.mira(); enlista(); }
@@ -135,7 +133,7 @@ const crea = () => {
 
     const T = {q:par || q, P:[], r:null}, cola = []; let sale = null, listo = null, para = false;
     // Las piezas entran una por una, a ritmo parejo aunque lleguen juntas
-    const entra = p => { T.P.push(p); const e = dibuja(p.k === 'de' && s.T.some(x => x.P.some(y => y.k === 'de' && y.id === p.id)) ? {...p, sin:1} : p, {...ctx, nueva:true}); if (p.k !== 'de') esp.remove(); if (!e) return 0; if (p.k !== 'titular') e.classList.add('llega'); res.append(e); lee.mira(); return p.k === 'titular' ? 420 : p.k === 'de' ? 60 : 240; };
+    const entra = p => { T.P.push(p); const e = dibuja(p, ctx); if (p.k !== 'de') esp.remove(); if (!e) return 0; e.classList.add('llega'); res.append(e); lee.mira(); return p.k === 'de' ? 0 : 180; };
     const saca = () => { sale = null; if (mio !== turno) return; const p = cola.shift(); if (!p) { listo?.(); return; } const ms = entra(p); sale = setTimeout(saca, quieto.matches ? 0 : ms); };
     const mete = p => { cola.push(p); if (!sale) saca(); }, vacia = () => new Promise(r => { listo = r; if (!sale && !cola.length) r(); });
     const borra = () => { cola.length = 0; clearTimeout(sale); sale = null; T.P = []; res.replaceChildren(esp); };
@@ -145,7 +143,7 @@ const crea = () => {
     await Promise.race([IA.lista, espera(3000)]); if (mio !== turno) return;
     const x = IA.puede ? await IA.corre('agente', {idioma:X.L, pregunta:q, nota:fija && P[fija.id] ? CHAT.nota(fija.id) : null, platica}, {entera:true, pieza:mete, borra, paso(p) { if (p.k === 'lee' && p.ids) enciende(p.ids); if (p.k === 'busca' && p.q) { nLee++; pon(que, [`Looking for “${p.q}” in my notes`, `Buscando «${p.q}» en mis notas`]); } }}, corta.signal) : {fallo:'ia', piezas:[]};
     if (mio !== turno) return;
-    const hayAlgo = () => T.P.concat(cola).some(p => p.k === 'titular' || p.k === 'parte');
+    const hayAlgo = () => T.P.concat(cola).some(p => !['de', 'sigue'].includes(p.k));
     if (para) { cola.length = 0; clearTimeout(sale); if (!hayAlgo()) { g.remove(); frena = null; c.ocupa(null); mapa.lee([]); if (!par) { c.campo.value = q; c.mide(); } if (!s.T.length) empieza(); else { pinta(); } return; } }
     else if (x.fallo || !hayAlgo()) {
       // Sin IA: lo que dejé escrito. Si de eso no escribí nada, se dice y ya

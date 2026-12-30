@@ -118,3 +118,14 @@ globalThis.ICONOS = {
 };
 // El color de cada familia: quién entra, por dónde viaja, quién procesa, dónde se guarda, IA, seguridad, qué se ve y cómo se opera
 globalThis.FAMILIAS = {entra:['196,206,226',['People and sources','Personas y fuentes']], flujo:['130,162,255',['Movement','Movimiento']], computo:['240,164,98',['Processing','Proceso']], dato:['104,214,214',['Data','Datos']], ia:['244,214,158',['AI','IA']], seg:['242,146,152',['Security','Seguridad']], ver:['190,166,255',['Results','Resultados']], op:['170,180,198',['Operation','Operación']]};
+// El icono oficial de una pieza sale de la tecnología que dice su letrero («Amazon SQS», «EventBridge + Lambda»): manda el primer servicio.
+// Los que ya son un logotipo o una persona se quedan como están.
+globalThis.OFICIAL = (() => {
+  const S = [['sqs',/^(Amazon )?SQS/,'flujo'],['lambda',/^(AWS )?Lambda\b/,'computo'],['dynamodb',/^(Amazon )?DynamoDB/,'dato'],['cognito',/^(Amazon )?Cognito/,'computo'],['waf',/^WAF/,'ver'],['athena',/^(Amazon )?Athena/,'dato'],['glue',/^(AWS )?Glue/,'computo'],['agentcore',/AgentCore/,'ia'],['bedrock',/^(Amazon )?Bedrock/,'ia'],['nova',/^Nova (Micro|Lite|Pro)/,'ia'],
+    ['sagemaker',/^(Amazon )?SageMaker/,'ia'],['rds',/^(Amazon )?RDS/,'dato'],['aurora',/^Aurora/,'dato'],['documentdb',/^DocumentDB/,'dato'],['quicksight',/^QuickSight/,'ver'],['eventbridge',/^EventBridge/,'flujo'],['step-functions',/^Step Functions/,'flujo'],['kinesis',/^Amazon Kinesis/,'flujo'],['lake-formation',/^Lake Formation/,'dato'],['organizations',/^AWS Organizations/,'computo'],
+    ['iam',/^AWS (STS|IAM)/,'computo'],['dms',/^AWS DMS/,'flujo'],['appflow',/^Amazon AppFlow/,'flujo'],['location',/^Amazon Location/,'ver'],['ses',/^Amazon SES/,'ver'],['cloudwatch',/^(Amazon )?CloudWatch/,'ver'],['systems-manager',/^Session Manager/,'computo'],['textract',/^Amazon Textract/,'ia'],['comprehend',/^Amazon Comprehend/,'ia'],['connect',/^Amazon Connect/,'ver'],
+    ['cost-explorer',/^Cost Explorer/,'ver'],['vpc',/^VPC/,'computo'],['amazon-q',/^Amazon Q\b/,'ia'],['kms',/^AWS KMS/,'computo'],['api-gateway',/^(Amazon )?API Gateway/,'flujo'],['redshift',/^(Amazon )?Redshift/,'dato'],['sns',/^(Amazon )?SNS/,'ver'],['s3',/^(Amazon )?S3\b/,'dato'],['airflow',/^Apache Airflow/,'flujo']];
+  const SUYO = new Set(['whatsapp','persona','web','teams','claude','celular','crm','git','github','iceberg','delta','databricks','dbt','kubernetes','terraform']);
+  for (const [n, , f] of S) ICONOS['of-' + n] = [f, '', 0, `img/servicios/${n}.svg`];
+  return (ico, c) => { if (SUYO.has(ico) || ICONOS[ico][3] || !c) return ico; const t = Array.isArray(c) ? c[1] : c, s = S.find(x => x[1].test(t)); return s ? 'of-' + s[0] : ico; };
+})();
