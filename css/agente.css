@@ -131,3 +131,5 @@
   .g-centro .abajo:hover{background:none}.g-centro .abajo:hover::before{background:#4a5369}
 }
 @media(prefers-reduced-motion:reduce){.g-lado,.g-velo,.p-todos summary>.ic:last-child,.e-pie summary .ic,.i-pre .ic,.e-sig .ic{transition:none!important}.p-tit.nace span,.m-lado,.e-espera .nv,.e-espera p::before{animation:none!important}}
+/* Con la barra de arriba a la vista, ya dice quién contesta */
+@media(max-width:1100px){.ask .a-nota{display:none}}
