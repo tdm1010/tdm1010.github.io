@@ -220,7 +220,7 @@ const F = {
   [['Choose the model by comparing','Elegir el modelo comparando'],['I tried two before deciding.','Probé dos antes de decidir.']]],
  p:[
   [['The parts stopped matching each other','Las partes dejaron de coincidir entre sí'],['The templates, the prompts and the reviewers had changed separately. An audit put them back in line.','Las plantillas, los prompts y los revisores habían cambiado cada uno por su lado. Una auditoría los volvió a alinear.']],
-  [['Figures that didn’t match between two files','Cifras que no coincidían entre dos archivos'],['They used to be found late. Now a program compares the Word and the Excel before uploading them.','Antes se descubrían tarde. Ahora un programa compara el Word y el Excel antes de subirlos.']]]},
+  [['Figures that didn’t match between two files','Cifras que no coincidían entre dos archivos'],['They used to be found late. Now a program checks each file and an agent compares one with the other before uploading them.','Antes se descubrían tarde. Ahora un programa revisa cada archivo y un agente compara uno con el otro antes de subirlos.']]]},
  assembly:{d:[
   [['A queue at the entrance','Una fila en la entrada'],['On the day of the assembly everything arrives together. The queue keeps each message until it can be answered.','El día de la asamblea todo llega junto. La fila guarda cada mensaje hasta que se puede contestar.']],
   [['Rules first and AI after','Reglas primero e IA después'],['A repeated question doesn’t need a model. The AI only comes in when the question is ambiguous.','Una pregunta repetida no necesita un modelo. La IA entra solo cuando la pregunta es ambigua.']],
