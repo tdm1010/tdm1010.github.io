@@ -230,6 +230,7 @@ flowchart LR
   n_src --> n_api
   n_api --> n_dag
   n_dag --> n_s1
+  n_dag --> n_e1
   n_s1 --> n_e1
   n_e1 --> n_s2
   n_s2 --> n_e2
@@ -1756,59 +1757,79 @@ Juntar los datos, limpiarlos y que se pueda confiar en ellos.
 
 **Lo que aprendí.** Acordaría desde el primer día una sola forma de escribir el mapeo. El nuestro empezó en Excel, pasó a Markdown y terminó como código con versiones. El código debió llegar antes.
 
-Hecho con: CDISC USDM · Apache Airflow · Python · AWS · Amazon S3 · Amazon Redshift · Jenkins
+Hecho con: CDISC USDM · Apache Airflow · Python · AWS · Amazon EMR · Amazon S3 · Amazon Redshift · Jenkins
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Control"]
+  subgraph z0["Despliegue"]
     direction TB
-    n_dag["Dirige cada paso<br/>Apache Airflow"]
-    n_ctl["Sabe qué estudios procesar<br/>Tablas de control"]
+    n_jen["Instala cada versión<br/>Jenkins"]
   end
-  subgraph z1["Fuentes"]
+  subgraph z1["Servicio externo"]
     direction TB
-    n_pdf["Los PDF del estudio<br/>Amazon S3"]
-    n_leg["Las tablas anteriores<br/>Amazon Redshift"]
+    n_api["Entrega los estudios<br/>API"]
   end
-  subgraph z2["Construcción"]
+  subgraph z2["Apache Airflow"]
     direction TB
+    n_dag["Proceso nuevo<br/>Corre cada día"]
+    n_ant["Proceso anterior<br/>Pide datos a la API"]
+  end
+  subgraph z3["Tablas de apoyo"]
+    direction TB
+    n_ctl["Tablas de control<br/>Estudios, calendario y corridas"]
+    n_cod["Códigos oficiales<br/>CDISC"]
+  end
+  subgraph z4["Amazon S3"]
+    direction TB
+    n_pdf["Los PDF del estudio<br/>Documentos"]
+    n_jsn["Un archivo para compartir<br/>JSON de USDM"]
+  end
+  subgraph z5["Amazon EMR"]
+    direction TB
+    n_ele["Elige los estudios<br/>Python"]
     n_lee["Lee cada PDF<br/>Librerías de PDF de Python"]
-    n_bld["Construye cada entidad<br/>Python"]
-    n_cod["Traduce a códigos oficiales<br/>CDISC"]
+    n_bld["Construye cada entidad<br/>Un constructor por entidad"]
+    n_cal["Revisa los datos<br/>Reglas de calidad"]
+    n_ent["Entrega el estudio<br/>Archivo y tablas"]
   end
-  subgraph z3["Revisión"]
+  subgraph z6["Amazon Redshift"]
     direction TB
-    n_cal["Revisa antes de entregar<br/>Reglas de calidad"]
+    n_leg["Modelo anterior<br/>Tablas sin el estándar"]
+    n_tab["Modelo nuevo de USDM<br/>Más de 100 tablas"]
   end
-  subgraph z4["Entrega"]
-    direction TB
-    n_jsn["Un archivo para compartir<br/>JSON de USDM en Amazon S3"]
-    n_tab["Tablas para consultar<br/>Modelo USDM en Amazon Redshift"]
-  end
-  n_dag --> n_ctl
-  n_ctl --> n_pdf
-  n_ctl --> n_leg
+  n_jen --> n_dag
+  n_api --> n_ant
+  n_ant --> n_leg
+  n_dag --> n_ele
+  n_ctl --> n_ele
+  n_ele --> n_lee
   n_pdf --> n_lee
-  n_leg --> n_bld
   n_lee --> n_bld
+  n_leg --> n_bld
   n_cod --> n_bld
   n_bld --> n_cal
-  n_cal --> n_jsn
-  n_cal --> n_tab
+  n_cal --> n_ent
+  n_ent --> n_jsn
+  n_ent --> n_tab
 ```
 
-- **Dirige cada paso** (Apache Airflow): Corre todos los días: lee, transforma, revisa y entrega, en ese orden.
-- **Sabe qué estudios procesar** (Tablas de control): Guardan la lista de estudios, el calendario y el registro de cada corrida. Así no se reconstruye todo cada vez.
-- **Los PDF del estudio** (Amazon S3): Los documentos que describen cada estudio para personas. Una parte de la información solo está aquí.
-- **Las tablas anteriores** (Amazon Redshift): Otro proceso ya las llenaba con lo que entrega un servicio externo por API. No tenían documentación ni seguían el estándar.
+- **Instala cada versión** (Jenkins): Arma cada versión del trabajo con sus variables de entrada, sus librerías y los permisos que necesita sobre S3 y Redshift.
+- **Entrega los estudios** (API): Un servicio fuera de la empresa entregaba los datos de cada estudio, y sus cambios, con su propia estructura.
+- **Proceso nuevo** (Corre cada día): Arranca el trabajo en EMR y cuida el orden: elegir, leer, construir, revisar y entregar.
+- **Proceso anterior** (Pide datos a la API): Le pide los datos al servicio externo y llena las tablas anteriores. De ahí lee el proceso nuevo.
+- **Tablas de control** (Estudios, calendario y corridas): Guardan la lista de estudios, el calendario y el registro de cada corrida. Así no se reconstruye todo cada vez.
+- **Códigos oficiales** (CDISC): Tablas de consulta que convierten un país, una visita o un tipo de medicamento en su código del estándar.
+- **Los PDF del estudio** (Documentos): Los documentos que describen cada estudio para personas. Una parte de la información solo está aquí.
+- **Un archivo para compartir** (JSON de USDM): El estudio completo en el formato estándar, para que otro sistema lo lea.
+- **Elige los estudios** (Python): Consulta las tablas de control para saber qué estudios tocan en esta corrida.
 - **Lee cada PDF** (Librerías de PDF de Python): Encuentra la sección que necesita y convierte las tablas del documento en datos.
-- **Construye cada entidad** (Python): Hay un constructor por cada entidad del estándar. Cada uno sabe de dónde salen sus datos y qué reglas le tocan.
-- **Traduce a códigos oficiales** (CDISC): Tablas de consulta que convierten un país, una visita o un tipo de medicamento en su código del estándar.
-- **Revisa antes de entregar** (Reglas de calidad): Comprueba que los datos sean consistentes y cumplan las reglas del negocio. Si falta un dato, se queda vacío y se reporta.
-- **Un archivo para compartir** (JSON de USDM en Amazon S3): El estudio completo en el formato estándar, para que otro sistema lo lea.
-- **Tablas para consultar** (Modelo USDM en Amazon Redshift): El modelo nuevo, con más de 100 tablas basadas en el estándar.
+- **Construye cada entidad** (Un constructor por entidad): Junta lo que salió del PDF con el modelo anterior. Cada constructor sabe de dónde salen sus datos, qué reglas le tocan y qué código oficial necesita.
+- **Revisa los datos** (Reglas de calidad): Comprueba que los datos sean consistentes y cumplan las reglas del negocio. Si falta un dato, se queda vacío y se reporta.
+- **Entrega el estudio** (Archivo y tablas): Escribe el mismo estudio en dos lugares: un archivo en S3 para compartirlo y las tablas del modelo nuevo en Redshift para consultarlo.
+- **Modelo anterior** (Tablas sin el estándar): Las tablas que llena el proceso anterior. No tenían documentación ni seguían el estándar, pero ahí estaban los datos.
+- **Modelo nuevo de USDM** (Más de 100 tablas): El modelo nuevo, basado por completo en el estándar. Se llena con el anterior y con los PDF.
 
 **Por qué así.** El estándar está organizado por entidades, y el proceso también. Cada entidad tiene su constructor: si cambia una regla, se cambia una parte y no todo el proceso.
 

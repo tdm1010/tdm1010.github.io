@@ -230,6 +230,7 @@ flowchart LR
   n_src --> n_api
   n_api --> n_dag
   n_dag --> n_s1
+  n_dag --> n_e1
   n_s1 --> n_e1
   n_e1 --> n_s2
   n_s2 --> n_e2
@@ -1756,59 +1757,79 @@ Bring data together, clean it and make it reliable.
 
 **What I learned.** I would agree on a single way to write the mapping from the first day. Ours started in Excel, moved to Markdown and ended as code with versions. The code should have come earlier.
 
-Built with: CDISC USDM · Apache Airflow · Python · AWS · Amazon S3 · Amazon Redshift · Jenkins
+Built with: CDISC USDM · Apache Airflow · Python · AWS · Amazon EMR · Amazon S3 · Amazon Redshift · Jenkins
 
 <details><summary>How it’s built</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Control"]
+  subgraph z0["Deployment"]
     direction TB
-    n_dag["Directs each step<br/>Apache Airflow"]
-    n_ctl["Knows which studies to process<br/>Control tables"]
+    n_jen["Installs each version<br/>Jenkins"]
   end
-  subgraph z1["Sources"]
+  subgraph z1["External service"]
     direction TB
-    n_pdf["The study PDFs<br/>Amazon S3"]
-    n_leg["The earlier tables<br/>Amazon Redshift"]
+    n_api["Delivers the studies<br/>API"]
   end
-  subgraph z2["Construction"]
+  subgraph z2["Apache Airflow"]
     direction TB
+    n_dag["New process<br/>Runs every day"]
+    n_ant["Earlier process<br/>It asks the API for data"]
+  end
+  subgraph z3["Support tables"]
+    direction TB
+    n_ctl["Control tables<br/>Studies, schedule and runs"]
+    n_cod["Official codes<br/>CDISC"]
+  end
+  subgraph z4["Amazon S3"]
+    direction TB
+    n_pdf["The study PDFs<br/>Documents"]
+    n_jsn["A file to share<br/>USDM JSON"]
+  end
+  subgraph z5["Amazon EMR"]
+    direction TB
+    n_ele["Chooses the studies<br/>Python"]
     n_lee["Reads each PDF<br/>Python PDF libraries"]
-    n_bld["Builds each entity<br/>Python"]
-    n_cod["Translates to official codes<br/>CDISC"]
+    n_bld["Builds each entity<br/>One builder per entity"]
+    n_cal["Reviews the data<br/>Quality rules"]
+    n_ent["Delivers the study<br/>File and tables"]
   end
-  subgraph z3["Review"]
+  subgraph z6["Amazon Redshift"]
     direction TB
-    n_cal["Reviews before delivering<br/>Quality rules"]
+    n_leg["Earlier model<br/>Tables without the standard"]
+    n_tab["New USDM model<br/>More than 100 tables"]
   end
-  subgraph z4["Delivery"]
-    direction TB
-    n_jsn["A file to share<br/>USDM JSON in Amazon S3"]
-    n_tab["Tables to query<br/>USDM model in Amazon Redshift"]
-  end
-  n_dag --> n_ctl
-  n_ctl --> n_pdf
-  n_ctl --> n_leg
+  n_jen --> n_dag
+  n_api --> n_ant
+  n_ant --> n_leg
+  n_dag --> n_ele
+  n_ctl --> n_ele
+  n_ele --> n_lee
   n_pdf --> n_lee
-  n_leg --> n_bld
   n_lee --> n_bld
+  n_leg --> n_bld
   n_cod --> n_bld
   n_bld --> n_cal
-  n_cal --> n_jsn
-  n_cal --> n_tab
+  n_cal --> n_ent
+  n_ent --> n_jsn
+  n_ent --> n_tab
 ```
 
-- **Directs each step** (Apache Airflow): It runs every day: it reads, transforms, reviews and delivers, in that order.
-- **Knows which studies to process** (Control tables): They keep the list of studies, the schedule and the record of each run. That way it doesn’t rebuild everything each time.
-- **The study PDFs** (Amazon S3): The documents that describe each study for people. Part of the information is only here.
-- **The earlier tables** (Amazon Redshift): Another process already filled them with what an external service delivers by API. They had no documentation and didn’t follow the standard.
+- **Installs each version** (Jenkins): It builds each version of the job with its input variables, its libraries and the permissions it needs on S3 and Redshift.
+- **Delivers the studies** (API): A service outside the company delivered the data of each study, and its changes, with its own structure.
+- **New process** (Runs every day): It starts the job in EMR and takes care of the order: choose, read, build, review and deliver.
+- **Earlier process** (It asks the API for data): It asks the external service for the data and fills the earlier tables. The new process reads from there.
+- **Control tables** (Studies, schedule and runs): They keep the list of studies, the schedule and the record of each run. That way it doesn’t rebuild everything each time.
+- **Official codes** (CDISC): Lookup tables that turn a country, a visit or a type of medicine into its code in the standard.
+- **The study PDFs** (Documents): The documents that describe each study for people. Part of the information is only here.
+- **A file to share** (USDM JSON): The full study in the standard format, so another system can read it.
+- **Chooses the studies** (Python): It checks the control tables to know which studies are due in this run.
 - **Reads each PDF** (Python PDF libraries): It finds the section it needs and turns the tables in the document into data.
-- **Builds each entity** (Python): There is one builder for each entity of the standard. Each one knows where its data comes from and which rules apply.
-- **Translates to official codes** (CDISC): Lookup tables that turn a country, a visit or a type of medicine into its code in the standard.
-- **Reviews before delivering** (Quality rules): It checks that the data is consistent and follows the business rules. If a value is missing, it stays empty and is reported.
-- **A file to share** (USDM JSON in Amazon S3): The full study in the standard format, so another system can read it.
-- **Tables to query** (USDM model in Amazon Redshift): The new model, with more than 100 tables based on the standard.
+- **Builds each entity** (One builder per entity): It joins what came from the PDF with the earlier model. Each builder knows where its data comes from, which rules apply and which official code it needs.
+- **Reviews the data** (Quality rules): It checks that the data is consistent and follows the business rules. If a value is missing, it stays empty and is reported.
+- **Delivers the study** (File and tables): It writes the same study in two places: a file in S3 to share it and the tables of the new model in Redshift to query it.
+- **Earlier model** (Tables without the standard): The tables the earlier process fills. They had no documentation and didn’t follow the standard, but the data was there.
+- **New USDM model** (More than 100 tables): The new model, based completely on the standard. It is filled from the earlier one and from the PDFs.
 
 **Why this way.** The standard is organized by entities, so the process is too. Each entity has its own builder: if a rule changes, you change one part and not the whole process.
 

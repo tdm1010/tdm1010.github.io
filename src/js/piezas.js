@@ -8,7 +8,7 @@ const local = id => P[id] ? id : CHAT.deNota(id); // el servidor los llama por e
 
 // Los iconos de un proyecto, los mismos de su arquitectura
 const tira = id => {
-  const s = el('span', 'p-tira', null, {'aria-hidden':'true'}), T = (DATOS.ARQ[id]?.z || []).flatMap(z => z.n.map(n => OFICIAL(n[1], n[3]))), I = [...new Set([...T.filter(i => ICONOS[i][3]), ...T])].slice(0, 3);
+  const s = el('span', 'p-tira', null, {'aria-hidden':'true'}), Z = DATOS.ARQ[id]?.z || [], T = [...Z.map(z => z.i).filter(Boolean), ...Z.flatMap(z => z.n.map(n => OFICIAL(n[1], n[3])))], I = [...new Set([...T.filter(i => ICONOS[i][3]), ...T])].slice(0, 3);
   I.forEach(k => { const [f, d, lleno, real] = ICONOS[k], u = el('i', real ? 'real' : ''); u.style.setProperty('--c', `rgb(${FAMILIAS[f][0]})`); u.append(real ? el('img', '', null, {src:real, alt:'', width:30, height:30, decoding:'async'}) : X.svg('svg', {viewBox:'0 0 24 24', width:18, height:18, class:lleno ? 'dq-m' : 'dq-g'}, X.svg('path', {d}))); s.append(u); });
   return s;
 };
