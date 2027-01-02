@@ -1368,19 +1368,35 @@ flowchart LR
 
 ### Plataforma de ML para imágenes de virus
 
-*Una farmacéutica global · EY*
+*Del microscopio al resultado · EY*
 
-**El reto.** Una farmacéutica global quería que la IA le ayudara a identificar virus en imágenes de laboratorio.
+**El reto.** Para saber si una muestra tenía virus, el laboratorio la dejaba incubar 7 días como mínimo y después una persona la revisaba en el microscopio y la etiquetaba a mano. La empresa ya tenía modelos de IA que podían leer esas fotos, pero nada los conectaba con el software que el laboratorio usa todos los días.
 
 **Qué hice**
 
-- Construí la base de la plataforma en AWS.
-- La separé en tres partes: entrenamiento, análisis y resultados.
-- Hice que cada parte corra por su cuenta, así una puede cambiar sin detener a las otras.
+- Dirigí a un equipo de 3 desarrolladores durante unos 8 meses, en 2025.
+- Diseñé la arquitectura y toda la solución, en módulos separados.
+- Trabajé con el cliente para entender las reglas del laboratorio y convertirlas en pasos.
+- Revisé todo el código, los despliegues y que cada parte funcionara.
+- También llevé el plan de trabajo y las sesiones, y resolví lo que detenía al equipo.
 
-**El resultado.** La empresa tiene una base modular: puede mejorar el modelo sin tocar lo demás.
+**Qué se decidió y por qué**
 
-Hecho con: AWS · Databricks
+- **Módulos separados**: Recibir fotos, procesarlas y consultar resultados son partes separadas. El modelo puede cambiar sin tocar cómo manda sus fotos el laboratorio.
+- **Un enlace temporal para subir cada foto**: Es la forma segura de que un sistema externo suba y lea archivos en S3 por su cuenta. Cada enlace sirve para una sola foto y nosotros controlamos cuándo vence.
+- **Una base propia para los resultados**: El laboratorio consulta los resultados muchas veces. Leerlos de una base transaccional es más eficiente que preguntarle a Databricks cada vez.
+- **La etiqueta manual junto a la del modelo**: Guardar las dos permite compararlas y saber qué tanto acierta el modelo.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Las reglas del laboratorio todavía no eran pasos**: Cuántos positivos hacen positivo a un cuadrante, y cuántos cuadrantes a un plato. Lo definimos con el cliente y cada regla quedó como un paso del proceso.
+- **Una foto puede fallar a medio camino**: Lo que falla se va a una cola aparte (DLQ) y queda anotado en la base, para revisarlo sin detener lo demás.
+
+**El resultado.** El laboratorio puede mandar sus fotos desde el software que ya usa y recibir qué cuadrantes y qué platos salen positivos. El objetivo de todo el proyecto era pasar de 7 días o más a 4. Esa reducción viene de los modelos; mi equipo construyó lo que permite usarlos desde el laboratorio.
+
+**Lo que aprendí.** Tener las reglas bien definidas antes de empezar a construir. Las del laboratorio cambiaron mucho durante el proyecto, y cada cambio obligaba a rehacer trabajo.
+
+Hecho con: AWS · API Gateway · AWS Lambda · Step Functions · EventBridge · Amazon S3 · Amazon RDS · AWS KMS · Terraform · Databricks · Unity Catalog
 
 <details><summary>Cómo está construido</summary>
 
@@ -1388,38 +1404,85 @@ Hecho con: AWS · Databricks
 flowchart LR
   subgraph z0["Laboratorio"]
     direction TB
-    n_img["Imágenes de laboratorio"]
+    n_lab["Software del laboratorio<br/>Microscopios e inventario"]
   end
-  subgraph z1["Almacén"]
+  subgraph z1["API Gateway"]
     direction TB
-    n_s3["La base que une todo<br/>AWS"]
+    n_sub["Da permiso para subir<br/>AWS Lambda"]
+    n_con["Contesta consultas<br/>AWS Lambda"]
   end
-  subgraph z2["Tres partes separadas"]
+  subgraph z2["Amazon S3"]
     direction TB
-    n_ent["Entrenar la IA<br/>Databricks"]
-    n_ana["Analizar imágenes<br/>AWS"]
-    n_res["Mostrar resultados<br/>AWS"]
+    n_img["Fotos de cada plato<br/>Con el ID del plato"]
   end
-  subgraph z3["Quién lo usa"]
+  subgraph z3["EventBridge"]
     direction TB
-    n_ok["Ayuda a identificar un virus"]
+    n_evb["Llegó una foto<br/>Evento"]
   end
-  n_img --> n_s3
-  n_s3 --> n_ent
-  n_s3 --> n_ana
-  n_ent --> n_ana
-  n_ana --> n_res
-  n_res --> n_ok
+  subgraph z4["Step Functions"]
+    direction TB
+    n_pre["Prepara la pregunta<br/>AWS Lambda"]
+    n_lla["Llama al modelo<br/>AWS Lambda"]
+    n_dlq["Aparta lo que falla<br/>DLQ"]
+    n_reg["Aplica las reglas<br/>AWS Lambda"]
+  end
+  subgraph z5["Databricks"]
+    direction TB
+    n_mod["Busca el virus<br/>Model endpoints"]
+    n_cat["Ordena los datos<br/>Unity Catalog"]
+  end
+  subgraph z6["Amazon RDS"]
+    direction TB
+    n_ope["Registro de cada corrida<br/>Corridas y fallas"]
+    n_man["Etiqueta manual<br/>Para comparar"]
+    n_res["Resultados<br/>Por cuadrante y plato"]
+  end
+  subgraph z7["Red y seguridad"]
+    direction TB
+    n_vpc["Red privada compartida<br/>VPC"]
+    n_kms["Cifra los datos<br/>AWS KMS"]
+  end
+  subgraph z8["Despliegue"]
+    direction TB
+    n_ter["Instala todo<br/>Terraform"]
+  end
+  n_lab --> n_sub
+  n_sub --> n_img
+  n_lab --> n_img
+  n_img --> n_evb
+  n_img --> n_cat
+  n_cat --> n_mod
+  n_evb --> n_pre
+  n_pre --> n_lla
+  n_lla --> n_mod
+  n_mod --> n_reg
+  n_lla --> n_dlq
+  n_dlq --> n_ope
+  n_reg --> n_res
+  n_res --> n_con
+  n_con --> n_lab
+  n_ter --> n_sub
 ```
 
-- **Imágenes de laboratorio**: Son la materia prima: con ellas aprende la IA y ellas son lo que analiza.
-- **La base que une todo** (AWS): Recibe las imágenes y conecta las tres partes.
-- **Entrenar la IA** (Databricks): Aprende con imágenes de las que ya se sabe la respuesta.
-- **Analizar imágenes** (AWS): Cada imagen nueva pasa por el modelo.
-- **Mostrar resultados** (AWS): Muestran lo que encontró el modelo.
-- **Ayuda a identificar un virus**: El modelo ayuda. El especialista decide.
+- **Software del laboratorio** (Microscopios e inventario): Maneja los microscopios, toma las fotos y lleva el inventario de las muestras. Manda las fotos y lee los resultados.
+- **Da permiso para subir** (AWS Lambda): Crea un enlace temporal para subir una foto. Así la foto va directo a S3 y no pasa por la API.
+- **Contesta consultas** (AWS Lambda): Una segunda API, hecha de la misma forma. Entrega los resultados y permite descargar las fotos.
+- **Fotos de cada plato** (Con el ID del plato): Son fotos de microscopio de platos con muestras de tejido. De aquí las leen los modelos.
+- **Llegó una foto** (Evento): Cuando una foto cae en S3, manda un aviso con el ID del plato. Así se controla qué arranca y para qué foto.
+- **Prepara la pregunta** (AWS Lambda): Junta lo que el modelo necesita saber además de la foto: tipo de microscopio, zoom, virus y fecha. Esa lista la definió el equipo de ciencia de datos.
+- **Llama al modelo** (AWS Lambda): Hace una llamada por cada foto y espera la respuesta.
+- **Aparta lo que falla** (DLQ): Una cola aparte para lo que no se pudo procesar. Lo demás sigue su camino.
+- **Aplica las reglas** (AWS Lambda): Cuenta los positivos de cada cuadrante y decide si el cuadrante es positivo. Luego hace lo mismo con el plato completo, y lo etiqueta.
+- **Busca el virus** (Model endpoints): El modelo divide la muestra en cuadrantes, como una matriz, se acerca a cada uno y busca señales del virus: partículas, cambios de color. Lo entrenaron los científicos de datos de la empresa.
+- **Ordena los datos** (Unity Catalog): Controla qué archivos y datos puede leer cada modelo.
+- **Registro de cada corrida** (Corridas y fallas): Qué corrió, qué falló y cuándo. Sirve para vigilar la plataforma.
+- **Etiqueta manual** (Para comparar): Lo que decidió una persona sobre la misma muestra. Se guarda junto al resultado del modelo, para compararlos.
+- **Resultados** (Por cuadrante y plato): La matriz de cada muestra como tabla, con la etiqueta de cada cuadrante y del plato completo.
+- **Red privada compartida** (VPC): Une las cuentas donde viven la aplicación, Databricks y los servidores del laboratorio.
+- **Cifra los datos** (AWS KMS): Guarda las llaves con las que se cifran los datos.
+- **Instala todo** (Terraform): Toda la infraestructura está escrita como código, así se instala igual cada vez.
 
-**Por qué así.** Cada parte corre por su cuenta, así una puede cambiar sin detener a las otras.
+**Por qué así.** Recibir, procesar y consultar son partes separadas. El modelo puede cambiar sin tocar cómo manda sus fotos el laboratorio.
 
 </details>
 
