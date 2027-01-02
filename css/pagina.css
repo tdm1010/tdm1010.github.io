@@ -34,7 +34,7 @@ section{padding:clamp(72px,8vw,116px) max(24px,calc(50vw - 560px),env(safe-area-
 /* En la plática la barra se difumina para no tapar lo que se lee */
 .sin-barra .velo{opacity:0!important;transition-duration:.4s}.sin-barra #barra{opacity:0;pointer-events:none;transition-duration:.3s,.3s,.3s,.5s,0s}
 #barra[data-tono=alto]{background:rgba(42,47,61,0);border-color:rgba(255,255,255,0)}#barra[data-tono=dia]{background:#fff;border-color:#dfe2e8;color:var(--t);color-scheme:light}#barra[data-tono=dia] nav a{color:var(--q)}#barra[data-tono=dia] #idioma{color:#6b707b}html[lang=es] #barra[data-tono=dia] #idioma span:first-child,html[lang=en] #barra[data-tono=dia] #idioma span:last-child{color:var(--t)}#barra[data-tono=dia] :focus-visible{outline-color:#2f4f86}
-.imanes{position:absolute;top:0;left:0;width:1px;pointer-events:none;visibility:hidden}.imanes i{position:absolute;left:0;width:1px;scroll-snap-align:start;scroll-snap-stop:always}html.iman{scroll-snap-type:y mandatory;scroll-padding-top:0}
+
 .regla{position:fixed;top:0;height:var(--barra);visibility:hidden;pointer-events:none}
 .velo{position:fixed;z-index:9;top:0;left:0;right:0;opacity:0;pointer-events:none;transition:opacity .25s}
 /* Lo que sube se funde con el fondo antes de llegar a la barra; no se ve encima ni a los lados. De día, las fotos salen limpias de debajo. Sobre el amanecer y el ocaso no va: ahí no hay texto y taparía la luz */
