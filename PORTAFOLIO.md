@@ -871,61 +871,125 @@ flowchart LR
 
 *Con imágenes, tablas y formatos difíciles · EY*
 
-**El reto.** Los documentos tenían imágenes, tablas y formatos difíciles de convertir en vectores. Un RAG tradicional, hecho para texto corrido, perdía buena parte de lo que decían.
+**El reto.** La empresa quería usar IA con sus propios documentos y tener el control total de cómo se preparaban. En 2024 eso era difícil: las tablas de un Word o un PDF, las imágenes y las láminas perdían el orden o el sentido al convertirlas en vectores. Era un desarrollo nuevo, sin una versión anterior.
 
 **Qué hice**
 
-- Construí la forma de leer cada formato, porque una lámina no se lee como una hoja de cálculo.
-- Partí el contenido en párrafos y convertí cada uno en un vector: una lista de números que representa su significado.
-- Uní la búsqueda con un modelo de IA que escribe la respuesta con lo que se encontró.
+- Fui desarrollador, a cargo del código y de la arquitectura de datos.
+- Construí el pipeline por módulos, para que cada tipo de documento use los que necesita.
+- Escribí a la medida la lectura, la limpieza y los vectores, con Python y PySpark.
+- Preparé todo el Confluence de la empresa, con metadatos para buscar más rápido.
+- Probé la precisión con preguntas de las que ya se sabía la respuesta.
 
-**El resultado.** Respuestas que salen de los documentos de la propia empresa, incluso de los que un RAG tradicional no leía bien.
+**Qué se decidió y por qué**
 
-Hecho con: RAG · Databricks · LangChain
+- **Un pipeline propio**: La empresa quería controlar cómo se leía cada documento y qué tan precisa era la búsqueda. Con código propio, cada paso se puede ver y cambiar.
+- **Módulos separados**: Una página de Confluence y una lámina no necesitan los mismos pasos. Cada tipo de documento usa los módulos que necesita, y un formato nuevo no toca a los demás.
+- **Metadatos junto a cada párrafo**: Reducen dónde buscar antes de comparar significados, y así contesta más rápido.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Las tablas y las imágenes de Word y PDF**: Cada una tiene su módulo: uno conserva los renglones y columnas de la tabla, y otro saca el texto de las imágenes con OCR.
+- **Texto desordenado**: Los modelos de ese momento no entendían oraciones sueltas o desordenadas. El texto se ordena antes de partirlo.
+- **Confluence venía en HTML**: El modelo lo podía leer, pero con demasiado ruido. Primero se filtra y se limpia, para que solo quede el contenido.
+
+**El resultado.** La empresa quedó con su propio pipeline para preparar documentos, con control de cada paso. Un demo mostró que funcionaba: alguien preguntaba, la búsqueda encontraba los párrafos y el modelo contestaba con ellos.
+
+**Lo que aprendí.** Ordenar el texto antes de convertirlo en vectores. Cuando las oraciones llegan desordenadas, el modelo no entiende lo que dice el documento.
+
+Hecho con: RAG · Databricks Jobs · Unity Catalog · Vector Search · Model endpoints · Databricks Apps · LangChain · Python · PySpark · OCR · Mistral · Llama
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Los documentos"]
+  subgraph z0["Documentos de la empresa"]
     direction TB
     n_pdf["PDF"]
+    n_doc["Word"]
     n_ppt["Presentaciones"]
-    n_xls["Hojas de cálculo"]
-    n_web["Páginas web"]
+    n_xls["Excel"]
+    n_cnf["Confluence"]
   end
-  subgraph z1["Preparación"]
+  subgraph z1["Databricks Jobs"]
     direction TB
-    n_lee["Cada formato, a su manera<br/>Un lector por formato"]
-    n_vec["Parte y convierte en vectores<br/>Databricks"]
+    n_job["Corre los módulos<br/>Databricks Jobs"]
+    n_lan["Une las piezas<br/>LangChain"]
+    n_lee["Lee cada formato<br/>Python · PySpark"]
+    n_ima["Texto de las imágenes<br/>OCR"]
+    n_tab["Conserva las tablas<br/>Python · PySpark"]
+    n_htm["Limpia el HTML<br/>Python · PySpark"]
+    n_ord["Ordena el texto<br/>Python · PySpark"]
+    n_par["Parte y etiqueta<br/>Con metadatos"]
+    n_vec["Hace los vectores<br/>Mistral · Llama"]
   end
-  subgraph z2["Búsqueda"]
+  subgraph z2["Unity Catalog"]
     direction TB
-    n_bus["Los párrafos correctos<br/>Búsqueda vectorial"]
+    n_cat["Párrafos limpios<br/>Con metadatos"]
   end
-  subgraph z3["Respuesta"]
+  subgraph z3["Vector Search"]
     direction TB
-    n_ia["Escribe con lo que encontró<br/>LangChain"]
+    n_bus["Encuentra el párrafo<br/>Por significado"]
+  end
+  subgraph z4["Model endpoint"]
+    direction TB
+    n_ia["Escribe la respuesta<br/>Mistral · Llama"]
+  end
+  subgraph z5["Databricks Apps"]
+    direction TB
+    n_app["Pregunta y lee<br/>Demo"]
+  end
+  subgraph z6["Pruebas de precisión"]
+    direction TB
+    n_pre["Preguntas de prueba<br/>Con respuesta conocida"]
+    n_mid["Mide la precisión<br/>Pruebas unitarias"]
   end
   n_pdf --> n_lee
+  n_doc --> n_lee
   n_ppt --> n_lee
   n_xls --> n_lee
-  n_web --> n_lee
-  n_lee --> n_vec
-  n_vec --> n_bus
+  n_cnf --> n_lee
+  n_job --> n_lee
+  n_lan --> n_lee
+  n_lee --> n_ima
+  n_lee --> n_tab
+  n_lee --> n_htm
+  n_ima --> n_ord
+  n_tab --> n_ord
+  n_htm --> n_ord
+  n_ord --> n_par
+  n_par --> n_vec
+  n_vec --> n_cat
+  n_cat --> n_bus
   n_bus --> n_ia
+  n_ia --> n_app
+  n_app --> n_bus
+  n_pre --> n_mid
+  n_mid --> n_bus
 ```
 
 - **PDF**: Texto, imágenes y tablas, a veces en la misma hoja.
-- **Presentaciones**: Una lámina no se lee como texto corrido: también importa dónde está cada cosa.
-- **Hojas de cálculo**: Un número solo se entiende con su renglón y su columna.
-- **Páginas web**: Se separa el contenido de los menús y lo demás.
-- **Cada formato, a su manera** (Un lector por formato): Antes de partir nada, cada formato se lee con sus propias reglas.
-- **Parte y convierte en vectores** (Databricks): Cada párrafo se vuelve una lista de números que representa su significado.
-- **Los párrafos correctos** (Búsqueda vectorial): Encuentra los más parecidos en significado a la pregunta.
-- **Escribe con lo que encontró** (LangChain): Une la búsqueda con el modelo de IA, que contesta con esos párrafos.
+- **Word**: Sus tablas fueron de lo más difícil de convertir en vectores.
+- **Presentaciones**: Cada cuadro de texto está suelto, así que hay que reconstruir el orden.
+- **Excel**: Un número solo se entiende con su renglón y su columna.
+- **Confluence**: Toda la documentación interna de la empresa. Cada página viene en HTML.
+- **Corre los módulos** (Databricks Jobs): Arranca los módulos y cuida su orden.
+- **Une las piezas** (LangChain): Es la librería que conecta todo en el código: los lectores, el corte, los vectores, la búsqueda y el modelo que contesta. Cada tipo de documento usa los módulos que necesita.
+- **Lee cada formato** (Python · PySpark): Abre cada documento con el lector de su formato y manda cada parte a su módulo.
+- **Texto de las imágenes** (OCR): Saca el texto de las imágenes, para que también se pueda encontrar lo que dicen.
+- **Conserva las tablas** (Python · PySpark): Cada dato se queda con su renglón y su columna. Si no, una tabla se vuelve palabras sueltas.
+- **Limpia el HTML** (Python · PySpark): Filtra los menús y las etiquetas de cada página de Confluence y deja solo el contenido.
+- **Ordena el texto** (Python · PySpark): Junta las partes en el orden en que las leería una persona. Con oraciones desordenadas, el modelo no entiende el documento.
+- **Parte y etiqueta** (Con metadatos): Parte el texto en párrafos y le agrega metadatos a cada uno, para buscar más rápido.
+- **Hace los vectores** (Mistral · Llama): Un modelo convierte cada párrafo en una lista de números que representa su significado.
+- **Párrafos limpios** (Con metadatos): Cada párrafo se guarda con sus metadatos y su vector. El catálogo controla quién puede leer qué.
+- **Encuentra el párrafo** (Por significado): Compara la pregunta con todos los párrafos y devuelve los más parecidos en significado. Hoy Databricks lo llama AI Search.
+- **Escribe la respuesta** (Mistral · Llama): Recibe la pregunta y los párrafos encontrados, y contesta con ellos.
+- **Pregunta y lee** (Demo): Una pantalla para hacer preguntas y leer las respuestas. Se hizo para mostrar que el pipeline funcionaba.
+- **Preguntas de prueba** (Con respuesta conocida): Preguntas de las que ya se sabía cuál era la información correcta.
+- **Mide la precisión** (Pruebas unitarias): Hace cada pregunta y revisa si la búsqueda trae la información correcta.
 
-**Por qué así.** Un RAG tradicional trata todo como texto corrido. Aquí cada formato se lee primero a su manera, porque las imágenes y las tablas también dicen algo.
+**Por qué así.** Cada tipo de documento pasa por sus propios módulos antes de volverse vectores. Si el texto llega desordenado, la búsqueda no lo encuentra y el modelo no lo entiende.
 
 </details>
 
