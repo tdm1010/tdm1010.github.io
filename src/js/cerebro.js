@@ -1,8 +1,8 @@
 // Corre antes que el chat y las demos, para que la portada salga pronto. Lo que abre ventanas lo pone pagina.js, que llega después.
 // El cerebro: completo, dentro de un área o junto a un proyecto. Todo pasa en el mismo lugar, acercando y alejando.
 // Su lienzo se queda fijo mientras se recorre la plática: en la portada llena la pantalla y al bajar se encoge y acompaña. Con lugar a los lados se queda a la derecha y,
-// donde termina la plática, sube con la página; nunca se borra. En celular y tableta se para en el hueco de «Este es mi cerebro» y donde se espera la respuesta.
-{ const {$, el, ic, boton, quieto} = X, {P, TEMAS, TOCA} = DATOS, mesa = $('#mesa'), porta = $('#top'), cielo = $('.cielo'), pie = $('.m-pie'), luz = $('.m-luz'), sena = $('.m-rot');
+// donde termina la plática, sube con la página; nunca se borra. En celular y tableta va pegado a la página, en la portada, y solo se cambia al hueco donde se espera la respuesta.
+{ const {$, el, ic, boton, quieto, dedo} = X, {P, TEMAS, TOCA} = DATOS, mesa = $('#mesa'), porta = $('#top'), cielo = $('.cielo'), pie = $('.m-pie'), luz = $('.m-luz'), sena = $('.m-rot');
   const cer = $('#cerebro'), rot = $('#rotulos'), fi = $('#fichas'), sube = $('#c-atras'), pasa = $('#c-pasa'), color = k => `rgb(${MUNDO.COLOR[k]})`; let nivel = 0, area = -1, pro = -1, chips = [], ult = null;
   const lado = () => cer.clientWidth >= 900 || innerHeight <= 480, ID = () => TEMAS[area].p[pro];
   // Dónde se para la cámara en cada nivel, según el espacio que deja el texto
@@ -12,10 +12,16 @@
     if (!n) { if (H <= 480) return {R:Math.min(w * .24, h / 2 * .98), cx:w * .74, cy:barra + h / 2}; const y = frente + 16, libre = H - dock - y, R = Math.min(w * .97, libre) / 2 * .97; return {R, cx:w / 2, cy:y + libre / 2}; }
     if (L) return {R:R0 * (n > 1 ? 2.3 : 1.7), cx:(w - W) / 2 + W * (w < 900 ? .73 : .68), cy:barra + h * .5}; const y = barra + 46, libre = h - 46 - f; if (n > 1) return {R:R0 * 2.3, cx:w / 2, cy:y + 58 + Math.max(0, (libre - 104) / 2)}; const R = Math.max(R0 * .8, Math.min(R0 * 1.9, (libre - 46) / .7)); return {R, cx:w / 2, cy:y + Math.max(10, (libre - 46 - R * .7) / 2) + R * .35}; };
   // Dónde acompaña. m: qué tanto se ha bajado desde la portada
-  let busca = null, fin = 0; const conLugar = () => innerWidth >= 1101 && innerHeight >= 560, suave = u => u * u * (3 - 2 * u);
+  let busca = null, fin = 0, puesto = null, deja = 0; // puesto: en celular, el hueco donde está el lienzo; deja: hasta cuándo se queda ahí mientras se apaga
+  const conLugar = () => innerWidth >= 1101 && innerHeight >= 560, suave = u => u * u * (3 - 2 * u);
   const acompana = () => { const w = cer.clientWidth, H = innerHeight, y = -mesa.getBoundingClientRect().top, m = suave(Math.max(0, Math.min(1, y / (cer.clientHeight * .62))));
     if (conLugar()) { const R = Math.max(112, Math.min(158, H * .19)), W = Math.min(1200, w - 48), an = Math.min(320, w * .26), alto = H - barra - dock - 128, ly = Math.min(236, alto / 2); sola = !$('.a-hilo')?.childElementCount; /* sin plática se centra junto a «Este es mi cerebro» */ fin = mesa.getBoundingClientRect().bottom; return {m, R:Math.min(R, ly), cx:(w + W) / 2 - Math.max(R + 6, an / 2), cy:sola ? barra + (H - barra) / 2 - 56 : barra + Math.max(ly, R) + Math.max(0, (alto - 2 * ly) / 3), a:fin > 40 ? 1 : 0, x0:(w + W) / 2 - an - 34, x1:w, ly, tope:fin - 146}; }
-    fin = 0; const espera = busca?.isConnected, q = (espera ? busca : $('.i-cer'))?.getBoundingClientRect(); // pegado a la página: el hueco donde se busca, o el de «Este es mi cerebro»
+    fin = 0; if (dedo.matches) { // con el dedo, el lienzo va pegado a la página y se mueve con ella; perseguirla desde aquí se sentía desfasado
+      const pide = busca?.isConnected ? busca : null, t = performance.now(); cielo.classList.add('suelto'); if (pide === puesto) deja = 0; else if (puesto && !puesto.isConnected && !pide) deja ||= t + 420;
+      const salta = pide !== puesto && t >= deja; if (salta) { puesto = pide; deja = 0; const q = pide?.getBoundingClientRect(); cielo.style.top = q ? Math.round(y + q.top - (cielo.offsetHeight - q.height) / 2) + 'px' : ''; }
+      const q = puesto?.getBoundingClientRect(), c = cielo.getBoundingClientRect(); if (!puesto || !q.width) return {m:puesto ? 1 : 0, suelto:1, salta, dy:0, R:14, cx:w / 2, cy:c.height / 2, a:0, x0:0, x1:0, ly:14};
+      return {m:1, suelto:1, salta, dy:0, R:q.height / 2 * .94, cx:q.left + q.width / 2 - c.left, cy:q.top + q.height / 2 - c.top, a:1, x0:q.width > innerWidth * .7 ? 0 : q.left - c.left - 20, x1:q.right - c.left > w - 60 ? w : q.right - c.left + 20, ly:q.height / 2 + 14}; }
+    if (puesto || cielo.classList.contains('suelto')) { cielo.classList.remove('suelto'); cielo.style.top = ''; puesto = null; } const espera = busca?.isConnected, q = (espera ? busca : $('.i-cer'))?.getBoundingClientRect(); // pegado a la página: el hueco donde se busca, o el de «Este es mi cerebro»
     if (q?.width) { const c = cielo.getBoundingClientRect(), se = q.bottom > -60; return {m:espera ? 1 : m, dy:-Math.max(0, y), fijo:1, R:q.height / 2 * .94, cx:q.left + q.width / 2 - c.left, cy:q.top + q.height / 2 - c.top, a:se ? 1 : 0, x0:q.width > innerWidth * .7 ? 0 : q.left - c.left - 20, x1:q.right - c.left > w - 60 ? w : q.right - c.left + 20, ly:q.height / 2 + 14}; }
     const b = $('#barra .cer').getBoundingClientRect(), c = cielo.getBoundingClientRect(); const v = Math.max(0, y), H1 = cer.clientHeight; /* aquí sube con la página, como cualquier cosa, y al final se guarda en su botón */ return {m:suave(Math.max(0, Math.min(1, (v - H1 * .16) / (H1 * .56)))), recto:1, dy:-v, R:14, cx:b.left + b.width / 2 - c.left, cy:b.top + b.height / 2 - c.top, a:0, x0:0, x1:0, ly:14}; };
   // Hacia dónde salen los hilos del proyecto a sus áreas

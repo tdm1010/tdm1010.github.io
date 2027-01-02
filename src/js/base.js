@@ -1,7 +1,7 @@
 // Piezas comunes: idioma, elementos, íconos y cuadro de texto. Todo texto entra con textContent.
 globalThis.X = (() => {
 const $ = (s, d = document) => d.querySelector(s), $$ = (s, d = document) => [...d.querySelectorAll(s)];
-const quieto = matchMedia('(prefers-reduced-motion:reduce)'), dedo = matchMedia('(hover:none)');
+const quieto = matchMedia('(prefers-reduced-motion:reduce)'), dedo = matchMedia('(hover:none)'); let rodo = -1e4; addEventListener('scroll', () => { rodo = performance.now(); }, {passive:true}); /** La página se está moviendo con el dedo: lo que solo adorna espera, para que el teléfono se dedique a desplazar */ const rueda = () => dedo.matches && performance.now() - rodo < 130;
 const par = x => Array.isArray(x) ? x : [x, x];
 let L = 1; try { L = localStorage.getItem('lengua') === 'en' ? 0 : 1; } catch {} // 0 inglés, 1 español: el español va primero
 const oyen = [];
@@ -42,5 +42,5 @@ const espera = ms => new Promise(r => setTimeout(r, quieto.matches ? Math.min(ms
 const lengua = (s, si = L) => { const n = ' ' + s.toLowerCase().replace(/[?!.,;:]+/g, ' ').trim().replace(/\s+/g, '  ') + ' '; if (/[ñ¿¡áéíóú]/.test(s.toLowerCase())) return 1; const e = (n.match(/ (que|como|cual|cuales|donde|quien|eres|has|tienes|trabajas|tu|tus|el|la|los|las|de|en|por|para|con|una|un|me|mi|soy|tengo|hola|gracias|cuanto|cuantos|sabes|haces|puedo|quiero|dolor|ventas|proyectos|experiencia|cuentame|dime|a|te|se|lo|del|al|es|son|esta|estas|esto|mas|manejas|usado|trabajado|buenas|buenos|hacer|ayuda|ayudame) /g) || []).length, i = (n.match(/ (what|how|which|where|who|do|does|did|you|your|the|of|in|for|with|a|an|my|i|i'm|have|has|hello|hi|thanks|can|tell|is|are|sales|by|projects|experience|show|our|this|why|more|good|to|it|we|when|any|not|me|give|write|top|month|products|worst|best|help|please|and|on|at|from|he|she|his|her) /g) || []).length; return e > i ? 1 : i > e ? 0 : si; };
 const iconos = () => $$('[data-ic]').forEach(e => { if (e._ic) return; e._ic = 1; e.prepend(e.dataset.ic === 'in' ? marca(20) : e.dataset.ic === 'gh' ? gato(20) : ic(e.dataset.ic, 20)); });
 const norma = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'");
-return { $, $$, el, atr, pon, par, idioma, inicia, iconos, oyen, ic, svg, marca, gato, boton, enlace, foto, cuadro, forma, espera, lengua, norma, quieto, dedo, chico:() => innerWidth <= 700 || innerHeight <= 480, hoja:() => innerWidth <= 700 || innerHeight <= 480 || dedo.matches, get L() { return L; }, tx: x => par(x)[L] };
+return { rueda, $, $$, el, atr, pon, par, idioma, inicia, iconos, oyen, ic, svg, marca, gato, boton, enlace, foto, cuadro, forma, espera, lengua, norma, quieto, dedo, chico:() => innerWidth <= 700 || innerHeight <= 480, hoja:() => innerWidth <= 700 || innerHeight <= 480 || dedo.matches, get L() { return L; }, tx: x => par(x)[L] };
 })();
