@@ -1964,66 +1964,124 @@ flowchart LR
 
 ### Lakehouse de medidores inteligentes
 
-*Una empresa eléctrica de Estados Unidos · EY*
+*De una lectura cada 5 minutos al consumo de cada día · EY*
 
-**El reto.** Los medidores inteligentes de los hogares mandan lecturas todo el día. Cuando los archivos llegaban a la nube, algunas reglas de negocio no agregaban bien los datos entre una capa y la siguiente, y procesarlos tardaba demasiado.
+**El reto.** Cada medidor manda un valor suelto cada 5 minutos, y no todos significan lo mismo: hay casas que solo consumen y otras, con paneles solares, que también le entregan energía a la red. Los procesos que había perdían información, tardaban mucho y sumaban con reglas que no eran las del negocio. Sin las sumas correctas por hora y por día, no se podían calcular bien los cobros.
 
 **Qué hice**
 
-- Tomé los datos desde que los archivos planos llegaban a Amazon S3 hasta que quedaban listos para el negocio, todo en Databricks.
-- Encontré las reglas de negocio que agregaban mal entre capas y las corregí.
-- Estandaricé las funciones y agregaciones con window functions, que calculan sobre un grupo de lecturas sin perder el detalle.
-- Cargué los datos con merge y upsert: lo que ya existe se actualiza y lo nuevo se agrega, sin duplicados.
-- Diseñé los jobs, los clusters y su capacidad.
-- Modelé las tablas de hechos y dimensiones, y revisé los datos en cada capa.
+- Fui parte de un equipo de ingenieros de datos, y diseñé el pipeline nuevo completo.
+- Entendí las reglas del negocio y las convertí en agregaciones, con Spark SQL y PySpark.
+- Organicé los datos en capas: raw, bronze, silver y gold.
+- Cambié cálculos lentos por window functions, que aprovechan el procesamiento en paralelo de Spark.
+- Mientras se construía el nuevo, rastreé los datos perdidos del anterior, capa por capa.
+- También participé en las salidas a producción de noche, con GitLab, y en mover datos a las tablas nuevas.
 
-**El resultado.** Bajaron los tiempos de procesamiento, los números cuadran entre una capa y otra, y los procesos resisten mejor las caídas y las interrupciones.
+**Qué se decidió y por qué**
 
-Hecho con: Databricks · SQL · Delta Lake · AWS
+- **Primero guardar todo, y limpiar después**: La capa raw recibe cada archivo sin revisar si está repetido. Si algo no cuadra después, ahí está el original para comparar.
+- **La hora de la lectura es parte del identificador**: Un mismo medidor no puede tener dos lecturas en el mismo momento. Con el medidor, el contrato y la hora, cada lectura es única.
+- **Sumar por pasos**: De 5 a 15 minutos, de 15 minutos a la hora y de la hora al día. Cada capa parte de una que ya se revisó.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Una tabla con 3 mil millones de filas**: La capa raw era pesada y difícil de mantener. Bronze guarda solo las lecturas únicas, y así las capas que siguen trabajan con menos datos.
+- **Casas que también producen energía**: Sus medidores miden en dos sentidos. Una de las muchas reglas separa lo que toman de la red y lo que le entregan.
+- **Cambiar un pipeline que se está usando**: Los cambios salían a producción de noche con GitLab, y los datos se movían a las tablas nuevas.
+
+**El resultado.** El pipeline nuevo quedó en producción y bajaron mucho los tickets por datos incorrectos. El negocio recibió sus sumas por hora y por día para sus tableros y para calcular cobros. Al terminar me nombraron MVP del proyecto.
+
+**Lo que aprendí.** Entender qué significa cada lectura antes de sumarla. Si la regla está mal, la suma sale mal aunque el proceso sea rápido.
+
+Hecho con: Databricks · Auto Loader · Spark SQL · PySpark · Delta Lake · Amazon S3 · GitLab
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Origen"]
+  subgraph z0["Red eléctrica"]
     direction TB
-    n_med["Lecturas de medidores<br/>Archivos planos"]
+    n_med["Medidores de consumo<br/>Cada 5 minutos"]
+    n_sol["Medidores con panel solar<br/>En dos sentidos"]
   end
-  subgraph z1["Llegada"]
+  subgraph z1["Amazon S3"]
     direction TB
-    n_s3["Los archivos como llegaron<br/>Amazon S3"]
-    n_auto["Toma cada archivo nuevo<br/>Auto Loader"]
+    n_s3["Archivos con lecturas<br/>CSV"]
   end
-  subgraph z2["Capa por capa"]
+  subgraph z2["Raw"]
     direction TB
-    n_merge["Actualiza sin duplicar<br/>Merge · Delta Lake"]
-    n_reglas["Una sola forma de sumar<br/>Window functions"]
+    n_auto["Toma cada archivo nuevo<br/>Auto Loader · cada 4 horas"]
+    n_raw["Guarda todo<br/>3 mil millones de filas"]
   end
-  subgraph z3["Modelo"]
+  subgraph z3["Bronze"]
     direction TB
-    n_hd["Hechos y dimensiones<br/>SQL"]
+    n_uni["Deja una por momento<br/>Merge · upsert"]
+    n_b5["Lecturas únicas<br/>Cada 5 minutos"]
   end
-  subgraph z4["Uso"]
+  subgraph z4["Silver"]
     direction TB
-    n_ok["Datos revisados para el negocio"]
+    n_q15["Junta cada 3 lecturas<br/>Window functions"]
+    n_t15["Consumo<br/>Cada 15 minutos"]
+  end
+  subgraph z5["Gold"]
+    direction TB
+    n_hyd["Suma por hora y día<br/>Spark SQL · PySpark"]
+    n_gol["Consumo final<br/>Por hora y por día"]
+  end
+  subgraph z6["Control"]
+    direction TB
+    n_job["Corre cada capa<br/>Databricks Jobs"]
+    n_rev["Busca lo que no cuadra<br/>Capa por capa"]
+    n_reg["Reglas del negocio<br/>Por tipo de medidor"]
+  end
+  subgraph z7["GitLab"]
+    direction TB
+    n_git["Publica los cambios<br/>De noche"]
+  end
+  subgraph z8["Negocio"]
+    direction TB
+    n_cob["Calcula los cobros<br/>Con el consumo real"]
+    n_tab["Toma decisiones<br/>Tableros"]
   end
   n_med --> n_s3
+  n_sol --> n_s3
   n_s3 --> n_auto
-  n_auto --> n_merge
-  n_merge --> n_reglas
-  n_reglas --> n_hd
-  n_hd --> n_ok
+  n_auto --> n_raw
+  n_raw --> n_uni
+  n_uni --> n_b5
+  n_b5 --> n_q15
+  n_q15 --> n_t15
+  n_t15 --> n_hyd
+  n_hyd --> n_gol
+  n_gol --> n_cob
+  n_gol --> n_tab
+  n_job --> n_auto
+  n_rev --> n_raw
+  n_rev --> n_uni
+  n_reg --> n_q15
+  n_reg --> n_hyd
+  n_git --> n_job
 ```
 
-- **Lecturas de medidores** (Archivos planos): Llegan como archivos, una y otra vez, todo el día.
-- **Los archivos como llegaron** (Amazon S3): Se guarda el original, para poder volver a procesar todo.
-- **Toma cada archivo nuevo** (Auto Loader): Sabe cuáles ya leyó y solo toma los nuevos.
-- **Actualiza sin duplicar** (Merge · Delta Lake): Lo que ya existe se actualiza y lo nuevo se agrega.
-- **Una sola forma de sumar** (Window functions): Todas las capas agrupan las lecturas con las mismas funciones, así los números cuadran.
-- **Hechos y dimensiones** (SQL): Tablas pensadas para las preguntas que hace el negocio.
-- **Datos revisados para el negocio**: Los datos se revisan en cada capa antes de llegar aquí.
+- **Medidores de consumo** (Cada 5 minutos): Miden lo que cada casa toma de la red.
+- **Medidores con panel solar** (En dos sentidos): Miden lo que la casa toma de la red y también lo que sus paneles le entregan.
+- **Archivos con lecturas** (CSV): El software de la compañía junta las lecturas y las deja aquí. Es la zona de llegada.
+- **Toma cada archivo nuevo** (Auto Loader · cada 4 horas): Es semi-streaming: cada 4 horas toma solo los archivos nuevos, y lleva el control de los que ya se cargaron.
+- **Guarda todo** (3 mil millones de filas): Cada lectura se agrega como llegó, sin revisar si está repetida.
+- **Deja una por momento** (Merge · upsert): El medidor, el contrato y la hora identifican cada lectura. Si ya existe se actualiza, y si es nueva se agrega.
+- **Lecturas únicas** (Cada 5 minutos): El detalle de cada medidor, sin nada repetido. De aquí parten las sumas.
+- **Junta cada 3 lecturas** (Window functions): Toma las lecturas en orden de tiempo y las convierte en consumo, con las reglas del negocio.
+- **Consumo** (Cada 15 minutos): También se carga con upsert, así una corrección no duplica nada.
+- **Suma por hora y día** (Spark SQL · PySpark): Pasa de 15 minutos a la hora, y de la hora al día.
+- **Consumo final** (Por hora y por día): Las tablas que usa el negocio.
+- **Corre cada capa** (Databricks Jobs): Los jobs arrancan cada capa.
+- **Busca lo que no cuadra** (Capa por capa): Cuando una suma no cuadra, se compara tabla por tabla hasta encontrar la causa. La corrección se hace en raw o en bronze.
+- **Reglas del negocio** (Por tipo de medidor): Dicen qué significa cada lectura y cómo se suma.
+- **Publica los cambios** (De noche): El código y los jobs pasan a producción desde GitLab, de noche.
+- **Calcula los cobros** (Con el consumo real): Los cobros se calculan con el consumo por hora y por día.
+- **Toma decisiones** (Tableros): Los tableros leen la capa gold.
 
-**Por qué así.** Todas las capas agregan con las mismas funciones, así un número significa lo mismo de la primera capa a la última.
+**Por qué así.** Cada capa parte de una que ya se revisó. Si una suma no cuadra, se puede regresar paso a paso hasta la lectura original.
 
 </details>
 

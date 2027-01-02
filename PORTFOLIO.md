@@ -1964,66 +1964,124 @@ flowchart LR
 
 ### Smart Meter Lakehouse
 
-*A US power company · EY*
+*From a reading every 5 minutes to the consumption of each day · EY*
 
-**The challenge.** Smart meters in homes send readings all day. When the files reached the cloud, some business rules didn’t aggregate the data correctly from one layer to the next, and processing took too long.
+**The challenge.** Each meter sends a loose value every 5 minutes, and not all of them mean the same: some homes only use energy and others, with solar panels, also give it back to the grid. The existing processes lost information, took too long and added up with rules that weren’t the ones of the business. Without the right totals by hour and by day, the charges couldn’t be calculated well.
 
 **What I did**
 
-- I took the data from the moment the flat files landed in Amazon S3 until it was ready for the business, all in Databricks.
-- I found the business rules that aggregated wrong between layers, and corrected them.
-- I standardized the functions and aggregations with window functions, which calculate over a group of readings without losing the detail.
-- I loaded the data with merge and upsert: what exists gets updated and what is new gets added, with no duplicates.
-- I designed the jobs, the clusters and their capacity.
-- I modeled the fact and dimension tables, and reviewed the data in each layer.
+- I was part of a team of data engineers, and I designed the complete new pipeline.
+- I learned the rules of the business and turned them into aggregations, with Spark SQL and PySpark.
+- I organized the data in layers: raw, bronze, silver and gold.
+- I replaced slow calculations with window functions, which take advantage of Spark’s parallel processing.
+- While the new one was being built, I tracked the lost data of the old one, layer by layer.
+- I also took part in the nightly releases with GitLab and in moving data to the new tables.
 
-**The result.** Processing times went down, the numbers match from one layer to the next, and the processes hold up better against failures and interruptions.
+**What was decided and why**
 
-Built with: Databricks · SQL · Delta Lake · AWS
+- **Keep everything first, and clean it later**: The raw layer receives each file without checking if it is repeated. If something doesn’t match later, the original is there to compare.
+- **The time of the reading is part of the ID**: The same meter can’t have two readings at the same moment. With the meter, the contract and the time, each reading is unique.
+- **Add up in steps**: From 5 to 15 minutes, from 15 minutes to the hour and from the hour to the day. Each layer starts from one that was already checked.
+
+**What went wrong and how it was solved**
+
+- **A table with 3 billion rows**: The raw layer was heavy and hard to maintain. Bronze keeps only the unique readings, so the next layers work with less data.
+- **Homes that also produce energy**: Their meters measure in two directions. One of the many rules separates what they take from the grid and what they give back.
+- **Changing a pipeline that is being used**: The changes went to production at night with GitLab, and the data was moved to the new tables.
+
+**The result.** The new pipeline ended up in production and the tickets for incorrect data dropped sharply. The business received its totals by hour and by day for its dashboards and to calculate charges. At the end I was named MVP of the project.
+
+**What I learned.** To understand what each reading means before adding it up. If the rule is wrong, the total comes out wrong even if the process is fast.
+
+Built with: Databricks · Auto Loader · Spark SQL · PySpark · Delta Lake · Amazon S3 · GitLab
 
 <details><summary>How it’s built</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Source"]
+  subgraph z0["Electric grid"]
     direction TB
-    n_med["Meter readings<br/>Flat files"]
+    n_med["Consumption meters<br/>Every 5 minutes"]
+    n_sol["Meters with solar<br/>In two directions"]
   end
-  subgraph z1["Landing"]
+  subgraph z1["Amazon S3"]
     direction TB
-    n_s3["The files as they came<br/>Amazon S3"]
-    n_auto["Picks up each new file<br/>Auto Loader"]
+    n_s3["Files with readings<br/>CSV"]
   end
-  subgraph z2["Layer by layer"]
+  subgraph z2["Raw"]
     direction TB
-    n_merge["Updates without duplicates<br/>Merge · Delta Lake"]
-    n_reglas["One single way to add up<br/>Window functions"]
+    n_auto["Takes each new file<br/>Auto Loader · every 4 hours"]
+    n_raw["Keeps everything<br/>3 billion rows"]
   end
-  subgraph z3["Model"]
+  subgraph z3["Bronze"]
     direction TB
-    n_hd["Facts and dimensions<br/>SQL"]
+    n_uni["Leaves one per moment<br/>Merge · upsert"]
+    n_b5["Unique readings<br/>Every 5 minutes"]
   end
-  subgraph z4["Use"]
+  subgraph z4["Silver"]
     direction TB
-    n_ok["Reviewed data for the business"]
+    n_q15["Joins every 3 readings<br/>Window functions"]
+    n_t15["Consumption<br/>Every 15 minutes"]
+  end
+  subgraph z5["Gold"]
+    direction TB
+    n_hyd["Adds by hour and day<br/>Spark SQL · PySpark"]
+    n_gol["Final consumption<br/>By hour and by day"]
+  end
+  subgraph z6["Control"]
+    direction TB
+    n_job["Runs each layer<br/>Databricks Jobs"]
+    n_rev["Finds what doesn’t match<br/>Layer by layer"]
+    n_reg["Rules of the business<br/>By type of meter"]
+  end
+  subgraph z7["GitLab"]
+    direction TB
+    n_git["Releases the changes<br/>At night"]
+  end
+  subgraph z8["Business"]
+    direction TB
+    n_cob["Calculates charges<br/>With real consumption"]
+    n_tab["Decides<br/>Dashboards"]
   end
   n_med --> n_s3
+  n_sol --> n_s3
   n_s3 --> n_auto
-  n_auto --> n_merge
-  n_merge --> n_reglas
-  n_reglas --> n_hd
-  n_hd --> n_ok
+  n_auto --> n_raw
+  n_raw --> n_uni
+  n_uni --> n_b5
+  n_b5 --> n_q15
+  n_q15 --> n_t15
+  n_t15 --> n_hyd
+  n_hyd --> n_gol
+  n_gol --> n_cob
+  n_gol --> n_tab
+  n_job --> n_auto
+  n_rev --> n_raw
+  n_rev --> n_uni
+  n_reg --> n_q15
+  n_reg --> n_hyd
+  n_git --> n_job
 ```
 
-- **Meter readings** (Flat files): They arrive as files, over and over, all day long.
-- **The files as they came** (Amazon S3): The original is kept, so everything can be processed again.
-- **Picks up each new file** (Auto Loader): It knows which files it has already read and only takes the new ones.
-- **Updates without duplicates** (Merge · Delta Lake): What already exists is updated and what is new is added.
-- **One single way to add up** (Window functions): Every layer groups the readings with the same functions, so the numbers match.
-- **Facts and dimensions** (SQL): Tables designed for the questions the business asks.
-- **Reviewed data for the business**: The data is checked in each layer before it gets here.
+- **Consumption meters** (Every 5 minutes): They measure what each home takes from the grid.
+- **Meters with solar** (In two directions): They measure what the home takes from the grid and also what its panels give back.
+- **Files with readings** (CSV): The company’s own software gathers the readings and leaves them here. It is the landing zone.
+- **Takes each new file** (Auto Loader · every 4 hours): It is semi-streaming: every 4 hours it takes only the new files, and keeps control of the ones that were already loaded.
+- **Keeps everything** (3 billion rows): Each reading is added as it arrived, without checking if it is repeated.
+- **Leaves one per moment** (Merge · upsert): The meter, the contract and the time identify each reading. If it already exists it is updated, and if it is new it is added.
+- **Unique readings** (Every 5 minutes): The detail of each meter, with nothing repeated. The totals start from here.
+- **Joins every 3 readings** (Window functions): It takes the readings in order of time and turns them into consumption, with the rules of the business.
+- **Consumption** (Every 15 minutes): It is also loaded with upsert, so a correction doesn’t duplicate anything.
+- **Adds by hour and day** (Spark SQL · PySpark): It goes from 15 minutes to the hour, and from the hour to the day.
+- **Final consumption** (By hour and by day): The tables the business uses.
+- **Runs each layer** (Databricks Jobs): The jobs start each layer.
+- **Finds what doesn’t match** (Layer by layer): When a total doesn’t match, it is compared table by table until the cause is found. The correction is made in raw or in bronze.
+- **Rules of the business** (By type of meter): They say what each reading means and how it is added up.
+- **Releases the changes** (At night): The code and the jobs go to production from GitLab, at night.
+- **Calculates charges** (With real consumption): The charges are calculated with the consumption by hour and by day.
+- **Decides** (Dashboards): The dashboards read the gold layer.
 
-**Why this way.** Every layer adds up with the same functions, so a number means the same from the first layer to the last.
+**Why this way.** Each layer starts from one that was already checked. If a total doesn’t match, it is possible to go back step by step until the original reading.
 
 </details>
 
