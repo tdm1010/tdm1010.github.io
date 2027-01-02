@@ -9,7 +9,7 @@ let nd = 0; const icono = id => { const g = 'ig' + (++nd), C = {alba:['#3ddc75',
 // ---- Recorrer la página: llevar a la persona a un punto, sin que se sienta un salto ----
 const barra = $('#barra'), tope = () => barra.getBoundingClientRect().bottom + 14; let viaje = 0, llevando = 0; const alto = () => { viaje++; }; ['touchstart', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, alto, {passive:true, capture:true})); // si la persona toca algo, ella manda; la rueda se atiende más abajo
 /** Baja o sube hasta que «e» queda bajo la barra, o a «aire» pixeles de arriba. Sin «e», hasta arriba. «e» también puede ser una función que diga a qué altura. Con «llega», arranca de inmediato y frena suave: es el paso de una sección a otra. Devuelve cuánto va a tardar. */
-const lleva = (e, aire, llega) => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, typeof e === 'function' ? e() : e ? scrollY + e.getBoundingClientRect().top - (aire ?? tope()) : 0)), D = Math.abs(donde() - de); if (D < 3) return 0; iman(false); if (quieto.matches) { llevando = performance.now(); scrollTo({top:donde(), behavior:'instant'}); return 0; }
+const lleva = (e, aire, llega) => { const yo = ++viaje, de = scrollY, donde = () => Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, typeof e === 'function' ? e() : e ? scrollY + e.getBoundingClientRect().top - (aire ?? tope()) : 0)), D = Math.abs(donde() - de); if (D < 3) return 0; if (quieto.matches) { llevando = performance.now(); scrollTo({top:donde(), behavior:'instant'}); return 0; }
   const T = llega ? Math.min(920, 540 + D * .28) : Math.min(1150, 520 + D * .42), t0 = performance.now(), suave = llega ? u => 1 - (1 - u) ** 4 * (1 + 2 * u) : u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2; let antes = de; llevando = t0; const paso = t => { if (yo !== viaje) return; if (Math.abs(scrollY - antes) > 60 && t - t0 > 60) return; const u = Math.max(0, Math.min(1, (t - t0) / T)), y = de + (donde() - de) * suave(u); llevando = performance.now(); scrollTo({top:y, behavior:'instant'}); antes = scrollY; if (u < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); return T; };
 
 // ---- Dónde se para cada sección: centrada en lo que se ve debajo de la barra. Si no cabe, su principio queda bajo la barra ----
@@ -20,12 +20,9 @@ const PARADAS = [() => [0, 0], () => { const n = $('#ask'); const L = lugar($('.
 const demos = () => { campo(false, true); lleva(() => PARADAS[2]()[0]); };
 // ---- El paso entre secciones: un gesto, una sección ----
 // Con la rueda o el panel táctil, la página se va de inmediato a la sección que sigue y se para centrada. Si la sección es más alta que la pantalla, o es la plática, se recorre libre y se detiene en su orilla; el siguiente gesto pasa a la otra.
-// Con el dedo lo hace el navegador (scroll-snap), que respeta el impulso: cada sección es un «imán» del alto que ocupa. Con «reducir movimiento», todo queda libre
+// Con el dedo la página se recorre libre: avanza lo que la mano le dé y se queda donde se suelta. Con «reducir movimiento», todo queda libre
 const fondo = () => document.documentElement.scrollHeight - innerHeight, paradas = () => PARADAS.map(f => f().map(x => Math.max(0, Math.min(fondo(), x))));
-const imanes = el('div', 'imanes', null, {'aria-hidden':'true'}); PARADAS.forEach(() => imanes.append(el('i'))); document.body.append(imanes);
 const libre = () => quieto.matches || v.open || !!$('html.con-lado') || dock.classList.contains('teclado') || !!agente?.sola();
-const coloca = () => paradas().forEach(([a, b], k) => { const e = imanes.children[k].style; e.top = Math.round(a) + 'px'; e.height = Math.floor(b - a + innerHeight) + 'px'; });
-function iman(si) { if (si) coloca(); document.documentElement.classList.toggle('iman', si); }
 { let dura = 0, ultimo = -1e4, previa = 0, pico = 0, lado = 0, suma = 0, usado = false, meta = null, L = null; // dura: hasta cuándo va el paso; usado: este gesto ya hizo lo suyo
   /** La sección a la que se va desde «y»: [cuál, a qué orilla] */
   const otra = (y, s) => { const k = s > 0 ? L.findIndex(x => x[0] > y + 2) : L.findLastIndex(x => x[1] < y - 2); return k < 0 ? null : [k, s > 0 ? 0 : 1]; };
@@ -33,7 +30,7 @@ function iman(si) { if (si) coloca(); document.documentElement.classList.toggle(
   const quita = () => { const c = $('#dock textarea'); if (!(c && document.activeElement === c && c.value.trim())) campo(false, true); };
   const pasa = (y, s) => { const o = otra(y, s); if (!o) return 0; if (o[0]) quita(); return lleva(() => paradas()[o[0]][o[1]], 0, true); };
   // Dentro de una sección alta: sigue a la mano, sin pasarse de la orilla
-  const corre = (a, tau) => { if (meta !== null) { meta = a; return; } meta = a; iman(false); const yo = ++viaje; let y = scrollY, t0 = performance.now(); const f = t => { if (yo !== viaje) { meta = null; return; } y += (meta - y) * (1 - Math.exp(-Math.max(1, t - t0) / tau)); t0 = t; const fin = Math.abs(meta - y) < .6; scrollTo({top:fin ? meta : y, behavior:'instant'}); if (fin) meta = null; else requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const corre = (a, tau) => { if (meta !== null) { meta = a; return; } meta = a; const yo = ++viaje; let y = scrollY, t0 = performance.now(); const f = t => { if (yo !== viaje) { meta = null; return; } y += (meta - y) * (1 - Math.exp(-Math.max(1, t - t0) / tau)); t0 = t; const fin = Math.abs(meta - y) < .6; scrollTo({top:fin ? meta : y, behavior:'instant'}); if (fin) meta = null; else requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const suyo = (e, s) => { for (let n = e.target; n && n !== document.body && n.nodeType === 1; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (s > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return true; };
   addEventListener('wheel', e => { const s = Math.sign(e.deltaY); if (e.ctrlKey || !s && !e.deltaX) return; if (libre() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || suyo(e, s)) { viaje++; return; }
     e.preventDefault(); const t = performance.now(), d = e.deltaY * [1, 18, innerHeight][e.deltaMode], f = Math.abs(d), pausa = t - ultimo > 180 || s !== lado; ultimo = t; lado = s;
@@ -43,8 +40,7 @@ function iman(si) { if (si) coloca(); document.documentElement.classList.toggle(
     const y = meta ?? scrollY, S = dentro(y); if (S && (s > 0 ? y < S[1] - 2 : y > S[0] + 2)) { const a = Math.max(S[0], Math.min(S[1], y + d)); corre(a, f >= 90 ? 85 : 26); if (a === S[s > 0 ? 1 : 0]) { usado = true; dura = t; previa = f; } return; }
     suma += f; if (suma < 8) return; usado = true; meta = null; dura = t + pasa(y, s); previa = f; }, {passive:false});
   addEventListener('keydown', e => { const s = e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'PageUp' || e.key === ' ' ? -1 : 0; if (!s || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || libre() || e.target.closest?.('input,textarea,button,a,summary,select,[contenteditable]')) return; e.preventDefault(); L = paradas(); const y = scrollY, S = dentro(y); if (S && (s > 0 ? y < S[1] - 2 : y > S[0] + 2)) { quita(); lleva(() => Math.max(S[0], Math.min(S[1], y + s * (innerHeight - regla.offsetHeight - PIE))), 0, true); } else pasa(y, s); });
-  addEventListener('touchstart', () => { if (!dock.contains(document.activeElement)) iman(dedo.matches && !libre() && !$('#ask [aria-busy=true]')); }, {passive:true, capture:true});
-  new ResizeObserver(() => { L = null; if ($('html.iman')) coloca(); }).observe(document.body); }
+  new ResizeObserver(() => { L = null; }).observe(document.body); }
 
 // ---- El agente vive en la página ----
 let agente = null; const pregunta = (t, fija) => agente.pregunta(t, fija), caso = p => pregunta(CHAT.POR[p].q, CHAT.POR[p]);
