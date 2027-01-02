@@ -1726,61 +1726,91 @@ Juntar los datos, limpiarlos y que se pueda confiar en ellos.
 
 ### Pipeline de estudios clínicos USDM
 
-*De 3 a 6 minutos por estudio · EY*
+*Estudios clínicos en un solo modelo estándar · EY*
 
-**El reto.** Los documentos de un estudio clínico se tenían que volver a capturar para poder compartirlos.
+**El reto.** Una empresa con muchos estudios clínicos recibía sus datos de un servicio externo y los guardaba en tablas propias. Esas tablas no tenían documentación ni seguían un estándar de la industria, y una parte de la información solo estaba en PDF. Compartir un estudio pedía explicar primero cómo leerlo.
 
 **Qué hice**
 
-- Construí todo el proceso, del documento a los datos.
-- Usé como modelo el estándar oficial de la industria.
-- Logré que funcione con estudios nuevos sin código nuevo.
-- Si falta un dato, el proceso lo dice en lugar de inventarlo.
+- Llevé el mapeo durante meses, junto con una persona del negocio: de dónde sale cada dato del estándar y qué regla le toca.
+- Diseñé un simulador que mostraba los archivos y las tablas que íbamos a obtener, antes de construir el proceso final.
+- Diseñé la arquitectura de datos y el modelo nuevo, basado en USDM.
+- Construí el proceso diario: lee, transforma, revisa y entrega cada estudio.
+- Lo llevé a producción con Jenkins, con sus permisos y librerías.
 
-**El resultado.** Cada estudio tarda de 3 a 6 minutos y queda listo para compartirse.
+**Qué se decidió y por qué**
 
-Hecho con: CDISC USDM · Apache Airflow · AWS
+- **Un modelo nuevo, y no un parche al anterior**: Las tablas anteriores no se pensaron alrededor de un estándar. El modelo nuevo sigue USDM desde el inicio y del anterior solo toma los datos.
+- **Simular antes de construir**: Con un modelo tan grande, es difícil acordar algo que nadie puede ver. El simulador producía archivos JSON y tablas en Excel, y sobre eso se revisaban las reglas.
+- **Un constructor por entidad**: Cada parte del estándar tiene sus reglas y sus versiones. Se puede corregir y probar sin tocar las demás.
+- **Procesar solo lo que toca**: Una tabla maestra dice qué estudios se están manejando. Sin ella, cada corrida tendría que construir o actualizar todo.
+- **Dos entregas con el mismo contenido**: El archivo JSON sirve para compartir con otros sistemas. Las tablas sirven para consultar.
+
+**Qué salió mal y cómo se resolvió**
+
+- **Las tablas anteriores no tenían documentación**: Fuimos campo por campo, con una persona del negocio, hasta saber qué significaba cada uno y qué lugar le tocaba en el estándar.
+- **La misma idea venía escrita de muchas formas**: Un estudio puede correr en un país, una región o todo el mundo, y cada uno tiene su código oficial. Armé tablas de consulta que traducen cada valor: lugares, visitas, grupos, condiciones y tipos de medicamento.
+- **Las reglas cambiaban en el camino**: El mapeo tomó meses y cada revisión movía algo. Diseñé un control de versiones de los cambios, para saber siempre qué regla estaba vigente.
+
+**El resultado.** Los estudios ahora viven en un solo modelo estándar que se actualiza solo. Se pueden compartir dentro y fuera de la empresa, y quien los recibe puede entender la información completa.
+
+**Lo que aprendí.** Acordaría desde el primer día una sola forma de escribir el mapeo. El nuestro empezó en Excel, pasó a Markdown y terminó como código con versiones. El código debió llegar antes.
+
+Hecho con: CDISC USDM · Apache Airflow · Python · AWS · Amazon S3 · Amazon Redshift · Jenkins
 
 <details><summary>Cómo está construido</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Origen"]
+  subgraph z0["Control"]
     direction TB
-    n_doc["El documento del estudio<br/>Protocolo clínico"]
+    n_dag["Dirige cada paso<br/>Apache Airflow"]
+    n_ctl["Sabe qué estudios procesar<br/>Tablas de control"]
   end
-  subgraph z1["El proceso"]
+  subgraph z1["Fuentes"]
     direction TB
-    n_air["Corre paso por paso<br/>Apache Airflow"]
-    n_map["Lleva cada parte a su lugar<br/>Python"]
+    n_pdf["Los PDF del estudio<br/>Amazon S3"]
+    n_leg["Las tablas anteriores<br/>Amazon Redshift"]
   end
-  subgraph z2["Revisión"]
+  subgraph z2["Construcción"]
     direction TB
-    n_falta["Si falta algo, lo dice"]
+    n_lee["Lee cada PDF<br/>Librerías de PDF de Python"]
+    n_bld["Construye cada entidad<br/>Python"]
+    n_cod["Traduce a códigos oficiales<br/>CDISC"]
   end
-  subgraph z3["Estándar"]
+  subgraph z3["Revisión"]
     direction TB
-    n_usdm["El estudio, como datos<br/>CDISC USDM"]
+    n_cal["Revisa antes de entregar<br/>Reglas de calidad"]
   end
-  subgraph z4["Listo"]
+  subgraph z4["Entrega"]
     direction TB
-    n_ok["Listo para compartir<br/>3 a 6 minutos"]
+    n_jsn["Un archivo para compartir<br/>JSON de USDM en Amazon S3"]
+    n_tab["Tablas para consultar<br/>Modelo USDM en Amazon Redshift"]
   end
-  n_doc --> n_air
-  n_air --> n_map
-  n_map --> n_falta
-  n_falta --> n_usdm
-  n_usdm --> n_ok
+  n_dag --> n_ctl
+  n_ctl --> n_pdf
+  n_ctl --> n_leg
+  n_pdf --> n_lee
+  n_leg --> n_bld
+  n_lee --> n_bld
+  n_cod --> n_bld
+  n_bld --> n_cal
+  n_cal --> n_jsn
+  n_cal --> n_tab
 ```
 
-- **El documento del estudio** (Protocolo clínico): Describe el estudio para personas: brazos, visitas, actividades y quién puede participar.
-- **Corre paso por paso** (Apache Airflow): Corre cada paso en orden, por su cuenta.
-- **Lleva cada parte a su lugar** (Python): Las reglas de conversión llevan cada parte del documento a su lugar en el estándar. Son las mismas para todos los estudios.
-- **Si falta algo, lo dice**: Un dato vacío se queda vacío y se reporta. Nunca se inventa.
-- **El estudio, como datos** (CDISC USDM): El estándar de la industria que describe un estudio clínico para que los sistemas lo lean solos.
-- **Listo para compartir** (3 a 6 minutos): Nadie lo vuelve a capturar, y dos estudios se pueden comparar.
+- **Dirige cada paso** (Apache Airflow): Corre todos los días: lee, transforma, revisa y entrega, en ese orden.
+- **Sabe qué estudios procesar** (Tablas de control): Guardan la lista de estudios, el calendario y el registro de cada corrida. Así no se reconstruye todo cada vez.
+- **Los PDF del estudio** (Amazon S3): Los documentos que describen cada estudio para personas. Una parte de la información solo está aquí.
+- **Las tablas anteriores** (Amazon Redshift): Otro proceso ya las llenaba con lo que entrega un servicio externo por API. No tenían documentación ni seguían el estándar.
+- **Lee cada PDF** (Librerías de PDF de Python): Encuentra la sección que necesita y convierte las tablas del documento en datos.
+- **Construye cada entidad** (Python): Hay un constructor por cada entidad del estándar. Cada uno sabe de dónde salen sus datos y qué reglas le tocan.
+- **Traduce a códigos oficiales** (CDISC): Tablas de consulta que convierten un país, una visita o un tipo de medicamento en su código del estándar.
+- **Revisa antes de entregar** (Reglas de calidad): Comprueba que los datos sean consistentes y cumplan las reglas del negocio. Si falta un dato, se queda vacío y se reporta.
+- **Un archivo para compartir** (JSON de USDM en Amazon S3): El estudio completo en el formato estándar, para que otro sistema lo lea.
+- **Tablas para consultar** (Modelo USDM en Amazon Redshift): El modelo nuevo, con más de 100 tablas basadas en el estándar.
 
-**Por qué así.** Todos los documentos se llevan al mismo estándar, por eso un estudio nuevo no necesita código nuevo.
+**Por qué así.** El estándar está organizado por entidades, y el proceso también. Cada entidad tiene su constructor: si cambia una regla, se cambia una parte y no todo el proceso.
 
 </details>
 

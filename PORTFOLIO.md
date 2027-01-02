@@ -1726,61 +1726,91 @@ Bring data together, clean it and make it reliable.
 
 ### USDM Clinical Study Pipeline
 
-*3 to 6 minutes per study · EY*
+*Clinical studies in one standard model · EY*
 
-**The challenge.** The documents of a clinical study had to be typed again before they could be shared.
+**The challenge.** A company with many clinical studies received their data from an external service and kept it in tables of its own. Those tables had no documentation and didn’t follow any industry standard, and part of the information was only in PDFs. Sharing a study meant explaining first how to read it.
 
 **What I did**
 
-- I built the whole process, from the document to the data.
-- I used the industry’s official standard as the model.
-- I made it work for new studies with no new code.
-- If a piece of data is missing, the process says so instead of making it up.
+- I led the mapping for months, with a person from the business: where each piece of data in the standard comes from and which rule applies to it.
+- I designed a simulator that showed the files and tables we would get, before building the final process.
+- I designed the data architecture and the new model, based on USDM.
+- I built the daily process: it reads, transforms, reviews and delivers each study.
+- I took it to production with Jenkins, with its permissions and libraries.
 
-**The result.** Each study takes 3 to 6 minutes and is ready to share.
+**What was decided and why**
 
-Built with: CDISC USDM · Apache Airflow · AWS
+- **A new model, and not a patch on the old one**: The earlier tables weren’t designed around a standard. The new model follows USDM from the start and takes from the old one only the data.
+- **Simulate before building**: With a model this large, it’s hard to agree on something nobody can see. The simulator produced sample JSON files and tables in Excel, and we reviewed the rules on those.
+- **One builder for each entity**: Each part of the standard has its own rules and its own versions. It can be corrected and tested without touching the others.
+- **Process only what’s needed**: A master table says which studies are active. Without it, each run would rebuild or update everything.
+- **Two deliveries with the same content**: The JSON file is for sharing with other systems. The tables are for querying.
+
+**What went wrong and how it was solved**
+
+- **The earlier tables had no documentation**: We went field by field, with a person from the business, until we knew what each one meant and where it belonged in the standard.
+- **The same idea came written in many ways**: A study can run in a country, a region or the whole world, and each one has its official code. I built lookup tables that translate each value: places, visits, groups, conditions and types of medicine.
+- **The rules changed along the way**: The mapping took months and each review moved something. I designed version control for the changes, so we always knew which rule was current.
+
+**The result.** The studies now live in one standard model that updates on its own. They can be shared inside and outside the company, and whoever receives them can understand the full information.
+
+**What I learned.** I would agree on a single way to write the mapping from the first day. Ours started in Excel, moved to Markdown and ended as code with versions. The code should have come earlier.
+
+Built with: CDISC USDM · Apache Airflow · Python · AWS · Amazon S3 · Amazon Redshift · Jenkins
 
 <details><summary>How it’s built</summary>
 
 ```mermaid
 flowchart LR
-  subgraph z0["Source"]
+  subgraph z0["Control"]
     direction TB
-    n_doc["The study document<br/>Clinical protocol"]
+    n_dag["Directs each step<br/>Apache Airflow"]
+    n_ctl["Knows which studies to process<br/>Control tables"]
   end
-  subgraph z1["The process"]
+  subgraph z1["Sources"]
     direction TB
-    n_air["Runs step by step<br/>Apache Airflow"]
-    n_map["Takes each part to its place<br/>Python"]
+    n_pdf["The study PDFs<br/>Amazon S3"]
+    n_leg["The earlier tables<br/>Amazon Redshift"]
   end
-  subgraph z2["Review"]
+  subgraph z2["Construction"]
     direction TB
-    n_falta["If something is missing, it says so"]
+    n_lee["Reads each PDF<br/>Python PDF libraries"]
+    n_bld["Builds each entity<br/>Python"]
+    n_cod["Translates to official codes<br/>CDISC"]
   end
-  subgraph z3["Standard"]
+  subgraph z3["Review"]
     direction TB
-    n_usdm["The study, as data<br/>CDISC USDM"]
+    n_cal["Reviews before delivering<br/>Quality rules"]
   end
-  subgraph z4["Ready"]
+  subgraph z4["Delivery"]
     direction TB
-    n_ok["Ready to share<br/>3 to 6 minutes"]
+    n_jsn["A file to share<br/>USDM JSON in Amazon S3"]
+    n_tab["Tables to query<br/>USDM model in Amazon Redshift"]
   end
-  n_doc --> n_air
-  n_air --> n_map
-  n_map --> n_falta
-  n_falta --> n_usdm
-  n_usdm --> n_ok
+  n_dag --> n_ctl
+  n_ctl --> n_pdf
+  n_ctl --> n_leg
+  n_pdf --> n_lee
+  n_leg --> n_bld
+  n_lee --> n_bld
+  n_cod --> n_bld
+  n_bld --> n_cal
+  n_cal --> n_jsn
+  n_cal --> n_tab
 ```
 
-- **The study document** (Clinical protocol): It describes the study for people: arms, visits, activities and who can take part.
-- **Runs step by step** (Apache Airflow): It runs each step in order, on its own.
-- **Takes each part to its place** (Python): Conversion rules move each part of the document to its place in the standard. They are the same for every study.
-- **If something is missing, it says so**: An empty value stays empty and is reported. It is never made up.
-- **The study, as data** (CDISC USDM): The industry standard that describes a clinical study so systems can read it on their own.
-- **Ready to share** (3 to 6 minutes): Nobody has to type it again, and two studies can be compared.
+- **Directs each step** (Apache Airflow): It runs every day: it reads, transforms, reviews and delivers, in that order.
+- **Knows which studies to process** (Control tables): They keep the list of studies, the schedule and the record of each run. That way it doesn’t rebuild everything each time.
+- **The study PDFs** (Amazon S3): The documents that describe each study for people. Part of the information is only here.
+- **The earlier tables** (Amazon Redshift): Another process already filled them with what an external service delivers by API. They had no documentation and didn’t follow the standard.
+- **Reads each PDF** (Python PDF libraries): It finds the section it needs and turns the tables in the document into data.
+- **Builds each entity** (Python): There is one builder for each entity of the standard. Each one knows where its data comes from and which rules apply.
+- **Translates to official codes** (CDISC): Lookup tables that turn a country, a visit or a type of medicine into its code in the standard.
+- **Reviews before delivering** (Quality rules): It checks that the data is consistent and follows the business rules. If a value is missing, it stays empty and is reported.
+- **A file to share** (USDM JSON in Amazon S3): The full study in the standard format, so another system can read it.
+- **Tables to query** (USDM model in Amazon Redshift): The new model, with more than 100 tables based on the standard.
 
-**Why this way.** Every document is taken to the same standard. That is why a new study needs no new code.
+**Why this way.** The standard is organized by entities, so the process is too. Each entity has its own builder: if a rule changes, you change one part and not the whole process.
 
 </details>
 
